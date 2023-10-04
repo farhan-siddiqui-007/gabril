@@ -1,0 +1,217 @@
+<?php
+
+namespace App\Http\Controllers\API;
+
+use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Auth;
+use App\Models\Post;
+class PostController extends Controller
+{
+
+
+    public function index()
+    {
+        return Post::all();
+    }
+    /**
+
+ * @OA\Post(
+ *      path="/api/posts",
+ *      operationId="createPost",
+ *      tags={"Posts"},
+ *      summary="Create a new post",
+ *      security={{"sanctum": {}}},
+ *     @OA\RequestBody(
+ *         required=true,
+ *         @OA\MediaType(
+ *             mediaType="multipart/form-data",
+ *             @OA\Schema(
+ *                 @OA\Property(
+ *                     property="title",
+ *                     type="string",
+ *                 ),
+ *                 @OA\Property(
+ *                     property="content",
+ *                     type="string",
+ *                 ),
+ *                 @OA\Property(
+ *                     property="image",
+ *                     type="string",
+ *                     format="binary",
+ *                 ),
+ *             )
+ *         )
+ *     ),
+*   @OA\Response(
+     *      response=401,
+     *       description="Unauthenticated"
+     *   ),
+     *   @OA\Response(
+     *      response=400,
+     *      description="Bad Request"
+     *   ),
+     *   @OA\Response(
+     *      response=404,
+     *      description="not found"
+     *   ),
+     *      @OA\Response(
+     *          response=403,
+     *          description="Forbidden"
+     *      )
+     *)
+     **/
+    public function store(Request $request)
+    {
+
+        $request->validate([
+            'title' => 'required|string|max:255',
+            'content' => 'required|string',
+            'image' => 'image|mimes:jpeg,png,jpg,gif|max:2048' // Adjust file types and size as needed
+        ]);
+        if ($request->hasFile('image')) {
+            $image = $request->file('image');
+            $imageName = time() . '.' . $image->getClientOriginalExtension();
+            $image->move(public_path('images'), $imageName);
+
+            // Generate the full URL
+            $imageUrl = url('images/' . $imageName);
+        } else {
+            $imageUrl = null; // If no image is uploaded
+        }
+        $user = Auth::user();
+     return    $post = Post::create([
+            'content' => $request->content,
+            'title' => $request->title,
+            'user_id' => $user->id,
+            'image' => $imageUrl // Add this line to include the image filename in the database
+        ]);
+
+    }
+     /**
+    * @OA\Get(
+        *      path="/api/posts/{post}",
+        *      operationId="ShowPost",
+        *      tags={"Posts"},
+        *      summary="post Detail",
+        *      security={{"sanctum": {}}},
+        *
+            *   *  @OA\Parameter(
+                *      name="post",
+                *      in="path",
+                *      required=true,
+                *      @OA\Schema(
+                *           type="integer"
+                *      )
+                *   ),
+             *   @OA\Response(
+            *      response=201,
+            *       description="Success",
+            *      @OA\MediaType(
+            *           mediaType="application/json",
+            *      )
+            *   ),
+       *   @OA\Response(
+            *      response=401,
+            *       description="Unauthenticated"
+            *   ),
+            *   @OA\Response(
+            *      response=400,
+            *      description="Bad Request"
+            *   ),
+            *   @OA\Response(
+            *      response=404,
+            *      description="not found"
+            *   ),
+            *      @OA\Response(
+            *          response=403,
+            *          description="Forbidden"
+            *      )
+            *)
+            **/
+    public function show($id)
+    {
+        $Post = Post::find($id);
+
+        if (is_null($Post)) {
+            return response()->json(['error' => 'post not found'],);
+        }
+
+        return $Post;
+    }
+/**
+ * @OA\Put(
+ *      path="/api/posts/{post}",
+ *      operationId="UpdatePost",
+ *      tags={"Posts"},
+ *      summary="Update a post",
+ *      security={{"sanctum": {}}},
+ *      @OA\RequestBody(
+ *          required=true,
+ *          @OA\MediaType(
+ *              mediaType="multipart/form-data",
+ *              @OA\Schema(
+ *                  @OA\Property(
+ *                      property="title",
+ *                      type="string",
+ *                  ),
+ *                  @OA\Property(
+ *                      property="content",
+ *                      type="string",
+ *                  ),
+ *                  @OA\Property(
+ *                      property="image",
+ *                      type="string",
+ *                      format="binary",
+ *                  ),
+ *              )
+ *          )
+ *      ),
+ *      @OA\Response(
+ *          response=200,
+ *          description="Post updated successfully",
+ *          @OA\JsonContent(
+ *              @OA\Property(property="post", type="object", ref="#/components/schemas/Post"),
+ *          ),
+ *      ),
+ *      @OA\Response(
+ *          response=401,
+ *          description="Unauthenticated",
+ *      ),
+ *      @OA\Response(
+ *          response=422,
+ *          description="Validation error",
+ *      ),
+ * )
+  **/
+    public function update(Request $request, Post $post)
+    {
+        $request->validate([
+            'title' => 'required|string|max:255',
+            'content' => 'required|string',
+            'image' => 'image|mimes:jpeg,png,jpg,gif|max:2048' // Add image validation rule
+        ]);
+
+        if ($request->hasFile('image')) {
+            $image = $request->file('image');
+            $imageName = time() . '.' . $image->getClientOriginalExtension();
+            $image->move(public_path('images'), $imageName);
+            $imageUrl = url('images/' . $imageName);
+            $post->image = $imageUrl;
+        }
+
+        $post->title = $request->title;
+        $post->content = $request->content;
+        $post->save();
+
+        return $post;
+    }
+
+    public function destroy(Post $post)
+    {
+        $post->delete();
+
+        return response()->json(['message' => 'Post deleted successfully'], 200);
+    }
+
+}

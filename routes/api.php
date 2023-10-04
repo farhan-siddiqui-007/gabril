@@ -1,0 +1,72 @@
+<?php
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+
+use App\Http\Controllers\API\AuthController;
+use App\Http\Controllers\API\ProductController;
+use App\Http\Controllers\API\PostController;
+use App\Http\Controllers\API\CommentController;
+use App\Http\Controllers\API\ReplyController;
+use App\Http\Controllers\API\LikeController;
+
+
+/*
+|--------------------------------------------------------------------------
+| API Routes
+|--------------------------------------------------------------------------
+|
+| Here is where you can register API routes for your application. These
+| routes are loaded by the RouteServiceProvider within a group which
+| is assigned the "api" middleware group. Enjoy building your API!
+|
+*/
+
+Route::post('register', [AuthController::class, 'register']);
+Route::post('login', [AuthController::class, 'login']);
+Route::get('/posts/{post}', [PostController::class, 'show']);
+Route::get('/posts', [PostController::class, 'index']);
+Route::get('posts/{post}/comments',[CommentController::class,'index'])->name('comments.index');
+Route::get('comments/{comment}/replies',[CommentController::class,'index'])->name('replies.index');
+
+Route::middleware('auth:api')->group( function () {
+    Route::apiResource('posts', PostController::class)->except(['show','index']);;
+    Route::post('posts/{post}/comments', [CommentController::class,'store'])->name('comments.store');
+    Route::get('posts/{post}/comments/{comment}/edit', [CommentController::class,'edit'])->name('comments.edit');
+    Route::put('posts/comments/{post}/{comment}', [CommentController::class,'update'])->name('comments.update');
+    Route::delete('posts/comments/{post}/{comment}',[CommentController::class,'destroy'])->name('comments.destroy');
+
+
+
+        // Index (List all replies)
+     //   Route::get('comments/{comment}/replies', [ReplyController::class, 'index']);
+
+        // Create (Show form to create a reply)
+        Route::get('comments/{comment}/replies/create', [ReplyController::class, 'create']);
+
+        // Store (Save a new reply)
+        Route::post('comments/replies/{comment}', [ReplyController::class, 'store']);
+
+        // Edit (Show form to edit a reply)
+      //  Route::get('comments/{comment}/replies/{reply}/edit', [ReplyController::class, 'edit']);
+
+        // Update (Save changes to an existing reply)
+       // Route::put('comments/{comment}/replies/{reply}', [ReplyController::class, 'update']);
+
+        // Destroy (Delete a reply)
+        Route::delete('comments/replies/{comment}/{reply}', [ReplyController::class, 'destroy']);
+
+
+
+        //Like Routes
+
+        Route::post('posts/like/{post}', [LikeController::class, 'likePost']);
+        Route::delete('posts/like/{post}', [LikeController::class, 'unlikePost']);
+
+    //Route::resource('posts.comments',CommentController::class)->except(['show','index']);
+    //Route::resource('comments.replies', ReplyController::class)->except(['show']);;
+});
+
+Route::middleware('auth:api')->get('/user', function (Request $request) {
+    return $request->user();
+});

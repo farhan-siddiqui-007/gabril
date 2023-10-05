@@ -5,14 +5,17 @@ namespace App\Http\Controllers\API;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\API\BaseController as BaseController;
 use App\Models\Post;
-class PostController extends Controller
+use Validator;
+class PostController extends BaseController
 {
 
 
     public function index()
     {
-        return Post::all();
+          $post=Post::all();
+        return $this->sendResponse($post, 'Posts retrieved successfully.');
     }
     /**
 
@@ -63,12 +66,16 @@ class PostController extends Controller
      **/
     public function store(Request $request)
     {
-
-        $request->validate([
+        $input = $request->all();
+        $validator = Validator::make($input, [
             'title' => 'required|string|max:255',
             'content' => 'required|string',
             'image' => 'image|mimes:jpeg,png,jpg,gif|max:2048' // Adjust file types and size as needed
         ]);
+        if($validator->fails()){
+            return $this->sendError('Validation Error.', $validator->errors());
+        }
+
         if ($request->hasFile('image')) {
             $image = $request->file('image');
             $imageName = time() . '.' . $image->getClientOriginalExtension();
@@ -80,13 +87,13 @@ class PostController extends Controller
             $imageUrl = null; // If no image is uploaded
         }
         $user = Auth::user();
-     return    $post = Post::create([
+       $post = Post::create([
             'content' => $request->content,
             'title' => $request->title,
             'user_id' => $user->id,
             'image' => $imageUrl // Add this line to include the image filename in the database
         ]);
-
+        return $this->sendResponse($post, 'Post created successfully.');
     }
      /**
     * @OA\Get(
@@ -131,67 +138,90 @@ class PostController extends Controller
             **/
     public function show($id)
     {
-        $Post = Post::find($id);
+        $Post = Post::with('likes','comments')->find($id);
 
         if (is_null($Post)) {
-            return response()->json(['error' => 'post not found'],);
+            return $this->sendError('Post not found.');
         }
 
-        return $Post;
+        return $this->sendResponse($Post, 'Post retrieved successfully.');
     }
 /**
- * @OA\Put(
- *      path="/api/posts/{post}",
- *      operationId="UpdatePost",
- *      tags={"Posts"},
- *      summary="Update a post",
- *      security={{"sanctum": {}}},
- *      @OA\RequestBody(
+    * @OA\Put(
+        *      path="/api/posts/{post}",
+        *      operationId="Update Post",
+        *      tags={"Posts"},
+        *      summary="Update post",
+        *      security={{"sanctum": {}}},
+           *      @OA\Parameter(
+ *          name="post",
+ *          in="path",
+ *          description="ID of the post",
  *          required=true,
- *          @OA\MediaType(
- *              mediaType="multipart/form-data",
- *              @OA\Schema(
- *                  @OA\Property(
- *                      property="title",
- *                      type="string",
- *                  ),
- *                  @OA\Property(
- *                      property="content",
- *                      type="string",
- *                  ),
- *                  @OA\Property(
- *                      property="image",
- *                      type="string",
- *                      format="binary",
- *                  ),
- *              )
+ *          @OA\Schema(
+ *              type="integer"
  *          )
  *      ),
- *      @OA\Response(
- *          response=200,
- *          description="Post updated successfully",
- *          @OA\JsonContent(
- *              @OA\Property(property="post", type="object", ref="#/components/schemas/Post"),
- *          ),
+                 *      @OA\Parameter(
+ *          name="post",
+ *          in="path",
+ *          description="ID of the post",
+ *          required=true,
+ *          @OA\Schema(
+ *              type="integer"
+ *          )
  *      ),
- *      @OA\Response(
- *          response=401,
- *          description="Unauthenticated",
+
+           *      @OA\Parameter(
+ *          name="post",
+ *          in="path",
+ *          description="ID of the post",
+ *          required=true,
+ *          @OA\Schema(
+ *              type="integer"
+ *          )
  *      ),
- *      @OA\Response(
- *          response=422,
- *          description="Validation error",
+
+           *      @OA\Parameter(
+ *          name="post",
+ *          in="path",
+ *          description="ID of the post",
+ *          required=true,
+ *          @OA\Schema(
+ *              type="integer"
+ *          )
  *      ),
- * )
-  **/
+
+       *   @OA\Response(
+            *      response=401,
+            *       description="Unauthenticated"
+            *   ),
+            *   @OA\Response(
+            *      response=400,
+            *      description="Bad Request"
+            *   ),
+            *   @OA\Response(
+            *      response=404,
+            *      description="not found"
+            *   ),
+            *      @OA\Response(
+            *          response=403,
+            *          description="Forbidden"
+            *      )
+            *)
+            **/
     public function update(Request $request, Post $post)
     {
-        $request->validate([
+        $input = $request->all();
+        $validator = Validator::make($input, [
             'title' => 'required|string|max:255',
             'content' => 'required|string',
             'image' => 'image|mimes:jpeg,png,jpg,gif|max:2048' // Add image validation rule
         ]);
 
+        if($validator->fails()){
+            return $this->sendError('Validation Error.', $validator->errors());
+        }
         if ($request->hasFile('image')) {
             $image = $request->file('image');
             $imageName = time() . '.' . $image->getClientOriginalExtension();
@@ -204,14 +234,15 @@ class PostController extends Controller
         $post->content = $request->content;
         $post->save();
 
-        return $post;
+        return $this->sendResponse($post, 'Post updated successfully.');
+
     }
 
     public function destroy(Post $post)
     {
         $post->delete();
 
-        return response()->json(['message' => 'Post deleted successfully'], 200);
+        return $this->sendResponse([], 'Post deleted successfully.');
     }
 
 }

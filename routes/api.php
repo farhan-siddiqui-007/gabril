@@ -27,7 +27,7 @@ Route::post('login', [AuthController::class, 'login']);
 Route::get('/posts/{post}', [PostController::class, 'show']);
 Route::get('/posts', [PostController::class, 'index']);
 Route::get('posts/{post}/comments',[CommentController::class,'index'])->name('comments.index');
-Route::get('comments/{comment}/replies',[CommentController::class,'index'])->name('replies.index');
+Route::get('comments/{comment}/replies',[ReplyController::class,'index'])->name('replies.index');
 
 Route::middleware('auth:api')->group( function () {
     Route::apiResource('posts', PostController::class)->except(['show','index']);;

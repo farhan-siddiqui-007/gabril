@@ -4,29 +4,33 @@ namespace App\Http\Controllers\API;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\Comment;
-class CommentController extends Controller
+use Validator;
+class CommentController extends BaseController
 {
     // Get all comments for a post
     public function index($post_id)
     {
         $comments = Comment::where('post_id', $post_id)->with('replies')->get();
-        return response()->json(['comments' => $comments], 200);
+        return $this->sendResponse($comments, 'Comments retrieved successfully.');
     }
 
     // Create a new comment for a post
     public function store(Request $request, $post_id)
     {
-        $request->validate([
+        $input = $request->all();
+        $validator = Validator::make($input, [
             'body' => 'required|string|max:255'
         ]);
-
+        if($validator->fails()){
+            return $this->sendError('Validation Error.', $validator->errors());
+        }
         $user = auth()->user(); // Assuming you're using authentication
         $comment = Comment::create([
             'post_id' => $post_id,
             'body' => $request->body,
             'user_id' => $user->id // Assign the authenticated user's id
         ]);
-        return response()->json(['comment' => $comment], 201);
+        return $this->sendResponse($comment, 'Comment created successfully.');
     }
 
     // Get a specific comment
@@ -34,29 +38,32 @@ class CommentController extends Controller
     {
         $comment = Comment::where('id', $comment_id)->where('post_id', $post_id)->with('replies')->first();
 
-        if (!$comment) {
-            return response()->json(['message' => 'Comment not found'], 404);
+
+        if (is_null($comment)) {
+            return $this->sendError('Comment not found.');
         }
 
-        return response()->json(['comment' => $comment], 200);
+        return $this->sendResponse($comment, 'Comment retrieved successfully.');
     }
 
     // Update a comment
     public function update(Request $request, $post_id, $comment_id)
     {
 
-        $request->validate([
+        $input = $request->all();
+        $validator = Validator::make($input, [
             'body' => 'required|string|max:255'
         ]);
         $comment = Comment::where('id', $comment_id)->where('post_id', $post_id)->first();
 
         if (!$comment) {
-            return response()->json(['message' => 'Comment not found'], 404);
+            return $this->sendError('Comment not found.');
         }
 
         $comment->update(['body' => $request->body]);
 
-        return response()->json(['message' => 'Comment updated successfully'], 200);
+        return $this->sendResponse($comment, 'Comment updated successfully.');
+
     }
 
     // Delete a comment
@@ -65,11 +72,11 @@ class CommentController extends Controller
         $comment = Comment::where('id', $comment_id)->where('post_id', $post_id)->first();
 
         if (!$comment) {
-            return response()->json(['message' => 'Comment not found'], 404);
+            return $this->sendError('Comment not found.');
         }
 
         $comment->delete();
 
-        return response()->json(['message' => 'Comment deleted successfully'], 200);
+        return $this->sendResponse([], 'Comment deleted successfully.');
     }
 }

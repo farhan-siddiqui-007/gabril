@@ -6,25 +6,25 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\Like;
 use App\Models\Post;
+use Illuminate\Support\Facades\Auth;
 
-class LikeController extends Controller
+class LikeController extends BaseController
 {
     public function likePost(Request $request, Post $post)
 {
-    $user = $request->user();
+    $user = Auth::user();
 
     $like = Like::where('user_id', $user->id)
                     ->where('post_id', $post->id)
                     ->first();
-
     if (!$like) {
         $like = new Like();
         $like->user_id = $user->id;
         $like->post_id = $post->id;
         $like->save();
     }
+    return $this->sendResponse($like, 'Post liked.');
 
-    return response()->json(['message' => 'Post liked']);
 }
 
 public function unlikePost(Request $request, Post $post)
@@ -38,7 +38,7 @@ public function unlikePost(Request $request, Post $post)
     if ($like) {
         $like->delete();
     }
+    return $this->sendResponse([], 'Post unliked.');
 
-    return response()->json(['message' => 'Post unliked']);
 }
 }

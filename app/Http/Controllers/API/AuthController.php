@@ -159,7 +159,10 @@ class AuthController extends Controller
               'password' => 'required'
           ]);
           if (!auth()->attempt($validator)) {
-              return response()->json(['error' => 'Unauthorised'], 401);
+            return response()->json([
+                'success' => false,
+                'error' => 'Unauthorised'
+            ], 401); // 401 is the status code for Unauthorized
           } else {
               $success['token'] = auth()->user()->createToken('authToken')->accessToken;
               $success['user'] = auth()->user();

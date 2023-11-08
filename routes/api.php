@@ -9,6 +9,10 @@ use App\Http\Controllers\API\PostController;
 use App\Http\Controllers\API\CommentController;
 use App\Http\Controllers\API\ReplyController;
 use App\Http\Controllers\API\LikeController;
+use App\Http\Controllers\API\ForgotPasswordController;
+use App\Http\Controllers\API\CodeCheckController;
+use App\Http\Controllers\API\ResetPasswordController;
+
 
 
 /*
@@ -24,10 +28,14 @@ use App\Http\Controllers\API\LikeController;
 
 Route::post('register', [AuthController::class, 'register']);
 Route::post('login', [AuthController::class, 'login']);
+
 Route::get('/posts/{post}', [PostController::class, 'show']);
 Route::get('/posts', [PostController::class, 'index']);
 Route::get('posts/{post}/comments',[CommentController::class,'index'])->name('comments.index');
 Route::get('comments/{comment}/replies',[ReplyController::class,'index'])->name('replies.index');
+Route::post('password/email',  ForgotPasswordController::class);
+Route::post('password/code/check',CodeCheckController::class);
+Route::post('password/reset', ResetPasswordController::class);
 
 Route::middleware('auth:api')->group( function () {
     Route::apiResource('posts', PostController::class)->except(['show','index']);;
@@ -36,7 +44,7 @@ Route::middleware('auth:api')->group( function () {
     Route::put('posts/comments/{post}/{comment}', [CommentController::class,'update'])->name('comments.update');
     Route::delete('posts/comments/{post}/{comment}',[CommentController::class,'destroy'])->name('comments.destroy');
 
-
+    Route::post('updateProfile', [AuthController::class, 'profileedit']);
 
         // Index (List all replies)
      //   Route::get('comments/{comment}/replies', [ReplyController::class, 'index']);

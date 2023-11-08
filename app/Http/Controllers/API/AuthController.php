@@ -170,5 +170,24 @@ class AuthController extends Controller
           }
       }
 
+      public function profileedit(Request $request){
 
+        //validator place
+        $user = auth()->user();
+        $users = user::find($user->id);
+        $users->name = $request->name;
+        $users->save();
+        $responseData = [
+            "success" => [
+                "user" => [
+                    'id'=>$users->id,
+                    'name'=>$users->name,
+                ]
+            ]
+        ];
+
+        return response()->json([$responseData]);
+
+
+      }
 }

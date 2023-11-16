@@ -26,7 +26,7 @@ class CodeCheckController extends Controller
             $passwordReset->delete();
             return response()->json([
                 'success' => false,
-                'error' =>  trans('passwords.code_is_expire')
+                'errors' =>  trans('passwords.code_is_expire')
             ], 422);
            // return response(['message' => trans('passwords.code_is_expire')], 422);
         }

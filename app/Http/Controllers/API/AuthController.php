@@ -96,11 +96,11 @@ class AuthController extends Controller
         } catch (\Exception $e) {
             if ($e instanceof \Illuminate\Validation\ValidationException) {
                 // Handle validation errors
-                return response()->json(['error' => $e->errors()], 422);
+                return response()->json(['errors' => $e->errors()], 422);
             }
 
             // Handle other unexpected errors
-            return response()->json(['error' => 'Something went wrong. Please try again later.'], 500);
+            return response()->json(['errors' => 'Something went wrong. Please try again later.'], 500);
         }
         }
        /**
@@ -161,7 +161,7 @@ class AuthController extends Controller
           if (!auth()->attempt($validator)) {
             return response()->json([
                 'success' => false,
-                'error' => 'Unauthorised'
+                'errors' => 'Unauthorised'
             ], 401); // 401 is the status code for Unauthorized
           } else {
               $success['token'] = auth()->user()->createToken('authToken')->accessToken;
@@ -177,16 +177,16 @@ class AuthController extends Controller
         $users = user::find($user->id);
         $users->name = $request->name;
         $users->save();
-        $responseData = [
-            "success" => [
+        $responseData['success'] =
+                [
                 "user" => [
                     'id'=>$users->id,
                     'name'=>$users->name,
                 ]
-            ]
-        ];
+                ];
 
-        return response()->json([$responseData]);
+
+        return response()->json($responseData);
 
 
       }

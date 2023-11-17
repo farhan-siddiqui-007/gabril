@@ -90,7 +90,7 @@ class AuthController extends Controller
             $data['password'] = Hash::make($data['password']);
             $user = User::create($data);
             $success['token'] =  $user->createToken('authToken')->accessToken;
-            $success['name'] =  $user->name;
+            $success['user'] =  $user;
 
             return response()->json(['success' => $success]);
         } catch (\Exception $e) {
@@ -179,10 +179,7 @@ class AuthController extends Controller
         $users->save();
         $responseData['success'] =
                 [
-                "user" => [
-                    'id'=>$users->id,
-                    'name'=>$users->name,
-                ]
+                "user" => $users
                 ];
 
 

@@ -60,7 +60,7 @@ class CommentController extends BaseController
             return $this->sendError('Comment not found.');
         }
 
-        $comment->update(['body' => $request->body]);
+        $comment->update(['body' => $input['body']]);
 
         return $this->sendResponse($comment, 'Comment updated successfully.');
 

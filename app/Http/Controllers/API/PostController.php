@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\API\BaseController as BaseController;
 use App\Models\Post;
 use Validator;
+use App\Models\Like;
+use App\Models\Comment;
 class PostController extends BaseController
 {
 
@@ -143,7 +145,8 @@ class PostController extends BaseController
         if (is_null($Post)) {
             return $this->sendError('Post not found.');
         }
-
+        $Post['likescount'] = Like::where('post_id', $id)->count();
+        $Post['commentscount']  = Comment::where('post_id', $id)->count();
         return $this->sendResponse($Post, 'Post retrieved successfully.');
     }
 /**

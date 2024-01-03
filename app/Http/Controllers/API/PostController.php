@@ -16,7 +16,7 @@ class PostController extends BaseController
 
     public function index()
     {
-          $post=Post::all();
+          $posts=Post::all();
           foreach ($posts as $post) {
             // Get the count of likes for the current post
             $likesCount = $post->likes()->count(); // Assuming there's a relationship named 'likes'

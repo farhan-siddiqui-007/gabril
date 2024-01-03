@@ -145,7 +145,7 @@ class PostController extends BaseController
         if (is_null($Post)) {
             return $this->sendError('Post not found.');
         }
-        $Post['likescount'] = $Post->likes->count();
+        $Post['likescount'] = $Post->likes->count() ?? 0;
         $Post['commentscount']  = Comment::where('post_id', $id)->count();
         return $this->sendResponse($Post, 'Post retrieved successfully.');
     }

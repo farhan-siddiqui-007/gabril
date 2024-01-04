@@ -16,7 +16,7 @@ class PostController extends BaseController
 
     public function index()
     {
-          $post=Post::all();
+          $post=Post::withCount(['likes', 'comments'])->get();
         return $this->sendResponse($post, 'Posts retrieved successfully.');
     }
     /**

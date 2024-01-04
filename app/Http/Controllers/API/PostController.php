@@ -140,13 +140,13 @@ class PostController extends BaseController
             **/
     public function show($id)
     {
-        $Post = Post::with('likes','comments')->find($id);
+        $Post = Post::with('likes','comments')->withCount(['likes', 'comments'])->find($id);
 
         if (is_null($Post)) {
             return $this->sendError('Post not found.');
         }
-        $Post['likescount'] = Like::where('post_id', $id)->count();
-        $Post['commentscount']  = Comment::where('post_id', $id)->count();
+      //  $Post['likescount'] = Like::where('post_id', $id)->count();
+       // $Post['commentscount']  = Comment::where('post_id', $id)->count();
         return $this->sendResponse($Post, 'Post retrieved successfully.');
     }
 /**

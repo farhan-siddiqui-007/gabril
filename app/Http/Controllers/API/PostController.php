@@ -16,7 +16,7 @@ class PostController extends BaseController
 
     public function index()
     {
-          $post=Post::withCount(['likes', 'comments'])->get();
+          $post=Post::withCount(['likes', 'comments'])->with('user')->get();
         return $this->sendResponse($post, 'Posts retrieved successfully.');
     }
     /**
@@ -140,7 +140,7 @@ class PostController extends BaseController
             **/
     public function show($id)
     {
-        $Post = Post::with('likes','comments')->withCount(['likes', 'comments'])->find($id);
+        $Post = Post::with('likes','comments','user')->withCount(['likes', 'comments'])->find($id);
 
         if (is_null($Post)) {
             return $this->sendError('Post not found.');

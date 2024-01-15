@@ -174,7 +174,17 @@ class AuthController extends Controller
 
         //validator place
         $user = auth()->user();
+
         $users = user::find($user->id);
+        if ($request->hasFile('image')) {
+            $image = $request->file('image');
+            $imageName = time() . '.' . $image->getClientOriginalExtension();
+            $image->move(public_path('images'), $imageName);
+
+            // Generate the full URL
+            $imageUrl = url('images/' . $imageName);
+            $users->image = $imageUrl;
+        }
         $users->name = $request->name;
         $users->save();
         $responseData['success'] =

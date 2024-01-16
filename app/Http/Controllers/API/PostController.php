@@ -14,9 +14,18 @@ class PostController extends BaseController
 {
 
 
-    public function index()
+    public function index(Request $request)
     {
-          $post=Post::withCount(['likes', 'comments'])->with('user')->get();
+
+        $authUserId =$request->user_id ?$request->user_id : null;
+
+        $post = Post::withCount(['likes', 'comments'])
+            ->with('user')
+            ->get()
+            ->each(function ($post) use ($authUserId) {
+                $post->liked = $authUserId ? $post->likes->contains('user_id', $authUserId) : false;
+            });
+        //  $post=Post::withCount(['likes', 'comments'])->with('user')->get();
         return $this->sendResponse($post, 'Posts retrieved successfully.');
     }
     /**

@@ -147,9 +147,14 @@ class PostController extends BaseController
             *      )
             *)
             **/
-    public function show($id)
+    public function show(Request $request,$id)
     {
-        $Post = Post::with('likes','comments','user')->withCount(['likes', 'comments'])->find($id);
+        $authUserId =$request->user_id ?$request->user_id : null;
+        $Post = Post::withCount(['likes', 'comments'])
+            ->with('user')
+            ->find($id);
+
+        $Post['liked'] = $authUserId && $Post ? $Post->likes->contains('user_id', $authUserId) : false;
 
         if (is_null($Post)) {
             return $this->sendError('Post not found.');

@@ -10,7 +10,7 @@ class CommentController extends BaseController
     // Get all comments for a post
     public function index($post_id)
     {
-        $comments = Comment::where('post_id', $post_id)->with('replies')->get();
+        $comments = Comment::where('post_id', $post_id)->with('replies','user')->get();
         return $this->sendResponse($comments, 'Comments retrieved successfully.');
     }
 
@@ -36,7 +36,7 @@ class CommentController extends BaseController
     // Get a specific comment
     public function show($post_id, $comment_id)
     {
-        $comment = Comment::where('id', $comment_id)->where('post_id', $post_id)->with('replies')->first();
+        $comment = Comment::where('id', $comment_id)->where('post_id', $post_id)->with('replies','user')->first();
 
 
         if (is_null($comment)) {

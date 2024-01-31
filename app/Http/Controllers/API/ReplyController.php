@@ -13,7 +13,7 @@ class ReplyController extends BaseController
     // Get all replies for a comment
     public function index($comment_id)
     {
-        $replies = Reply::where('comment_id', $comment_id)->get();
+        $replies = Reply::where('comment_id', $comment_id)->with('user')->get();
         return $this->sendResponse($replies, 'Replies retrieved successfully.');
     }
 
@@ -47,7 +47,7 @@ class ReplyController extends BaseController
     // Get a specific reply
     public function show($comment_id, $reply_id)
     {
-        $reply = Reply::where('id', $reply_id)->where('comment_id', $comment_id)->first();
+        $reply = Reply::where('id', $reply_id)->where('comment_id', $comment_id)->with('user')->first();
 
         if (is_null($reply)) {
             return $this->sendError('Reply not found.');

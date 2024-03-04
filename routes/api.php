@@ -12,6 +12,8 @@ use App\Http\Controllers\API\LikeController;
 use App\Http\Controllers\API\ForgotPasswordController;
 use App\Http\Controllers\API\CodeCheckController;
 use App\Http\Controllers\API\ResetPasswordController;
+use App\Http\Controllers\API\MarkerController;
+use App\Http\Controllers\API\MarkerCommentController;
 
 
 
@@ -73,6 +75,33 @@ Route::middleware('auth:api')->group( function () {
 
     //Route::resource('posts.comments',CommentController::class)->except(['show','index']);
     //Route::resource('comments.replies', ReplyController::class)->except(['show']);;
+
+// Create a marker
+Route::post('markers', [MarkerController::class, 'store']);
+
+// Retrieve all markers
+Route::get('markers', [MarkerController::class, 'index']);
+
+// Retrieve a specific marker
+Route::get('markers/{id}', [MarkerController::class, 'show']);
+
+// Update a marker
+Route::put('markers/{marker}', [MarkerController::class, 'update']);
+
+// Delete a marker
+Route::delete('markers/{marker}', [MarkerController::class, 'destroy']);
+
+
+//Marker Comments
+Route::post('markers/comments/{markerid}', [MarkerCommentController::class, 'store']);
+Route::get('markers/{marker}/comments', [MarkerCommentController::class, 'showComments']);
+Route::post('markers/{marker}/comments/{comment}', [MarkerCommentController::class, 'update']);
+Route::delete('markers/{marker}/comments/{comment}', [MarkerCommentController::class, 'destroy']);
+
+
+
+//User List
+Route::get('users', [MarkerCommentController::class, 'users']);
 });
 
 Route::middleware('auth:api')->get('/user', function (Request $request) {

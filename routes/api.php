@@ -80,7 +80,7 @@ Route::middleware('auth:api')->group( function () {
 Route::post('markers', [MarkerController::class, 'store']);
 
 // Retrieve all markers
-Route::get('markers', [MarkerController::class, 'index']);
+Route::get('markerslist', [MarkerController::class, 'index']);
 
 // Retrieve a specific marker
 Route::get('markers/{id}', [MarkerController::class, 'show']);

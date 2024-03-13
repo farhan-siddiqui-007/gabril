@@ -77,17 +77,56 @@ class PostController extends BaseController
      **/
     public function store(Request $request)
     {
-        $input = $request->all();
-        $validator = Validator::make($input, [
+        // $input = $request->all();
+        // $validator = Validator::make($input, [
+        //     'title' => 'required|string|max:255',
+        //     'content' => 'required|string',
+        //     'image' => 'image|mimes:jpeg,png,jpg,gif|max:2048' // Adjust file types and size as needed
+        // ]);
+        // if($validator->fails()){
+        //     return $this->sendError('Validation Error.', $validator->errors());
+        // }
+
+        // if ($request->hasFile('image')) {
+        //     $image = $request->file('image');
+        //     $imageName = time() . '.' . $image->getClientOriginalExtension();
+        //     $image->move(public_path('images'), $imageName);
+
+        //     // Generate the full URL
+        //     $imageUrl = url('images/' . $imageName);
+        // } else {
+        //     $imageUrl = null; // If no image is uploaded
+        // }
+
+                $input = $request->all();
+//dd($input);
+        // Define validation rules based on post_type
+        $validationRules = [
             'title' => 'required|string|max:255',
             'content' => 'required|string',
-            'image' => 'image|mimes:jpeg,png,jpg,gif|max:2048' // Adjust file types and size as needed
-        ]);
-        if($validator->fails()){
-            return $this->sendError('Validation Error.', $validator->errors());
+        ];
+
+        if ($input['post_type'] == 'video') {
+            $validationRules['video'] = 'required|mimes:mp4,avi,flv|max:20480'; // Adjust file types and size as needed
+        } else {
+            $validationRules['image'] = 'image|mimes:jpeg,png,jpg,gif|max:2048'; // Adjust file types and size as needed
         }
 
-        if ($request->hasFile('image')) {
+        $validator = Validator::make($input, $validationRules);
+
+        if ($validator->fails()) {
+            return $this->sendError('Validation Error.', $validator->errors());
+        }
+        $imageUrl="";
+        $videoUrl="";
+        if ($input['post_type'] == 'video' && $request->hasFile('video')) {
+            $video = $request->file('video');
+            $videoName = time() . '.' . $video->getClientOriginalExtension();
+            $video->move(public_path('videos'), $videoName);
+
+            // Generate the full URL
+            $videoUrl = url('videos/' . $videoName);
+        } elseif ($request->hasFile('image')) {
             $image = $request->file('image');
             $imageName = time() . '.' . $image->getClientOriginalExtension();
             $image->move(public_path('images'), $imageName);
@@ -95,14 +134,16 @@ class PostController extends BaseController
             // Generate the full URL
             $imageUrl = url('images/' . $imageName);
         } else {
-            $imageUrl = null; // If no image is uploaded
+            $videoUrl = $imageUrl = null; // If no video or image is uploaded
         }
         $user = Auth::user();
        $post = Post::create([
             'content' => $request->content,
             'title' => $request->title,
             'user_id' => $user->id,
-            'image' => $imageUrl // Add this line to include the image filename in the database
+            'image' => $imageUrl, // Add this line to include the image filename in the database
+            'video_url'=>  $videoUrl,
+            'post_type'=>$request->post_type,
         ]);
         return $this->sendResponse($post, 'Post created successfully.');
     }

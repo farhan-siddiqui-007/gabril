@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Marker extends Model
 {
-    protected $fillable = ['user_id', 'lat', 'long', 'icon','flag_lat', 'flag_long', 'color', 'status'];
+    protected $fillable = ['user_id', 'marker_title','lat', 'long', 'icon','flag_lat', 'flag_long', 'color', 'status'];
 
     // Define the relationship with the User model
     public function user()

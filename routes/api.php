@@ -32,6 +32,7 @@ Route::post('register', [AuthController::class, 'register']);
 Route::post('login', [AuthController::class, 'login']);
 
 Route::get('/posts/{post}', [PostController::class, 'show']);
+Route::post('/posts/{post}', [PostController::class, 'update']);
 Route::get('/posts', [PostController::class, 'index']);
 Route::get('posts/{post}/comments',[CommentController::class,'index'])->name('comments.index');
 Route::get('comments/{comment}/replies',[ReplyController::class,'index'])->name('replies.index');

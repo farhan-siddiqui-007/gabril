@@ -268,26 +268,70 @@ class PostController extends BaseController
             *      )
             *)
             **/
-    public function update(Request $request, Post $post)
+    public function update(Request $request,$id)
     {
+        //dd($id);
         $input = $request->all();
-        $validator = Validator::make($input, [
+                // Define validation rules based on post_type
+        $validationRules = [
             'title' => 'required|string|max:255',
             'content' => 'required|string',
-            'image' => 'image|mimes:jpeg,png,jpg,gif|max:2048' // Add image validation rule
-        ]);
+        ];
 
-        if($validator->fails()){
+        if ($input['post_type'] == 'video') {
+            $validationRules['video'] = 'nullable|mimes:mp4,avi,flv|max:20480'; // Adjust file types and size as needed
+        } else {
+            $validationRules['image'] = 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048'; // Adjust file types and size as needed
+        }
+
+        $validator = Validator::make($input, $validationRules);
+
+        if ($validator->fails()) {
             return $this->sendError('Validation Error.', $validator->errors());
         }
-        if ($request->hasFile('image')) {
+       // dd( $input );
+        // $validator = Validator::make($input, [
+        //     'title' => 'required|string|max:255',
+        //     'content' => 'required|string',
+        //     'image' => 'image|mimes:jpeg,png,jpg,gif|max:2048' // Add image validation rule
+        // ]);
+
+        // if($validator->fails()){
+        //     return $this->sendError('Validation Error.', $validator->errors());
+        // }
+        // if ($request->hasFile('image')) {
+        //     $image = $request->file('image');
+        //     $imageName = time() . '.' . $image->getClientOriginalExtension();
+        //     $image->move(public_path('images'), $imageName);
+        //     $imageUrl = url('images/' . $imageName);
+        //     $post->image = $imageUrl;
+        // }
+        $post = Post::findOrFail($id); // Assuming $id contains the ID of the post to be updated
+        if ($input['post_type'] == 'video' && $request->hasFile('video')) {
+            // Delete old image if any
+            if ($post->image_url) {
+                Storage::delete($post->image_url);
+            }
+
+            $video = $request->file('video');
+            $videoName = time() . '.' . $video->getClientOriginalExtension();
+            $video->move(public_path('videos'), $videoName);
+
+            // Generate the full URL
+            $videoUrl = url('videos/' . $videoName);
+            $post->video_url = $videoUrl;
+
+
+        }else if ($request->hasFile('image')) {
             $image = $request->file('image');
             $imageName = time() . '.' . $image->getClientOriginalExtension();
             $image->move(public_path('images'), $imageName);
+
+            // Generate the full URL
             $imageUrl = url('images/' . $imageName);
             $post->image = $imageUrl;
-        }
-
+          }
+        $post->post_type =  $request->post_type;
         $post->title = $request->title;
         $post->content = $request->content;
         $post->save();

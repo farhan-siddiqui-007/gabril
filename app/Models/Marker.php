@@ -20,4 +20,19 @@ class Marker extends Model
        {
            return $this->hasMany(MarkerComment::class);
        }
+
+       public function todo()
+       {
+           return $this->hasMany(MarkerTodo::class);
+       }
+
+       public function note()
+       {
+           return $this->hasMany(MarkerNote::class);
+       }
+
+       public function hazards()
+       {
+           return $this->hasMany(MarkerHazard::class);
+       }
 }

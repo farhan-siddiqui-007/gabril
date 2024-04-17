@@ -14,6 +14,10 @@ use App\Http\Controllers\API\CodeCheckController;
 use App\Http\Controllers\API\ResetPasswordController;
 use App\Http\Controllers\API\MarkerController;
 use App\Http\Controllers\API\MarkerCommentController;
+use App\Http\Controllers\API\MarkerTodoController;
+use App\Http\Controllers\API\MarkerNoteController;
+use App\Http\Controllers\API\MarkerLinkController;
+use App\Http\Controllers\API\HazardController;
 
 
 
@@ -100,6 +104,20 @@ Route::post('markers/{marker}/comments/{comment}', [MarkerCommentController::cla
 Route::delete('markers/{marker}/comments/{comment}', [MarkerCommentController::class, 'destroy']);
 
 
+//Marker Todo
+Route::post('/marker_todos', [MarkerTodoController::class, 'store']);
+//Marker Note
+Route::post('/marker_note', [MarkerNoteController::class, 'store']);
+//Marker Link
+Route::post('/marker_link', [MarkerLinkController::class, 'store']);
+
+//Marker hazards
+Route::post('/marker_hazards', [HazardController::class, 'saveHazard']);
+
+//hazards
+Route::post('/hazards', [HazardController::class, 'store']);
+
+Route::get('/hazards-list', [HazardController::class, 'index']);
 
 //User List
 Route::get('users', [MarkerCommentController::class, 'users']);

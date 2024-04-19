@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class MarkerHazard extends Model
+class MarkerTodo extends Model
 {
     use HasFactory;
     protected $table = "marker_todo";

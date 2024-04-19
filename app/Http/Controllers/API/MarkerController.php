@@ -9,6 +9,15 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Validator;
+use App\Models\Hazard;
+use App\Models\MarkerHazard;
+use App\Models\User;
+use App\Models\MarkerComment;
+use App\Models\MarkerTodo;
+use App\Models\MarkerNote;
+use App\Models\MarkerLink;
+
+
 
 
 class MarkerController extends BaseController
@@ -78,4 +87,157 @@ class MarkerController extends BaseController
         $marker->delete();
         return response()->json(null, 204);
     }
+
+    public function saveoption(Request $request)
+    {
+        $input = $request->all();
+        if($input['option']==1)//hazards
+        {
+        $validator = Validator::make($input,[
+            'marker_id' => 'required|integer',
+            'user_id' => 'required|integer',
+            'hazards_id' => 'required|string',
+        ]);
+        if($validator->fails()){
+            return $this->sendError('Validation Error.', $validator->errors());
+        }
+       // $marker = Marker::findOrFail($markerId);
+      // Explode hazards_id string into an array
+      $hazardIds = explode(',', $input['hazards_id']);
+
+    // Create a new Hazard for each hazard_id
+    foreach ($hazardIds as $hazardId) {
+        $markerTodo = MarkerHazard::create([
+            'user_id' =>$input['user_id'],
+            'hazards_id' =>$hazardId,
+            'marker_id'=> $input['marker_id']
+        ]);
+    }
+
+        return $this->sendResponse($markerTodo,'Marker  hazards Saved');
+    }
+    if($input['option']==2)//comments
+    {
+
+        $validator = Validator::make($input,[
+            'user_id' => 'required|exists:users,id',
+            'marker_id' => 'required|integer',
+            'comment' => 'required|string',
+        ]);
+        if($validator->fails()){
+            return $this->sendError('Validation Error.', $validator->errors());
+        }
+
+        $markerId= $input['marker_id'];
+        $marker = Marker::findOrFail($markerId);
+
+        $comment = $marker->comments()->create([
+            'user_id' =>$input['user_id'],
+            'comment' => $input['comment'],
+            'marker_id'=>$markerId
+        ]);
+
+        return $this->sendResponse($comment,'Marker  Comment Saved');
+
+    }
+
+    if($input['option']==3)//Todo
+    {
+        $validator = Validator::make($input,[
+            'marker_id' => 'required|integer',
+            'user_id' => 'required|integer',
+            'name' => 'required|string',
+        ]);
+        if($validator->fails()){
+            return $this->sendError('Validation Error.', $validator->errors());
+        }
+       // $marker = Marker::findOrFail($markerId);
+
+        $markerTodo = MarkerTodo::create([
+            'user_id' =>$input['user_id'],
+            'name' => $input['name'],
+            'marker_id'=> $input['marker_id']
+        ]);
+
+        return $this->sendResponse($markerTodo,'Marker  Todo Saved');
+
+    }
+
+    if($input['option']==4)//Notes
+    {
+        $validator = Validator::make($input,[
+            'marker_id' => 'required|integer',
+            'user_id' => 'required|integer',
+            'note' => 'required|string',
+        ]);
+        if($validator->fails()){
+            return $this->sendError('Validation Error.', $validator->errors());
+        }
+       // $marker = Marker::findOrFail($markerId);
+
+        $MarkerNote = MarkerNote::create([
+            'user_id' =>$input['user_id'],
+            'note' => $input['note'],
+            'marker_id'=> $input['marker_id']
+        ]);
+
+        return $this->sendResponse($MarkerNote,'Marker  Note Saved');
+    }
+
+    if($input['option']==5)//Links
+    {
+
+        $validator = Validator::make($input,[
+            'marker_id' => 'required|integer',
+            'user_id' => 'required|integer',
+            'link' => 'required|string',
+            'description' => 'required|string',
+        ]);
+        if($validator->fails()){
+            return $this->sendError('Validation Error.', $validator->errors());
+        }
+       // $marker = Marker::findOrFail($markerId);
+
+        $markerTodo = MarkerLink::create([
+            'user_id' =>$input['user_id'],
+            'link' => $input['link'],
+            'description' => $input['description'],
+            'marker_id'=> $input['marker_id']
+        ]);
+
+        return $this->sendResponse($markerTodo,'Marker  Link Saved');
+    }
+
+    }
+    public function getalloption(Request $request)
+    {
+        $input = $request->all();
+        if($input['option']==1)//hazards
+        {
+            $markers = MarkerHazard::with('hazards')->get();
+            return $this->sendResponse($markers,'MarkerHazard retrieved successfully');
+
+        }
+        if($input['option']==2)//comments
+        {
+            $markers = MarkerComment::with('user')->get();
+            return $this->sendResponse($markers,'MarkerComment retrieved successfully');
+        }
+        if($input['option']==3)//Todo
+        {
+            $markers = MarkerTodo::with('user')->get();
+            return $this->sendResponse($markers,'MarkerTodo retrieved successfully');
+        }
+        if($input['option']==4)//Notes
+        {
+            $markers = MarkerNote::with('user')->get();
+            return $this->sendResponse($markers,'MarkerNote retrieved successfully');
+        }
+        if($input['option']==5)//Links
+        {
+            $markers = MarkerLink::with('user')->get();
+            return $this->sendResponse($markers,'MarkerLink retrieved successfully');
+        }
+    }
+
 }

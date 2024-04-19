@@ -212,30 +212,43 @@ class MarkerController extends BaseController
     public function getalloption(Request $request)
     {
         $input = $request->all();
+        $limit=$input['limit'];
+        $offset=$input['offset'];
         if($input['option']==1)//hazards
         {
-            $markers = MarkerHazard::with('hazards')->get();
+            $markers = MarkerHazard::with('hazards')
+            ->limit($limit)
+            ->offset($offset)
+            ->get();
             return $this->sendResponse($markers,'MarkerHazard retrieved successfully');
 
         }
         if($input['option']==2)//comments
         {
-            $markers = MarkerComment::with('user')->get();
+            $markers = MarkerComment::with('user')->limit($limit)
+            ->offset($offset)
+            ->get();
             return $this->sendResponse($markers,'MarkerComment retrieved successfully');
         }
         if($input['option']==3)//Todo
         {
-            $markers = MarkerTodo::with('user')->get();
+            $markers = MarkerTodo::with('user')->limit($limit)
+            ->offset($offset)
+            ->get();
             return $this->sendResponse($markers,'MarkerTodo retrieved successfully');
         }
         if($input['option']==4)//Notes
         {
-            $markers = MarkerNote::with('user')->get();
+            $markers = MarkerNote::with('user')->limit($limit)
+            ->offset($offset)
+            ->get();
             return $this->sendResponse($markers,'MarkerNote retrieved successfully');
         }
         if($input['option']==5)//Links
         {
-            $markers = MarkerLink::with('user')->get();
+            $markers = MarkerLink::with('user')->limit($limit)
+            ->offset($offset)
+            ->get();
             return $this->sendResponse($markers,'MarkerLink retrieved successfully');
         }
     }

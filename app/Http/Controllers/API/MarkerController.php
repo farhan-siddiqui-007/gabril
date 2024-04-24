@@ -152,12 +152,16 @@ class MarkerController extends BaseController
             return $this->sendError('Validation Error.', $validator->errors());
         }
        // $marker = Marker::findOrFail($markerId);
+       $hazardIds = explode(',', $input['name']);
 
+       // Create a new Hazard for each hazard_id
+       foreach ($hazardIds as $hazardId) {
         $markerTodo = MarkerTodo::create([
             'user_id' =>$input['user_id'],
-            'name' => $input['name'],
+            'name' => $hazardId,
             'marker_id'=> $input['marker_id']
         ]);
+    }
 
         return $this->sendResponse($markerTodo,'Marker  Todo Saved');
 

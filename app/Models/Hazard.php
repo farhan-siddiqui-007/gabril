@@ -10,4 +10,10 @@ class Hazard extends Model
     use HasFactory;
 
     protected $fillable = ['name', 'icon'];
+
+    public function getNameAttribute($value)
+{
+    return  $this->attributes['name']= str_replace(['_', '-'], ' ', $value);
+}
+
 }

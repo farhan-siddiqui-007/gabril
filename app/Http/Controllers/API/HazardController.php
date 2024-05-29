@@ -16,9 +16,22 @@ class HazardController extends BaseController
      */
     public function index()
     {
-        $hazard = Hazard::get();
+        dd("zXZXZXZX");
+         // Fetch hazards from the database
+         $hazards = DB::table('hazards')->get();
 
-        return $this->sendResponse($hazard, 'Hazard retrieved successfully.');
+         // Translate the data
+         $translatedHazards = $hazards->map(function ($hazard) {
+             return [
+                 'id' => $hazard->id,
+                 'name' => __('hazards.name') . ': ' . $hazard->name,
+                 'description' => __('hazards.description') . ': ' . $hazard->description,
+             ];
+         });
+
+
+
+        return $this->sendResponse($translatedHazards, 'Hazard retrieved successfully.');
     }
 
     /**

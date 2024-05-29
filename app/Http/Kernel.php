@@ -42,6 +42,8 @@ class Kernel extends HttpKernel
         'api' => [
             'throttle:api',
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
+            'setlocale' => \App\Http\Middleware\SetLocale::class,
+            'GoogleTranslate' => \App\Http\Middleware\GoogleTranslate::class, // REGISTER MIDDLEWARE HERE
         ],
     ];
 

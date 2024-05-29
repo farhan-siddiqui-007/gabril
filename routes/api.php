@@ -117,7 +117,7 @@ Route::post('/marker_hazards', [HazardController::class, 'saveHazard']);
 //hazards
 Route::post('/hazards', [HazardController::class, 'store']);
 
-Route::get('/hazards-list', [HazardController::class, 'index']);
+Route::get('/hazards-list', [HazardController::class, 'index'])->middleware('GoogleTranslate');
 //Marker Todo
 Route::post('/saveoption', [MarkerController::class, 'saveoption']);
 

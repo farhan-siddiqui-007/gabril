@@ -43,10 +43,11 @@ class MarkerCommentController extends BaseController
     public function showComments($markerId)
     {
         // Find the marker with the given ID
-        $marker = Marker::findOrFail($markerId);
+      //  $marker = Marker::findOrFail($markerId);
+      $comments =  MarkerComment::with('user')->get();
 
         // Retrieve comments for the marker along with user information
-        $comments = $marker->comments()->with('user')->get();
+       // $comments = $marker->comments()->with('user')->get();
 
         // Return a JSON response with the comments and HTTP status code 200 (OK)
         return $this->sendResponse($comments,'Marker  Comment retrieved successfully');

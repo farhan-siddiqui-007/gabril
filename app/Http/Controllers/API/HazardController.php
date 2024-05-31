@@ -14,11 +14,27 @@ class HazardController extends BaseController
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        $hazard = Hazard::get();
+        $hazards = Hazard::get();
+        $language = $request->header('Accept-Language');
 
-        return $this->sendResponse($hazard, 'Hazard retrieved successfully.');
+ // Initialize an empty array to hold the processed hazards
+        $hazardsArray = [];
+
+        // Loop through each hazard and process it
+        foreach ($hazards as $hazard) {
+            $commit_message = $language === 'es' ? $hazard->name_sp : $hazard->name;
+            $hazardsArray[] = [
+                'id' => $hazard->id,
+                'name' => $commit_message,
+                'icon' => $hazard->icon,
+                'created_at' => $hazard->created_at,
+                'updated_at' => $hazard->updated_at,
+            ];
+        }
+
+        return $this->sendResponse($hazardsArray, 'Hazard retrieved successfully.');
     }
 
     /**
@@ -96,7 +112,25 @@ class HazardController extends BaseController
      */
     public function update(Request $request, $id)
     {
-        //
+      //  dd($id);
+       // Validate the request data
+       $request->validate([
+        //'name' => 'required|string',
+        'name_sp' => 'required|string',
+        //'icon' => 'nullable|string',
+    ]);
+//dd( $request->name_sp);
+    // Find the hazard by ID
+    $hazard = Hazard::findOrFail($id);
+
+    // Update the hazard with new data
+     $hazard->update([
+     //   'name' => $request->name,
+        'name_sp' => $request->name_sp,
+    //    'icon' => $request->icon,
+     ]);
+     return $this->sendResponse($hazard, 'Hazard Update successfully.');
+
     }
 
     /**

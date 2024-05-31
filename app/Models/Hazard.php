@@ -9,7 +9,7 @@ class Hazard extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name', 'icon'];
+    protected $fillable = ['name', 'icon','name_sp'];
 
     public function getNameAttribute($value)
 {

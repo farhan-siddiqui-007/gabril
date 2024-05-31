@@ -118,6 +118,8 @@ Route::post('/marker_hazards', [HazardController::class, 'saveHazard']);
 Route::post('/hazards', [HazardController::class, 'store']);
 
 Route::get('/hazards-list', [HazardController::class, 'index']);
+
+Route::post('hazards/{id}', [HazardController::class, 'update']);
 //Marker Todo
 Route::post('/saveoption', [MarkerController::class, 'saveoption']);
 

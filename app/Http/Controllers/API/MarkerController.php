@@ -85,7 +85,7 @@ class MarkerController extends BaseController
     public function destroy(Marker $marker)
     {
         $marker->delete();
-        return response()->json(null, 204);
+        return $this->sendResponse("", 'Marker delete successfully.');
     }
 
     public function saveoption(Request $request)

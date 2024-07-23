@@ -245,8 +245,8 @@ class MarkerController extends BaseController
     {
 
         $validator = Validator::make($input,[
-            'user_id' => 'required|exists:users,id',
-            'marker_id' => 'required|integer',
+            //'user_id' => 'required|exists:users,id',
+            'id' => 'required|integer',
             'comment' => 'required|string',
         ]);
         if($validator->fails()){
@@ -255,9 +255,10 @@ class MarkerController extends BaseController
 
         $markerId= $input['marker_id'];
         $marker = Marker::findOrFail($markerId);
-        $comment = MarkerComment::where('user_id', $input['user_id'])
-            ->where('marker_id', $markerId)
-            ->update([
+        $comment = MarkerComment::where('id', $input['id'])
+                   ->where('user_id',$input['user_id'])
+                   ->where('marker_id',$markerId)
+                  ->update([
                 'comment' => $input['comment']
             ]);
 
@@ -274,8 +275,8 @@ class MarkerController extends BaseController
     if($input['option']==3)//Todo
     {
         $validator = Validator::make($input,[
-            'marker_id' => 'required|integer',
-            'user_id' => 'required|integer',
+           // 'marker_id' => 'required|integer',
+            'id' => 'required|integer',
             'name' => 'required|string',
         ]);
         if($validator->fails()){
@@ -286,8 +287,10 @@ class MarkerController extends BaseController
 
        // Create a new Hazard for each hazard_id
        //foreach ($hazardIds as $hazardId) {
-        $markerTodo = MarkerTodo::where('marker_id',$input['marker_id'])->where('user_id',$input['user_id'])->update([
-
+        $markerTodo = MarkerTodo::where('id',$input['id'])
+            ->where('user_id',$input['user_id'])
+            ->where('marker_id',$input['marker_id'])
+           ->update([
             'name'=> $input['name']
         ]);
    // }
@@ -299,8 +302,8 @@ class MarkerController extends BaseController
     if($input['option']==4)//Notes
     {
         $validator = Validator::make($input,[
-            'marker_id' => 'required|integer',
-            'user_id' => 'required|integer',
+           // 'marker_id' => 'required|integer',
+            'id' => 'required|integer',
             'note' => 'required|string',
         ]);
         if($validator->fails()){
@@ -308,33 +311,36 @@ class MarkerController extends BaseController
         }
        // $marker = Marker::findOrFail($markerId);
 
-         $markerTodo = MarkerNote::where('marker_id',$input['marker_id'])->where('user_id',$input['user_id'])->update([
+         $MarkerNote = MarkerNote::where('id',$input['id'])
+         ->where('user_id',$input['user_id'])
+         ->where('marker_id',$input['marker_id'])
+            ->update([
 
             'note'=> $input['note']
         ]);
 
-        return $this->sendResponse($MarkerNote,'Marker  Note Saved');
+        return $this->sendResponse($MarkerNote,'Marker  Note Updated');
     }
 
     if($input['option']==5)//Links
     {
 
         $validator = Validator::make($input,[
-            'marker_id' => 'required|integer',
-            'user_id' => 'required|integer',
-            'link' => 'required|string',
-            'description' => 'required|string',
+            'updated_id' => 'required|integer',
+           // 'user_id' => 'required|integer',
+           // 'link' => 'required|string',
+           // 'description' => 'required|string',
         ]);
         if($validator->fails()){
             return $this->sendError('Validation Error.', $validator->errors());
         }
        // $marker = Marker::findOrFail($markerId);
 
-        $markerTodo = MarkerLink::create([
-            'user_id' =>$input['user_id'],
-            'link' => $input['link'],
+        $markerTodo = MarkerLink::where('id',$input['updated_id'])->update([
+            // 'user_id' =>$input['user_id'],
+             'link' => $input['link'],
             'description' => $input['description'],
-            'marker_id'=> $input['marker_id']
+           // 'marker_id'=> $input['marker_id']
         ]);
 
         return $this->sendResponse($markerTodo,'Marker  Link Saved');
@@ -344,8 +350,8 @@ class MarkerController extends BaseController
     public function getalloption(Request $request)
     {
         $input = $request->all();
-        $limit=$input['limit'];
-        $offset=$input['offset'];
+       // $limit=$input['limit'];
+       // $offset=$input['offset'];
         if($input['option']==1)//hazards
         {
             //add where with user_id if in request with isset parameter
@@ -359,9 +365,9 @@ class MarkerController extends BaseController
                 $markers = $markers->where('marker_id', $input['marker_id']);
             }
 
-            $markers =$markers->limit($limit)
-            ->offset($offset)
-            ->get();
+            // $markers =$markers->limit($limit)
+            // ->offset($offset)
+            $markers =$markers->get();
             return $this->sendResponse($markers,'MarkerHazard retrieved successfully');
 
         }
@@ -374,9 +380,7 @@ class MarkerController extends BaseController
             if (isset($input['marker_id'])) {
                 $markers = $markers->where('marker_id', $input['marker_id']);
             }
-            $markers =$markers->limit($limit)
-            ->offset($offset)
-            ->get();
+            $markers =$markers->get();
             return $this->sendResponse($markers,'MarkerComment retrieved successfully');
         }
         if($input['option']==3)//Todo
@@ -388,9 +392,7 @@ class MarkerController extends BaseController
             if (isset($input['marker_id'])) {
                 $markers = $markers->where('marker_id', $input['marker_id']);
             }
-            $markers =$markers->limit($limit)
-            ->offset($offset)
-            ->get();
+            $markers =$markers->get();
             return $this->sendResponse($markers,'MarkerTodo retrieved successfully');
         }
         if($input['option']==4)//Notes
@@ -402,9 +404,7 @@ class MarkerController extends BaseController
             if (isset($input['marker_id'])) {
                 $markers = $markers->where('marker_id', $input['marker_id']);
             }
-            $markers =$markers->limit($limit)
-            ->offset($offset)
-            ->get();
+            $markers =$markers->get();
             return $this->sendResponse($markers,'MarkerNote retrieved successfully');
         }
         if($input['option']==5)//Links
@@ -416,9 +416,7 @@ class MarkerController extends BaseController
             if (isset($input['marker_id'])) {
                 $markers = $markers->where('marker_id', $input['marker_id']);
             }
-            $markers =$markers->limit($limit)
-            ->offset($offset)
-            ->get();
+            $markers =$markers->get();
             return $this->sendResponse($markers,'MarkerLink retrieved successfully');
         }
     }

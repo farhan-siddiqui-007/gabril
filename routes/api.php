@@ -125,6 +125,8 @@ Route::post('/saveoption', [MarkerController::class, 'saveoption']);
 
 Route::post('/getalloption', [MarkerController::class, 'getalloption']);
 
+Route::post('/updateoption', [MarkerController::class, 'updateoption']);
+
 
 
 

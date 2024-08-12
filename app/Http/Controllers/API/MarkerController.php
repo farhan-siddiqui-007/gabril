@@ -55,7 +55,7 @@ class MarkerController extends BaseController
     // Retrieve all markers
     public function index()
     {
-        $markers = Marker::with('user')->get();
+        $markers = Marker::with('user','hazards')->get();
         return $this->sendResponse($markers,'Marker retrieved successfully');
     }
 

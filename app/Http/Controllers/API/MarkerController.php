@@ -65,8 +65,8 @@ class MarkerController extends BaseController
         $markers = Marker::select('*')
             ->selectRaw("(
                 3959 * acos(
-                    cos(radians(?)) * cos(radians(latitude)) * cos(radians(longitude) - radians(?)) +
-                    sin(radians(?)) * sin(radians(latitude))
+                    cos(radians(?)) * cos(radians(lat)) * cos(radians(long) - radians(?)) +
+                    sin(radians(?)) * sin(radians(lat))
                 )
             ) AS distance", [$latitude, $longitude, $latitude])
             ->having('distance', '<=', $radius)

@@ -53,10 +53,27 @@ class MarkerController extends BaseController
     }
 
     // Retrieve all markers
-    public function index()
-    {
-        $markers = Marker::with('user','hazards')->get();
+    public function index(Request $request)
+    {    $latitude=isset($request->lat) ? $request->lat:'';
+
+        $longitude=isset($request->long) ? $request->long:'';;
+        if( $latitude!="" && $longitude!="" ){
+      $markers = Marker::with('user','hazards')->get();
+    }else{
+   $radius = 1; // Radius in miles
+
+        $markers = Marker::select('*')
+            ->selectRaw("(
+                3959 * acos(
+                    cos(radians(?)) * cos(radians(latitude)) * cos(radians(longitude) - radians(?)) +
+                    sin(radians(?)) * sin(radians(latitude))
+                )
+            ) AS distance", [$latitude, $longitude, $latitude])
+            ->having('distance', '<=', $radius)
+            ->with('user', 'hazards')
+            ->get();
         return $this->sendResponse($markers,'Marker retrieved successfully');
+}
     }
 
     // Retrieve a specific marker

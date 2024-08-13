@@ -15,8 +15,5 @@ class Hazard extends Model
 {
     return  $this->attributes['name']= str_replace(['_', '-'], ' ', $value);
 }
-public function marker()
-{
-    return $this->belongsTo(Marker::class);
-}
+
 }

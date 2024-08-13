@@ -68,11 +68,11 @@ class MarkerController extends BaseController
                     )
                 ) AS distance", [$latitude, $longitude, $latitude])
                 ->having('distance', '<=', $radius)
-                ->with('user', 'hazards')
+                ->with('user', 'hazardsData')
                 ->get();
     }else{
 
-        $markers = Marker::with('user','hazards')->get();
+        $markers = Marker::with('user','hazardsData')->get();
     }
         return $this->sendResponse($markers,'Marker retrieved successfully');
 

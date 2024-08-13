@@ -74,7 +74,9 @@ class MarkerController extends BaseController
             ->get();
     }else{
 
-        $markers = Marker::with('user','hazardsData')->get();
+        $markers = Marker::with(['user', 'hazards' => function($query) {
+            $query->with('hazard'); // Eager load related hazard details
+        }])->get();
     }
         return $this->sendResponse($markers,'Marker retrieved successfully');
 

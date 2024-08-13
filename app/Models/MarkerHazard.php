@@ -23,5 +23,9 @@ class MarkerHazard extends Model
     {
         return $this->belongsTo(Hazard::class);
     }
+    public function hazardsdetail()
+    {
+        return $this->belongsTo(Hazard::class);
+    }
 }
 

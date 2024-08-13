@@ -61,20 +61,17 @@ class MarkerController extends BaseController
             $radius = 1; // Radius in miles
 
             $markers = Marker::select('*')
-                ->selectRaw("(
-                    3959 * acos(
-                        cos(radians(?)) * cos(radians(lat)) * cos(radians(long) - radians(?)) +
-                        sin(radians(?)) * sin(radians(lat))
-                    )
-                ) AS distance", [$latitude, $longitude, $latitude])
-                ->having('distance', '<=', $radius)
-                ->with('user', 'hazards')
-                ->get();
-                if( $markers!=""){
-                    foreach($markers as $mark){
-                        $mark->hazards = MarkerHazard::where('marker_id', $mark->id)->with('hazards')->get();
-                    }
-                }
+            ->selectRaw("(
+                3959 * acos(
+                    cos(radians(?)) * cos(radians(lat)) * cos(radians(long) - radians(?)) +
+                    sin(radians(?)) * sin(radians(lat))
+                )
+            ) AS distance", [$latitude, $longitude, $latitude])
+            ->having('distance', '<=', $radius)
+            ->with(['user', 'hazards' => function($query) {
+                $query->with('hazard'); // Eager load related hazard details
+            }])
+            ->get();
     }else{
 
         $markers = Marker::with('user','hazardsData')->get();

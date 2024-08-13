@@ -69,13 +69,13 @@ class MarkerController extends BaseController
             ) AS distance", [$latitude, $longitude, $latitude])
             ->having('distance', '<=', $radius)
             ->with(['user', 'hazards' => function($query) {
-                $query->with('hazardsdetail'); // Eager load related hazard details
+                $query->with('hazards'); // Eager load related hazard details
             }])
             ->get();
     }else{
 
         $markers = Marker::with(['user', 'hazards' => function($query) {
-            $query->with('hazardsdetail'); // Eager load related hazard details
+            $query->with('hazards'); // Eager load related hazard details
         }])->get();
     }
         return $this->sendResponse($markers,'Marker retrieved successfully');

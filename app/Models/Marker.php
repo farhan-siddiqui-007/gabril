@@ -35,8 +35,5 @@ class Marker extends Model
        {
            return $this->hasMany(MarkerHazard::class);
        }
-       public function hazardsData()
-       {
-           return $this->hasMany(Hazard::class, 'marker_id');
-       }
+
 }

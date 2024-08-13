@@ -68,7 +68,7 @@ class MarkerController extends BaseController
                     )
                 ) AS distance", [$latitude, $longitude, $latitude])
                 ->having('distance', '<=', $radius)
-                ->with('user', 'hazardsData')
+                ->with('user', 'hazards')
                 ->get();
                 if( $markers!=""){
                     foreach($markers as $mark){

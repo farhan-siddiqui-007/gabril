@@ -70,6 +70,11 @@ class MarkerController extends BaseController
                 ->having('distance', '<=', $radius)
                 ->with('user', 'hazardsData')
                 ->get();
+                if( $markers!=""){
+                    foreach($markers as $mark){
+                        $mark->hazards = MarkerHazard::where('marker_id', $mark->id)->with('hazards')->get();
+                    }
+                }
     }else{
 
         $markers = Marker::with('user','hazardsData')->get();

@@ -60,19 +60,24 @@ class MarkerController extends BaseController
         if( $latitude!="" && $longitude!="" ){
             $radius = 1; // Radius in miles
 
-            $markers = Marker::select('*')
-                ->selectRaw("(
-                    3959 * acos(
-                        cos(radians(?)) * cos(radians(lat)) * cos(radians(long) - radians(?)) +
-                        sin(radians(?)) * sin(radians(lat))
-                    )
-                ) AS distance", [$latitude, $longitude, $latitude])
-                ->having('distance', '<=', $radius)
-                ->with('user', 'hazards')
-                ->get();
+            $markers = MarkerHazard::select('marker_hazards.*', 'hazards.name as hazard_name')
+            ->join('markers', 'marker_hazards.marker_id', '=', 'markers.id')
+            ->join('hazards', 'marker_hazards.hazards_id', '=', 'hazards.id')
+            ->selectRaw("(
+                3959 * acos(
+                    cos(radians(?)) * cos(radians(markers.lat)) * cos(radians(markers.long) - radians(?)) +
+                    sin(radians(?)) * sin(radians(markers.lat))
+                )
+            ) AS distance", [$latitude, $longitude, $latitude])
+            ->having('distance', '<=', $radius)
+            ->get();
     }else{
 
-        $markers = Marker::with('user','hazards')->get();
+      //  $markers = Marker::with('user','hazards')->get();
+      $markers =MarkerHazard::select('marker_hazards.*', 'hazards.name as hazard_name')
+      ->join('markers', 'marker_hazards.marker_id', '=', 'markers.id')
+      ->join('hazards', 'marker_hazards.hazards_id', '=', 'hazards.id')
+      ->get();
     }
         return $this->sendResponse($markers,'Marker retrieved successfully');
 

@@ -60,7 +60,7 @@ class MarkerController extends BaseController
         if( $latitude!="" && $longitude!="" ){
             $radius = 1; // Radius in miles
 
-            $markers = MarkerHazard::select('marker_hazards.*','markers.*', 'hazards.name as hazard_name')
+            $markers = MarkerHazard::select('marker_hazards.*',  'markers.*', 'hazards.name as hazard_name')
             ->join('markers', 'marker_hazards.marker_id', '=', 'markers.id')
             ->join('hazards', 'marker_hazards.hazards_id', '=', 'hazards.id')
             ->selectRaw("(
@@ -74,7 +74,7 @@ class MarkerController extends BaseController
     }else{
 
       //  $markers = Marker::with('user','hazards')->get();
-      $markers =MarkerHazard::select('marker_hazards.*', 'markers.*','hazards.name as hazard_name')
+      $markers =MarkerHazard::select('marker_hazards.*',   'markers.*','hazards.name as hazard_name')
       ->join('markers', 'marker_hazards.marker_id', '=', 'markers.id')
       ->join('hazards', 'marker_hazards.hazards_id', '=', 'hazards.id')
       ->get();

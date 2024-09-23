@@ -165,7 +165,8 @@ class AuthController extends Controller
             ], 401); // 401 is the status code for Unauthorized
           } else {
               $success['token'] = auth()->user()->createToken('authToken')->accessToken;
-              $success['user'] = auth()->user();
+              $success['organization'] = auth()->user()->organization ??[];
+              $success['user'] = auth()->user()->organization;
               return response()->json(['success' => $success])->setStatusCode(200);
           }
       }

@@ -14,7 +14,7 @@ class AddColumnToUserTable extends Migration
     public function up()
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->unsignedBigInteger('organization_id')->after('name');
+            $table->unsignedBigInteger('organization_id')->nullable()->after('name');
             $table->integer('status')->default(0)->after('email');
             $table->integer('is_admin')->default(0)->after('email');
             $table->text('phone')->nullable()->after('email');

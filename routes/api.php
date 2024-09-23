@@ -19,6 +19,7 @@ use App\Http\Controllers\API\MarkerNoteController;
 use App\Http\Controllers\API\MarkerLinkController;
 use App\Http\Controllers\API\HazardController;
 use App\Http\Controllers\API\RegistrationCheckController;
+use App\Http\Controllers\API\OrganizationController;
 
 
 
@@ -45,7 +46,10 @@ Route::post('password/email',  ForgotPasswordController::class);
 Route::post('password/code/check',CodeCheckController::class);
 Route::post('email/code/check',RegistrationCheckController::class);
 Route::post('password/reset', ResetPasswordController::class);
-
+Route::prefix('organization')->group(function ()
+{
+    Route::post('registration', [OrganizationController::class, 'registration']);
+});
 Route::middleware('auth:api')->group( function () {
     Route::apiResource('posts', PostController::class)->except(['show','index']);;
     Route::post('posts/{post}/comments', [CommentController::class,'store'])->name('comments.store');

@@ -13,7 +13,7 @@ class EmailCheckController extends Controller
     public function __invoke(Request $request)
     {
         $data = $request->validate([
-            'email' => 'required|email',
+            'email' => 'required|email|unique:users,email',
         ]);
 
         // Delete all old code that user send before.
@@ -30,7 +30,7 @@ class EmailCheckController extends Controller
             'success' => true,
             'message' =>   trans('passwords.otp')
         ], 200);
-        
+
         //return response(['message' => trans('passwords.sent')], 200);
     }
 }

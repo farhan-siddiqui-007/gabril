@@ -42,6 +42,7 @@ Route::post('/posts/{post}', [PostController::class, 'update']);
 Route::get('/posts', [PostController::class, 'index']);
 Route::get('posts/{post}/comments',[CommentController::class,'index'])->name('comments.index');
 Route::get('comments/{comment}/replies',[ReplyController::class,'index'])->name('replies.index');
+Route::post('check/new/email',  EmailCheckController::class);
 Route::post('password/email',  ForgotPasswordController::class);
 Route::post('password/code/check',CodeCheckController::class);
 Route::post('email/code/check',RegistrationCheckController::class);

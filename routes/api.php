@@ -20,6 +20,7 @@ use App\Http\Controllers\API\MarkerLinkController;
 use App\Http\Controllers\API\HazardController;
 use App\Http\Controllers\API\RegistrationCheckController;
 use App\Http\Controllers\API\OrganizationController;
+use App\Http\Controllers\API\EmailCheckController;
 
 
 

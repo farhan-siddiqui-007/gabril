@@ -19,13 +19,16 @@ use Illuminate\Support\Facades\Route;
 Route::get('/clear-cache', function () {
 	// Artisan::call('route:cache');
 	// Artisan::call('config:clear');
-    Artisan::call('migrate');
+    // Artisan::call('migrate');
 	Artisan::call('view:clear');
 	Artisan::call('route:clear');
 	// Artisan::call('optimize');
 	Artisan::call('config:cache');
 	Artisan::call('cache:clear');
-
-
 	return "cleared successfully";
  });
+
+ Route::get('/migrate', function () {
+     Artisan::call('migrate');
+     return "Migrate successfully";
+  });

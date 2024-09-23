@@ -18,6 +18,7 @@ use App\Http\Controllers\API\MarkerTodoController;
 use App\Http\Controllers\API\MarkerNoteController;
 use App\Http\Controllers\API\MarkerLinkController;
 use App\Http\Controllers\API\HazardController;
+use App\Http\Controllers\API\RegistrationCheckController;
 
 
 
@@ -42,6 +43,7 @@ Route::get('posts/{post}/comments',[CommentController::class,'index'])->name('co
 Route::get('comments/{comment}/replies',[ReplyController::class,'index'])->name('replies.index');
 Route::post('password/email',  ForgotPasswordController::class);
 Route::post('password/code/check',CodeCheckController::class);
+Route::post('email/code/check',RegistrationCheckController::class);
 Route::post('password/reset', ResetPasswordController::class);
 
 Route::middleware('auth:api')->group( function () {

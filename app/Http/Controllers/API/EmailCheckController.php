@@ -15,23 +15,13 @@ class EmailCheckController extends Controller
         $data = $request->validate([
             'email' => 'required|email|unique:users,email',
         ]);
-
-        // Delete all old code that user send before.
         ResetCodePassword::where('email', $request->email)->delete();
-
-        // Generate random code
         $data['code'] = mt_rand(100000, 999999);
-
-        // Create a new code
         $codeData = ResetCodePassword::create($data);
-        // Send email to user
-        // Mail::to($request->email)->send(new SendCodeEmailCheck($codeData->code));
+        Mail::to($request->email)->send(new SendCodeEmailCheck($codeData->code));
         return response()->json([
             'success' => true,
-            "code" => $codeData->code,
             'message' =>   trans('passwords.otp')
         ], 200);
-
-        //return response(['message' => trans('passwords.sent')], 200);
     }
 }

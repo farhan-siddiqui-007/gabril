@@ -25,9 +25,10 @@ class EmailCheckController extends Controller
         // Create a new code
         $codeData = ResetCodePassword::create($data);
         // Send email to user
-        Mail::to($request->email)->send(new SendCodeEmailCheck($codeData->code));
+        // Mail::to($request->email)->send(new SendCodeEmailCheck($codeData->code));
         return response()->json([
             'success' => true,
+            "code" => $codeData->code,
             'message' =>   trans('passwords.otp')
         ], 200);
 

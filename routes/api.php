@@ -143,7 +143,7 @@ Route::post('/updateoption', [MarkerController::class, 'updateoption']);
 Route::get('users', [MarkerCommentController::class, 'users']);
 
 Route::post('sync/plan', [SubscriptionPlanController::class, 'plan']);
-Route::post('subscribe', [SubscriptionPlanController::class, 'subscribe']);
+Route::post('customer/subscribe', [SubscriptionPlanController::class, 'subscribe']);
 });
 
 Route::middleware('auth:api')->get('/user', function (Request $request) {

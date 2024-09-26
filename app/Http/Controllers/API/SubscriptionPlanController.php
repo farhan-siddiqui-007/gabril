@@ -10,51 +10,17 @@ use App\Models\SubscriptionPlan;
 
 class SubscriptionPlanController extends BaseController
 {
-    // function plan() {
-    //     ini_set('max_execution_time', 60000);
-    // $data =[];
-    // $stripe = new \Stripe\StripeClient(config('services.stripe.secret'));
-    // $plans = $stripe->plans->all();
-    // foreach ($plans as $key => $plan) {
-    //     $product = $stripe->products->retrieve($plan->product, []);
-    //     $plan['product_details'] = $product;
-    //     $data[] =$plan;
-    //     $plan = SubscriptionPlan::updateOrCreate(
-    //         [
-    //             'plan_product_id' => $planId,  // Check for existing record by plan_product_id
-    //             'product_product_id' => $productId,  // Check for existing record by product_product_id
-    //         ],
-    //         [
-    //             'name' => $productDetails['name'] ?? null,  // Name of the product
-    //             'plan_type' => $planType,  // Plan type based on logic (unit_label or 'plan')
-    //             'description' => $productDetails['description'] ?? null,  // Plan description
-    //             'details' => json_encode($productDetails),  // Store product details as JSON
-    //             'status' => $planData['active'] ? 'active' : 'inactive',  // Plan status based on active flag
-    //             'livemode' => $planData['livemode'] ? 'live' : 'test',  // Livemode status
-    //             'amount' => $amount,  // Plan amount
-    //             'currency' => $currency,  // Plan currency (e.g., USD)
-    //             'interval' => $interval,  // Billing interval (e.g., month)
-    //         ]
-    //     );
-    // }
-    // // $a =1;
-    // // while ($a > 0) {
-
-    // // }
-    // // $product = $stripe->products->retrieve('price_1Q3Fd9Ft7za7Ou7755DIrJzS', []);
-
-
-    // // $products = $stripe->products->all();
-    // // $customers = $stripe->customers->all();
-    // return response()->json([$data]);
-    // }
+private $stripe;
+   public function __construct() {
+    ini_set('max_execution_time', 60000);
+   $this->stripe = new \Stripe\StripeClient(config('services.stripe.secret'));
+   }
     function plan() {
-        ini_set('max_execution_time', 60000);
-        $stripe = new \Stripe\StripeClient(config('services.stripe.secret'));
-        $plans = $stripe->plans->all();
+
+        $plans = $this->stripe->plans->all();
         $response = [];
         foreach ($plans->data as $key => $planData) {
-            $productDetails = $stripe->products->retrieve($planData->product, []);
+            $productDetails = $this->stripe->products->retrieve($planData->product, []);
             $planData['product_details'] = $productDetails;
             $plan = SubscriptionPlan::updateOrCreate(
                 [
@@ -82,6 +48,24 @@ class SubscriptionPlanController extends BaseController
             //     'status' => $planData->active ? 'updated' : 'created',
             // ];
         }
+        return response()->json([
+            // 'message' => 'All Stripe plans have been processed successfully.',
+            'plans' => $response
+        ]);
+    }
+
+    function subscribe() {
+        $subscribes = $this->stripe->subscriptions->all();
+        
+            $response[] = [$subscribes];
+            // Add the result of this operation to the response array
+            // $response[] = [
+            //     'plan_product_id' => $planData->id,
+            //     'plan' => $plan,
+            //     'product_name' => $productDetails->name ?? 'N/A',
+            //     'status' => $planData->active ? 'updated' : 'created',
+            // ];
+        // }
 
         // Return a response with the details of each processed plan
         return response()->json([
@@ -89,5 +73,4 @@ class SubscriptionPlanController extends BaseController
             'plans' => $response
         ]);
     }
-
 }

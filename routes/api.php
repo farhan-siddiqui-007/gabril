@@ -21,6 +21,7 @@ use App\Http\Controllers\API\HazardController;
 use App\Http\Controllers\API\RegistrationCheckController;
 use App\Http\Controllers\API\OrganizationController;
 use App\Http\Controllers\API\EmailCheckController;
+use App\Http\Controllers\API\SubscriptionPlanController;
 
 
 
@@ -140,6 +141,9 @@ Route::post('/updateoption', [MarkerController::class, 'updateoption']);
 
 //User List
 Route::get('users', [MarkerCommentController::class, 'users']);
+
+Route::post('sync/plan', [SubscriptionPlanController::class, 'plan']);
+Route::post('subscribe', [SubscriptionPlanController::class, 'subscribe']);
 });
 
 Route::middleware('auth:api')->get('/user', function (Request $request) {

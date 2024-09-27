@@ -54,6 +54,8 @@ Route::prefix('organization')->group(function ()
     Route::post('registration', [OrganizationController::class, 'registration']);
 });
 Route::middleware('auth:api')->group( function () {
+    Route::post('Apilogout', [AuthController::class, 'logout']);
+
     Route::apiResource('posts', PostController::class)->except(['show','index']);;
     Route::post('posts/{post}/comments', [CommentController::class,'store'])->name('comments.store');
     Route::get('posts/{post}/comments/{comment}/edit', [CommentController::class,'edit'])->name('comments.edit');

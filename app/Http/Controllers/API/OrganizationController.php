@@ -68,10 +68,11 @@ class OrganizationController extends BaseController
 
             // Commit the transaction
             DB::commit();
-            $user['token'] =  $user->createToken('MyApp')->accessToken;
-            $user['organization'] = $organization;
+            $data['user'] = $user;
+            $data['token'] =  $user->createToken('MyApp')->accessToken;
+            $data['organization'] = $organization;
             // Send response
-            return $this->sendResponse($user, 'Admin and organization created successfully. Kindly select a plan for your organization to continue.');
+            return $this->sendResponse($data, 'Admin and organization created successfully. Kindly select a plan for your organization to continue.');
 
         } catch (\Exception $e) {
             // Rollback the transaction in case of error

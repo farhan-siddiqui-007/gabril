@@ -144,6 +144,7 @@ Route::get('users', [MarkerCommentController::class, 'users']);
 
 Route::post('sync/plan', [SubscriptionPlanController::class, 'plan']);
 Route::post('customer/subscribe', [SubscriptionPlanController::class, 'subscribe']);
+Route::post('customer/subscribe/buy', [SubscriptionPlanController::class, 'buy_subscription']);
 });
 
 Route::middleware('auth:api')->get('/user', function (Request $request) {

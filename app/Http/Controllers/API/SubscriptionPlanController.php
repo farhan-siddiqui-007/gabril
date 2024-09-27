@@ -39,7 +39,7 @@ private $stripe;
                     'interval' => $planData->interval,  // Billing interval (e.g., 'month')
                 ]
             );
-            $response[] = [$plan];
+            $response[] = $plan;
             // Add the result of this operation to the response array
             // $response[] = [
             //     'plan_product_id' => $planData->id,
@@ -56,7 +56,7 @@ private $stripe;
 
     function subscribe() {
         $subscribes = $this->stripe->subscriptions->all();
-        
+
             $response[] = [$subscribes];
             // Add the result of this operation to the response array
             // $response[] = [

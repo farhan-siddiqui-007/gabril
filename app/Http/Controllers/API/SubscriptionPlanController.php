@@ -8,6 +8,12 @@ use stripe\Stripe;
 use stripe\Subscription;
 use App\Models\SubscriptionPlan;
 
+/**
+ * @OA\Tag(
+ *     name="Subscription Plans",
+ *     description="API Endpoints for managing subscription plans"
+ * )
+ */
 class SubscriptionPlanController extends BaseController
 {
 private $stripe;
@@ -15,6 +21,31 @@ private $stripe;
     ini_set('max_execution_time', 60000);
    $this->stripe = new \Stripe\StripeClient(config('services.stripe.secret'));
    }
+    /**
+     * @OA\Post(
+     *     path="/api/sync/plan",
+     *     operationId="getPlans",
+     *     tags={"Subscription Plans"},
+     *     summary="Retrieve all subscription plans from Stripe",
+     *     @OA\Response(
+     *         response=200,
+     *         description="All subscription plans retrieved successfully.",
+     *         @OA\Property(property="plans"),
+     *
+     *     ),
+     *     @OA\Response(
+     *         response=500,
+     *         description="Internal server error.",
+     *         @OA\JsonContent(
+     *             @OA\Property(
+     *                 property="message",
+     *                 type="string",
+     *                 example="An error occurred while retrieving plans."
+     *             )
+     *         )
+     *     )
+     * )
+     */
     function plan() {
 
         $plans = $this->stripe->plans->all();
@@ -53,7 +84,29 @@ private $stripe;
             'plans' => $response
         ]);
     }
-
+/**
+     * @OA\Get(
+     *     path="/api/subscriptions",
+     *     operationId="getSubscriptions",
+     *     tags={"Subscription Plans"},
+     *     summary="Retrieve all subscriptions from Stripe",
+     *     @OA\Response(
+     *         response=200,
+     *         description="All subscriptions retrieved successfully.",
+     *     ),
+     *     @OA\Response(
+     *         response=500,
+     *         description="Internal server error.",
+     *         @OA\JsonContent(
+     *             @OA\Property(
+     *                 property="message",
+     *                 type="string",
+     *                 example="An error occurred while retrieving subscriptions."
+     *             )
+     *         )
+     *     )
+     * )
+     */
     function subscribe() {
         $subscribes = $this->stripe->subscriptions->all();
 

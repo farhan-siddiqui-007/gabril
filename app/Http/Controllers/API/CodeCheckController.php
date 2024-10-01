@@ -10,6 +10,48 @@ use Hash;
 
 class CodeCheckController extends Controller
 {
+     /**
+     * @OA\Post(
+     *     path="/api/v1/password/reset",
+     *     summary="Reset user password using a verification code",
+     *     description="Validates the provided code, checks if it has expired, and updates the user's password.",
+     *     operationId="resetPasswordUsingCode",
+     *     tags={"Password"},
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             required={"code", "password", "password_confirmation"},
+     *             @OA\Property(property="code", type="string", description="Reset code received via email"),
+     *             @OA\Property(property="password", type="string", format="password", description="New password"),
+     *             @OA\Property(property="password_confirmation", type="string", format="password", description="Confirm new password")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Password successfully reset",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="message", type="string", example="Password has been successfully reset")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=422,
+     *         description="Invalid code or password validation failed",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="success", type="boolean", example=false),
+     *             @OA\Property(property="errors", type="string", example="The provided code has expired.")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=404,
+     *         description="User not found",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="success", type="boolean", example=false),
+     *             @OA\Property(property="message", type="string", example="User not found.")
+     *         )
+     *     )
+     * )
+     */
     public function __invoke(Request $request)
     {
 

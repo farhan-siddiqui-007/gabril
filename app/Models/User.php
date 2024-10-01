@@ -48,7 +48,7 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
     ];
     public function organization()
-{
-    return $this->belongsTo(Organization::class);
-}
+    {
+        return $this->belongsTo(Organization::class);
+    }
 }

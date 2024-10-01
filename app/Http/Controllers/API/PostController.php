@@ -10,9 +10,32 @@ use App\Models\Post;
 use Validator;
 use App\Models\Like;
 use App\Models\Comment;
+/**
+ * @OA\Tag(
+ *     name="Posts",
+ *     description="API Endpoints for managing posts"
+ * )
+ */
 class PostController extends BaseController
 {
 
+/**
+     * @OA\Get(
+     *      path="/api/posts",
+     *      operationId="getPosts",
+     *      tags={"Posts"},
+     *      summary="Retrieve a list of posts",
+     *      security={{"sanctum": {}}},
+     *      @OA\Response(
+     *          response=200,
+     *          description="Posts retrieved successfully."
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthenticated"
+     *      )
+     * )
+     */
 
     public function index(Request $request)
     {
@@ -147,47 +170,34 @@ class PostController extends BaseController
         ]);
         return $this->sendResponse($post, 'Post created successfully.');
     }
-     /**
-    * @OA\Get(
-        *      path="/api/posts/{post}",
-        *      operationId="ShowPost",
-        *      tags={"Posts"},
-        *      summary="post Detail",
-        *      security={{"sanctum": {}}},
-        *
-            *   *  @OA\Parameter(
-                *      name="post",
-                *      in="path",
-                *      required=true,
-                *      @OA\Schema(
-                *           type="integer"
-                *      )
-                *   ),
-             *   @OA\Response(
-            *      response=201,
-            *       description="Success",
-            *      @OA\MediaType(
-            *           mediaType="application/json",
-            *      )
-            *   ),
-       *   @OA\Response(
-            *      response=401,
-            *       description="Unauthenticated"
-            *   ),
-            *   @OA\Response(
-            *      response=400,
-            *      description="Bad Request"
-            *   ),
-            *   @OA\Response(
-            *      response=404,
-            *      description="not found"
-            *   ),
-            *      @OA\Response(
-            *          response=403,
-            *          description="Forbidden"
-            *      )
-            *)
-            **/
+
+    /**
+     * @OA\Get(
+     *      path="/api/posts/{post}",
+     *      operationId="getPostById",
+     *      tags={"Posts"},
+     *      summary="Retrieve a single post by ID",
+     *      security={{"sanctum": {}}},
+     *      @OA\Parameter(
+     *          name="post",
+     *          in="path",
+     *          required=true,
+     *          @OA\Schema(type="integer")
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Post retrieved successfully."
+     *      ),
+     *      @OA\Response(
+     *          response=404,
+     *          description="Post not found"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthenticated"
+     *      )
+     * )
+     */
     public function show(Request $request,$id)
     {
         $authUserId =$request->user_id ?$request->user_id : null;
@@ -204,70 +214,65 @@ class PostController extends BaseController
        // $Post['commentscount']  = Comment::where('post_id', $id)->count();
         return $this->sendResponse($Post, 'Post retrieved successfully.');
     }
-/**
-    * @OA\Put(
-        *      path="/api/posts/{post}",
-        *      operationId="Update Post",
-        *      tags={"Posts"},
-        *      summary="Update post",
-        *      security={{"sanctum": {}}},
-           *      @OA\Parameter(
- *          name="post",
- *          in="path",
- *          description="ID of the post",
- *          required=true,
- *          @OA\Schema(
- *              type="integer"
- *          )
- *      ),
-                 *      @OA\Parameter(
- *          name="post",
- *          in="path",
- *          description="ID of the post",
- *          required=true,
- *          @OA\Schema(
- *              type="integer"
- *          )
- *      ),
 
-           *      @OA\Parameter(
- *          name="post",
- *          in="path",
- *          description="ID of the post",
- *          required=true,
- *          @OA\Schema(
- *              type="integer"
- *          )
- *      ),
-
-           *      @OA\Parameter(
- *          name="post",
- *          in="path",
- *          description="ID of the post",
- *          required=true,
- *          @OA\Schema(
- *              type="integer"
- *          )
- *      ),
-
-       *   @OA\Response(
-            *      response=401,
-            *       description="Unauthenticated"
-            *   ),
-            *   @OA\Response(
-            *      response=400,
-            *      description="Bad Request"
-            *   ),
-            *   @OA\Response(
-            *      response=404,
-            *      description="not found"
-            *   ),
-            *      @OA\Response(
-            *          response=403,
-            *          description="Forbidden"
-            *      )
-            *)
-            **/
+    /**
+     * @OA\Put(
+     *      path="/api/posts/{post}",
+     *      operationId="updatePost",
+     *      tags={"Posts"},
+     *      summary="Update a post by ID",
+     *      security={{"sanctum": {}}},
+     *      @OA\Parameter(
+     *          name="post",
+     *          in="path",
+     *          required=true,
+     *          @OA\Schema(type="integer")
+     *      ),
+     *      @OA\RequestBody(
+     *          required=true,
+     *          @OA\MediaType(
+     *              mediaType="multipart/form-data",
+     *              @OA\Schema(
+     *                  @OA\Property(
+     *                      property="title",
+     *                      type="string",
+     *                  ),
+     *                  @OA\Property(
+     *                      property="content",
+     *                      type="string",
+     *                  ),
+     *                  @OA\Property(
+     *                      property="post_type",
+     *                      type="string",
+     *                      enum={"image", "video"},
+     *                  ),
+     *                  @OA\Property(
+     *                      property="image",
+     *                      type="string",
+     *                      format="binary",
+     *                  ),
+     *                  @OA\Property(
+     *                      property="video",
+     *                      type="string",
+     *                      format="binary",
+     *                  ),
+     *              )
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Post updated successfully.",
+     *      ),
+     *      @OA\Response(
+     *          response=404,
+     *          description="Post not found"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthenticated"
+     *      )
+     * )
+     */
     public function update(Request $request,$id)
     {
         //dd($id);
@@ -340,6 +345,33 @@ class PostController extends BaseController
 
     }
 
+    /**
+     * @OA\Delete(
+     *      path="/api/posts/{post}",
+     *      operationId="deletePost",
+     *      tags={"Posts"},
+     *      summary="Delete a post by ID",
+     *      security={{"sanctum": {}}},
+     *      @OA\Parameter(
+     *          name="post",
+     *          in="path",
+     *          required=true,
+     *          @OA\Schema(type="integer")
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Post deleted successfully."
+     *      ),
+     *      @OA\Response(
+     *          response=404,
+     *          description="Post not found"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthenticated"
+     *      )
+     * )
+     */
     public function destroy(Post $post)
     {
         $post->delete();

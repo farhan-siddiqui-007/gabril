@@ -9,9 +9,62 @@ use App\Models\Organization;
 use Illuminate\Support\Facades\Auth;
 use Hash;
 use DB;
-
+/**
+ * @OA\Tag(
+ *     name="Organizations",
+ *     description="Organization management"
+ * )
+ */
 class OrganizationController extends BaseController
 {
+     /**
+     * @OA\Post(
+     *     path="/organizations/register",
+     *     tags={"Organizations"},
+     *     summary="Register a new organization and user",
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             required={"name", "email", "password", "password_confirmation", "organization_name", "organization_type"},
+     *             @OA\Property(property="name", type="string", example="John Doe"),
+     *             @OA\Property(property="email", type="string", format="email", example="johndoe@example.com"),
+     *             @OA\Property(property="phone", type="string", example="+123456789"),
+     *             @OA\Property(property="email_verified", type="integer", example=1),
+     *             @OA\Property(property="password", type="string", example="password123"),
+     *             @OA\Property(property="password_confirmation", type="string", example="password123"),
+     *             @OA\Property(property="organization_name", type="string", example="Doe Enterprises"),
+     *             @OA\Property(property="organization_type", type="integer", example=1),
+     *             @OA\Property(property="address", type="string", example="123 Business St."),
+     *             @OA\Property(property="contact_phone", type="string", example="+987654321"),
+     *             @OA\Property(property="contact_email", type="string", format="email", example="contact@doeenterprises.com"),
+     *             @OA\Property(property="state", type="string", example="California"),
+     *             @OA\Property(property="city", type="string", example="Los Angeles"),
+     *             @OA\Property(property="country", type="string", example="USA"),
+     *             @OA\Property(property="zipcode", type="string", example="90001"),
+     *             @OA\Property(property="website", type="string", example="https://doeenterprises.com"),
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=201,
+     *         description="Admin and organization created successfully",
+     *     ),
+     *     @OA\Response(
+     *         response=422,
+     *         description="Validation error",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="error", type="string", example="Validation failed."),
+     *             @OA\Property(property="errors", type="object")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=500,
+     *         description="Registration failed",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="error", type="string", example="Registration failed, please try again later.")
+     *         )
+     *     )
+     * )
+     */
     public function registration(Request $request)
     {
         // Validate the request input

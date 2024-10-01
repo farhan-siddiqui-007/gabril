@@ -9,14 +9,16 @@
     "license": "MIT",
     "require": {
         "php": "^7.3",
-        "darkaonline/l5-swagger": "^8.5",
+        "darkaonline/l5-swagger": "^8.6",
+        "doctrine/annotations": "^1.14",
         "fideloper/proxy": "^4.2",
         "fruitcake/laravel-cors": "^2.0",
         "guzzlehttp/guzzle": "^7.0.1",
         "laravel/framework": "^8.0",
         "laravel/passport": "^10.0",
         "laravel/tinker": "^2.0",
-        "stripe/stripe-php": "^15.10"
+        "stripe/stripe-php": "^15.10",
+        "zircote/swagger-php": "^4.10"
     },
     "require-dev": {
         "facade/ignition": "^2.3.6",

@@ -1,7 +1,7 @@
 <?php
 
 // app/Http/Controllers/MarkerController.php
-
+// make annotation in controller
 namespace App\Http\Controllers\API;
 use App\Http\Controllers\API\BaseController as BaseController;
 use App\Models\Marker;
@@ -18,10 +18,46 @@ use App\Models\MarkerNote;
 use App\Models\MarkerLink;
 
 
-
+  /**
+ * @OA\Tag(
+ *     name="Markers",
+ *     description="Marker management"
+ * )
+ */
 
 class MarkerController extends BaseController
 {
+
+ /**
+     * @OA\Post(
+     *     path="/markers",
+     *     tags={"Markers"},
+     *     summary="Create a new marker",
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             required={"user_id", "lat", "long", "color"},
+     *             @OA\Property(property="user_id", type="integer", example=1),
+     *             @OA\Property(property="lat", type="number", example=34.0522),
+     *             @OA\Property(property="long", type="number", example=-118.2437),
+     *             @OA\Property(property="color", type="string", example="red"),
+     *             @OA\Property(property="icon", type="string", format="binary")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=201,
+     *         description="Marker created successfully",
+     *     ),
+     *     @OA\Response(
+     *         response=400,
+     *         description="Validation Error",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="error", type="string", example="Validation Error."),
+     *             @OA\Property(property="errors", type="object")
+     *         )
+     *     )
+     * )
+     */
     // Create a new marker
     public function store(Request $request)
     {
@@ -51,7 +87,32 @@ class MarkerController extends BaseController
     return $this->sendResponse($marker,'Marker Saved');
        // return response()->json($marker, 201);
     }
-
+ /**
+     * @OA\Get(
+     *     path="/markers",
+     *     tags={"Markers"},
+     *     summary="Retrieve all markers",
+     *     @OA\Parameter(
+     *         name="lat",
+     *         in="query",
+     *         required=false,
+     *         description="Latitude to filter markers",
+     *         @OA\Schema(type="number")
+     *     ),
+     *     @OA\Parameter(
+     *         name="long",
+     *         in="query",
+     *         required=false,
+     *         description="Longitude to filter markers",
+     *         @OA\Schema(type="number")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Markers retrieved successfully",
+     *
+     *     )
+     * )
+     */
     // Retrieve all markers
     public function index(Request $request)
     {    $latitude=isset($request->lat) ? $request->lat:'';
@@ -82,6 +143,31 @@ class MarkerController extends BaseController
 
     }
 
+    /**
+     * @OA\Get(
+     *     path="/markers/{id}",
+     *     tags={"Markers"},
+     *     summary="Retrieve a specific marker",
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         required=true,
+     *         description="ID of the marker",
+     *         @OA\Schema(type="integer")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Marker retrieved successfully",
+     *     ),
+     *     @OA\Response(
+     *         response=404,
+     *         description="Marker not found",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="error", type="string", example="Marker not found.")
+     *         )
+     *     )
+     * )
+     */
     // Retrieve a specific marker
     public function show($id)
     {
@@ -96,7 +182,39 @@ class MarkerController extends BaseController
         return $this->sendResponse($marker, 'Marker retrieved successfully.');
 
     }
-
+ /**
+     * @OA\Put(
+     *     path="/markers/{id}",
+     *     tags={"Markers"},
+     *     summary="Update a specific marker",
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         required=true,
+     *         description="ID of the marker",
+     *         @OA\Schema(type="integer")
+     *     ),
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             @OA\Property(property="lat", type="number", example=34.0522),
+     *             @OA\Property(property="long", type="number", example=-118.2437),
+     *             @OA\Property(property="color", type="string", example="blue")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Marker updated successfully",
+     *     ),
+     *     @OA\Response(
+     *         response=404,
+     *         description="Marker not found",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="error", type="string", example="Marker not found.")
+     *         )
+     *     )
+     * )
+     */
     // Update a marker
     public function update(Request $request, Marker $marker)
     {
@@ -104,6 +222,34 @@ class MarkerController extends BaseController
         return response()->json($marker, 200);
     }
 
+    /**
+     * @OA\Delete(
+     *     path="/markers/{id}",
+     *     tags={"Markers"},
+     *     summary="Delete a specific marker",
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         required=true,
+     *         description="ID of the marker",
+     *         @OA\Schema(type="integer")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Marker deleted successfully",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="message", type="string", example="Marker delete successfully.")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=404,
+     *         description="Marker not found",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="error", type="string", example="Marker not found.")
+     *         )
+     *     )
+     * )
+     */
     // Delete a marker
     public function destroy(Marker $marker)
     {
@@ -111,6 +257,43 @@ class MarkerController extends BaseController
         return $this->sendResponse("", 'Marker delete successfully.');
     }
 
+    /**
+     * @OA\Post(
+     *     path="/markers/option",
+     *     tags={"Markers"},
+     *     summary="Save options for marker (hazards, comments, todo, notes, links)",
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             required={"option", "user_id", "marker_id"},
+     *             @OA\Property(property="option", type="integer", example=1),
+     *             @OA\Property(property="user_id", type="integer", example=1),
+     *             @OA\Property(property="marker_id", type="integer", example=1),
+     *             @OA\Property(property="hazards_id", type="string", example="1,2,3"),
+     *             @OA\Property(property="comment", type="string", example="This is a comment."),
+     *             @OA\Property(property="name", type="string", example="Todo item"),
+     *             @OA\Property(property="note", type="string", example="This is a note."),
+     *             @OA\Property(property="link", type="string", example="http://example.com"),
+     *             @OA\Property(property="description", type="string", example="Link description")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Option saved successfully",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="message", type="string", example="Marker hazards Saved")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=400,
+     *         description="Validation Error",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="error", type="string", example="Validation Error."),
+     *             @OA\Property(property="errors", type="object")
+     *         )
+     *     )
+     * )
+     */
     public function saveoption(Request $request)
     {
         $input = $request->all();

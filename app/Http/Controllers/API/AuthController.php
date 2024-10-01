@@ -166,7 +166,7 @@ class AuthController extends Controller
           } else {
               $success['token'] = auth()->user()->createToken('authToken')->accessToken;
               $success['organization'] = auth()->user()->organization ??[];
-              $success['user'] = auth()->user()->organization;
+              $success['user'] = auth()->user()??[];
               return response()->json(['success' => $success])->setStatusCode(200);
           }
       }

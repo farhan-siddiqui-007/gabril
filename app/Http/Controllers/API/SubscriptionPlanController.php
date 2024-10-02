@@ -15,6 +15,13 @@ private $stripe;
     ini_set('max_execution_time', 60000);
    $this->stripe = new \Stripe\StripeClient(config('services.stripe.secret'));
    }
+   public function createPaymentIntent(Request $request)
+   {
+       return response()->json([
+           'clientSecret' => config('services.stripe.secret'),
+           'clientKey' => config('services.stripe.key'),
+       ]);
+   }
     function plan() {
 
         $plans = $this->stripe->plans->all();

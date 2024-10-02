@@ -22,6 +22,28 @@ private $stripe;
            'clientKey' => config('services.stripe.key'),
        ]);
    }
+   public function createPayment(Request $request)
+   {
+    $customer = $this->stripe->customers->create([
+        'email' => $request->email,  // Assuming you're passing the user's email
+        'name' => $request->name,    // Assuming you're passing the user's name
+        'payment_method' => $request->payment_method,
+        'invoice_settings' => [
+            'default_payment_method' => $request->payment_method,
+        ],
+    ]);
+  // Create a subscription for the customer
+$subscription = $this->stripe->subscriptions->create([
+    'customer' => $customer->id,  // The ID of the customer you just created
+    'items' => [
+            ['price' => $planId],
+        ],
+    'expand' => ['latest_invoice.payment_intent'],
+]);
+
+// Optionally, you can return the subscription or save it to your database
+return response()->json($subscription);
+   }
     function plan() {
 
         $plans = $this->stripe->plans->all();

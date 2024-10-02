@@ -28,6 +28,11 @@ Route::get('/clear-cache', function () {
 	return "cleared successfully";
  });
 
+ Route::get('/route-clear', function () {
+	Artisan::call('route:clear');
+	return "cleared successfully";
+ });
+
  Route::get('/migrate', function () {
      Artisan::call('migrate');
      return "Migrate successfully";

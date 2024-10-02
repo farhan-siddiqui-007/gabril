@@ -36,7 +36,7 @@ private $stripe;
 $subscription = $this->stripe->subscriptions->create([
     'customer' => $customer->id,  // The ID of the customer you just created
     'items' => [
-            ['price' => $request->planId],
+            ['price' => $request->plan_id],
         ],
     'expand' => ['latest_invoice.payment_intent'],
 ]);

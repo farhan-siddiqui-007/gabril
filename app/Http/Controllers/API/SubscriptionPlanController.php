@@ -15,14 +15,14 @@ private $stripe;
     ini_set('max_execution_time', 60000);
    $this->stripe = new \Stripe\StripeClient(config('services.stripe.secret'));
    }
-   public function createPaymentIntent(Request $request)
+   public function createPayment(Request $request)
    {
        return response()->json([
            'clientSecret' => config('services.stripe.secret'),
            'clientKey' => config('services.stripe.key'),
        ]);
    }
-   public function createPayment(Request $request)
+   public function createPaymentIntent(Request $request)
    {
     $customer = $this->stripe->customers->create([
         'email' => $request->email,  // Assuming you're passing the user's email

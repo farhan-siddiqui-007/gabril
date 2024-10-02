@@ -49,7 +49,7 @@ Route::post('password/email',  ForgotPasswordController::class);
 Route::post('password/code/check',CodeCheckController::class);
 Route::post('email/code/check',RegistrationCheckController::class);
 Route::post('password/reset', ResetPasswordController::class);
-Route::post('/create-payment-intent', [SubscriptionPlanController::class, 'createPaymentIntent']);
+Route::post('create-payment-intent', [SubscriptionPlanController::class, 'createPaymentIntent']);
 Route::prefix('organization')->group(function ()
 {
     Route::post('registration', [OrganizationController::class, 'registration']);

@@ -46,6 +46,13 @@ private $stripe;
      *     )
      * )
      */
+    public function createPaymentIntent(Request $request)
+    {
+        $client_secret = Stripe::setApiKey(env('STRIPE_SECRET'));
+        return response()->json([
+            'clientSecret' => $client_secret,
+        ]);
+    }
     function plan() {
 
         $plans = $this->stripe->plans->all();

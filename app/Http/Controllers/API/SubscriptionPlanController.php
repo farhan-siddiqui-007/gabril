@@ -33,12 +33,20 @@ private $stripe;
         ],
     ]);
   // Create a subscription for the customer
+  $items = [
+    ['price' => $request->plan_id], // Main plan ID
+];
+// Check if there are any addon plans and add them to the items array
+if (!empty($request->addon) && is_array($request->addon)) {
+    foreach ($request->addon as $addonPlanId) {
+        $items[] = ['price' => $addonPlanId]; // Add each addon plan ID to items
+    }
+}
+// Create Subscription for the customer with main plan and addons
 $subscription = $this->stripe->subscriptions->create([
     'customer' => $customer->id,  // The ID of the customer you just created
-    'items' => [
-            ['price' => $request->plan_id],
-        ],
-    'expand' => ['latest_invoice.payment_intent'],
+    'items' => $items,  // Main plan and addons
+    'expand' => ['latest_invoice.payment_intent'],  // Expand to get payment intent
 ]);
 
 // Optionally, you can return the subscription or save it to your database

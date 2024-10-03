@@ -14,7 +14,7 @@ class ForgotPasswordController extends Controller
     {
         $data = $request->validate([
             'email' => 'required|email|exists:users',
-        ]);
+        ],['email.exists'=>"The email you entered does not exist."]);
         // Delete all old code that user send before.
         ResetCodePassword::where('email', $request->email)->delete();
         // Generate random code

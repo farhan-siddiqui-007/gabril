@@ -14,7 +14,7 @@ class AddColumnToOrganizationsTable extends Migration
     public function up()
     {
         Schema::table('organizations', function (Blueprint $table) {
-            $table->unsignedBigInteger('organization_id')->nullable()->after('status');
+            $table->unsignedBigInteger('plan_id')->nullable()->after('status');
         });
     }
 

@@ -153,32 +153,43 @@ class AuthController extends Controller
      *)
      **/
 
-      public function login(Request $request)
-      {
-          $validator = Validator::make($request->all(), [
-              'password' => 'required',
-            'email' => 'required|exists:users',
-        ],['email.exists'=> "Email is not registered!" ]);
-        if($validator->fails()){
-            return  response()->json(['errors' => $validator->errors()], 422);
-        }
+     public function login(Request $request)
+     {
+         // Validate the request inputs
+         $validator = Validator::make($request->all(), [
+             'email' => 'required|email|exists:users,email', // Proper email validation
+             'password' => 'required',
+         ], ['email.exists' => "Email is not registered!"]);
 
-          if (!auth()->attempt($validator)) {
-            return response()->json([
-                'success' => false,
-                'errors' => 'Unauthorised'
-            ], 401); // 401 is the status code for Unauthorized
-          } else {
-        if (isset($request->is_web) &&$request->is_web == 1) {
-            $request->user()->tokens()->delete();
-            return  response()->json(['errors' => ["As an individual account holder, web access is currently unavailable. Please use our mobile application for all services."]], 422);
-        }
-              $success['token'] = auth()->user()->createToken('authToken')->accessToken;
-              $success['organization'] = auth()->user()->organization ??[];
-              $success['user'] = auth()->user()??[];
-              return response()->json(['success' => $success])->setStatusCode(200);
-          }
-      }
+         // If validation fails, return error response
+         if ($validator->fails()) {
+             return response()->json(['errors' => $validator->errors()], 422);
+         }
+
+         // Attempt to log the user in with credentials
+         $credentials = $request->only('email', 'password');  // Extract email and password
+         if (!auth()->attempt($credentials)) {
+             return response()->json([
+                 'success' => false,
+                 'errors' => 'Unauthorized. Invalid email or password.',
+             ], 401);  // Return Unauthorized status
+         }
+
+         // If it's a web login and web access is restricted
+         if (isset($request->is_web) && $request->is_web == 1) {
+             return response()->json([
+                 'errors' => ["As an individual account holder, web access is currently unavailable. Please use our mobile application for all services."]
+             ], 422);
+         }
+
+         // Generate access token upon successful login
+         $success['token'] = auth()->user()->createToken('authToken')->accessToken;
+         $success['organization'] = auth()->user()->organization ?? [];
+         $success['user'] = auth()->user() ?? [];
+
+         // Return success response
+         return response()->json(['success' => $success], 200);
+     }
       public function logout(Request $request)
      {
          $request->user()->tokens()->delete();

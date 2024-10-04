@@ -78,13 +78,14 @@ class AuthController extends Controller
      **/
       public function register(Request $request)
       {
-        $validated = $request->validate([
+        $validator = Validator::make($request->all(), [
             'name' => 'required',
             'email' => 'required|email|unique:users',
             'password' => 'required|confirmed',
-            // 'mobile_number' => 'required',
         ]);
-
+        if($validator->fails()){
+           return  response()->json(['errors' => $validator->errors()], 422);
+        }
         try {
             $data = $request->all();
             $data['password'] = Hash::make($data['password']);
@@ -154,16 +155,24 @@ class AuthController extends Controller
 
       public function login(Request $request)
       {
-          $validator = $request->validate([
-              'email' => 'email|required',
-              'password' => 'required'
-          ]);
+          $validator = Validator::make($request->all(), [
+              'password' => 'required',
+            'email' => 'required|exists:users',
+        ],['email.exists'=> "Email is not registered!" ]);
+        if($validator->fails()){
+            return  response()->json(['errors' => $validator->errors()], 422);
+        }
+
           if (!auth()->attempt($validator)) {
             return response()->json([
                 'success' => false,
                 'errors' => 'Unauthorised'
             ], 401); // 401 is the status code for Unauthorized
           } else {
+        if (isset($request->is_web) &&$request->is_web == 1) {
+            auth()->user()->tokens()->delete();
+            return  response()->json(['errors' => ["As an individual account holder, web access is currently unavailable. Please use our mobile application for all services."]], 422);
+        }
               $success['token'] = auth()->user()->createToken('authToken')->accessToken;
               $success['organization'] = auth()->user()->organization ??[];
               $success['user'] = auth()->user()??[];

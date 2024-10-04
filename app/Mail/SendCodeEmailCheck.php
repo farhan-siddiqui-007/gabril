@@ -20,6 +20,6 @@ class SendCodeEmailCheck extends Mailable
 
     public function build()
     {
-        return $this->markdown('emails.send-code-reset-password');
+        return $this->markdown('emails.send-code-email-verification');
     }
 }

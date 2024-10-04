@@ -63,9 +63,10 @@ private $stripe;
                'expand' => ['latest_invoice.payment_intent'],  // Get payment intent
            ]);
 
-           // Return subscription details as a JSON response
-           return response()->json($subscription, 200);
-
+           return response()->json([
+            'success' => true,
+            'subscription' => $subscription
+        ], 200);
        } catch (\Exception $e) {
            // Handle and return any errors from Stripe
            return response()->json([

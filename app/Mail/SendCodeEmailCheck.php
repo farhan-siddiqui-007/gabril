@@ -20,6 +20,11 @@ class SendCodeEmailCheck extends Mailable
 
     public function build()
     {
-        return $this->markdown('emails.send-code-email-verification');
+        return $this->subject('OTP For Email Verification')
+                ->view('emails.send-code-email-verification')  // The view for your email content
+                ->with([
+                    'code' => $this->code,  // Passing the data to the view
+                ]);
+        // return $this->markdown('emails.send-code-email-verification');
     }
 }

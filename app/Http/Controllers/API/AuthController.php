@@ -176,7 +176,7 @@ class AuthController extends Controller
          }
 
          // If it's a web login and web access is restricted
-         if (isset($request->is_web) && $request->is_web == 1) {
+         if (isset($request->is_web) && $request->is_web == 1 && auth()->user()->organization_id == null) {
              return response()->json([
                  'errors' => ["As an individual account holder, web access is currently unavailable. Please use our mobile application for all services."]
              ], 422);

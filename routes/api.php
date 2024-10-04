@@ -22,6 +22,7 @@ use App\Http\Controllers\API\RegistrationCheckController;
 use App\Http\Controllers\API\OrganizationController;
 use App\Http\Controllers\API\EmailCheckController;
 use App\Http\Controllers\API\SubscriptionPlanController;
+use App\Http\Controllers\API\ChangePasswordController;
 
 
 
@@ -65,6 +66,7 @@ Route::middleware('auth:api')->group( function () {
     Route::delete('posts/comments/{post}/{comment}',[CommentController::class,'destroy'])->name('comments.destroy');
 
     Route::post('updateProfile', [AuthController::class, 'profileedit']);
+    Route::post('password/update', ChangePasswordController::class);
 
         // Index (List all replies)
      //   Route::get('comments/{comment}/replies', [ReplyController::class, 'index']);

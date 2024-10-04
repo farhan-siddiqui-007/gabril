@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use App\Models\ResetCodePassword;
 use App\Models\User;
+use Illuminate\Support\Facades\Hash;
 class ResetPasswordController extends Controller
 {
     /**
@@ -16,18 +17,30 @@ class ResetPasswordController extends Controller
      */
     public function __invoke(ResetPasswordRequest $request)
     {
+        // Find the reset code in the database
         $passwordReset = ResetCodePassword::firstWhere('code', $request->code);
 
-        if ($passwordReset->isExpire()) {
-            return $this->jsonResponse(null, trans('passwords.code_is_expire'), 422);
+        // Check if the reset code exists and if it's expired
+        if (!$passwordReset || $passwordReset->isExpire()) {
+            return response()->json(['message' => trans('passwords.code_is_expire')], 422);
         }
 
+        // Find the user by the email associated with the reset code
         $user = User::firstWhere('email', $passwordReset->email);
 
-        $user->update($request->only('password'));
+        if (!$user) {
+            return response()->json(['message' => trans('passwords.user_not_found')], 404);
+        }
 
+        // Update the user's password securely
+        $user->update([
+            'password' => Hash::make($request->password),
+        ]);
+
+        // Delete the password reset code after successful reset
         $passwordReset->delete();
 
-        return $this->jsonResponse(null, trans('site.password_has_been_successfully_reset'), 200);
+        return response()->json(['message' => trans('site.password_has_been_successfully_reset')], 200);
     }
+
 }

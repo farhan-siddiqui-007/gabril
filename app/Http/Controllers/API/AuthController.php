@@ -170,20 +170,33 @@ class AuthController extends Controller
               return response()->json(['success' => $success])->setStatusCode(200);
           }
       }
- public function logout(Request $request)
-{
-    $request->user()->tokens()->delete();
+      public function logout(Request $request)
+     {
+         $request->user()->tokens()->delete();
 
-    return response()->json([
-        'message' => 'Logged out successfully'
-    ]);
-}
+         return response()->json([
+             'message' => 'Logged out successfully'
+         ]);
+     }
       public function profileedit(Request $request){
-
         //validator place
         $user = auth()->user();
-
         $users = user::find($user->id);
+        // If the email has changed, check if it already exists in the database
+        if ($request->email !== $user->email) {
+            $emailExists = User::where('email', $request->email)
+                ->where('id', '!=', $user->id)
+                ->exists();
+
+            if ($emailExists) {
+                return response()->json([
+                    'message' => 'The email address is already in use by another user.'
+                ], 422);
+            }else {
+            $user->status =0;
+            $user->email_verified_at=null;
+            }
+        }
         if ($request->hasFile('image')) {
             $image = $request->file('image');
             $imageName = time() . '.' . $image->getClientOriginalExtension();
@@ -194,6 +207,7 @@ class AuthController extends Controller
             $users->image = $imageUrl;
         }
         $users->name = $request->name;
+        $users->phone = $request->phone;
         $users->save();
         $responseData['success'] =
                 [

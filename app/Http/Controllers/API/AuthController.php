@@ -170,7 +170,7 @@ class AuthController extends Controller
             ], 401); // 401 is the status code for Unauthorized
           } else {
         if (isset($request->is_web) &&$request->is_web == 1) {
-            auth()->user()->tokens()->delete();
+            $request->user()->tokens()->delete();
             return  response()->json(['errors' => ["As an individual account holder, web access is currently unavailable. Please use our mobile application for all services."]], 422);
         }
               $success['token'] = auth()->user()->createToken('authToken')->accessToken;

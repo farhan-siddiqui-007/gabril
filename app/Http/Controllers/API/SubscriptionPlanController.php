@@ -24,33 +24,54 @@ private $stripe;
    }
    public function createPaymentIntent(Request $request)
    {
-    $customer = $this->stripe->customers->create([
-        'email' => $request->email,  // Assuming you're passing the user's email
-        'name' => $request->name,    // Assuming you're passing the user's name
-        'payment_method' => $request->payment_method,
-        'invoice_settings' => [
-            'default_payment_method' => $request->payment_method,
-        ],
-    ]);
-  // Create a subscription for the customer
-  $items = [
-    ['price' => $request->plan_id], // Main plan ID
-];
-// Check if there are any addon plans and add them to the items array
-if (!empty($request->addon) && is_array($request->addon)) {
-    foreach ($request->addon as $addonPlanId) {
-        $items[] = ['price' => $addonPlanId]; // Add each addon plan ID to items
-    }
-}
-// Create Subscription for the customer with main plan and addons
-$subscription = $this->stripe->subscriptions->create([
-    'customer' => $customer->id,  // The ID of the customer you just created
-    'items' => $items,  // Main plan and addons
-    'expand' => ['latest_invoice.payment_intent'],  // Expand to get payment intent
-]);
+       try {
+           // Step 1: Create a customer
+           $customer = $this->stripe->customers->create([
+               'email' => $request->email,  // User's email
+               'name' => $request->name,    // User's name
+           ]);
 
-// Optionally, you can return the subscription or save it to your database
-return response()->json($subscription);
+           // Step 2: Attach payment method to the customer
+           $this->stripe->paymentMethods->attach(
+               $request->payment_method,  // Payment method ID from Stripe
+               ['customer' => $customer->id]
+           );
+
+           // Step 3: Set the default payment method for the customer
+           $this->stripe->customers->update($customer->id, [
+               'invoice_settings' => [
+                   'default_payment_method' => $request->payment_method,
+               ],
+           ]);
+
+           // Step 4: Create items for the subscription (main plan + addons if any)
+           $items = [
+               ['price' => $request->plan_id], // Main plan ID
+           ];
+
+           // Add any addons to the subscription items
+           if (!empty($request->addon) && is_array($request->addon)) {
+               foreach ($request->addon as $addonPlanId) {
+                   $items[] = ['price' => $addonPlanId];  // Add each addon plan ID
+               }
+           }
+
+           // Step 5: Create the subscription for the customer
+           $subscription = $this->stripe->subscriptions->create([
+               'customer' => $customer->id,    // Customer ID
+               'items' => $items,              // Subscription items (plan + addons)
+               'expand' => ['latest_invoice.payment_intent'],  // Get payment intent
+           ]);
+
+           // Return subscription details as a JSON response
+           return response()->json($subscription, 200);
+
+       } catch (\Exception $e) {
+           // Handle and return any errors from Stripe
+           return response()->json([
+               'error' => $e->getMessage(),
+           ], 400);
+       }
    }
     function plan() {
 

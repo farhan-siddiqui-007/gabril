@@ -18,6 +18,7 @@ class EmailCheckController extends Controller
             ]);
             dd($request->all());
         }else {
+            dd($request->all());
             $data = $request->validate([
                 'email' => 'required|email|unique:users,email',
             ]);

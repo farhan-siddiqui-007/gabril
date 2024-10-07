@@ -12,13 +12,13 @@ class EmailCheckController extends Controller
 {
     public function __invoke(Request $request)
     {
-        if(!isset($request->exist) ){
-            $data = $request->validate([
-                'email' => 'required|email|unique:users,email',
+        if(isset($request->exist) && !$request->exist == 1 ){
+             $data = $request->validate([
+                'email' =>"required|email|unique:users,email,{$request->id}",
             ]);
         }else {
             $data = $request->validate([
-                'email' =>"required|email|unique:users,email,{$request->id}",
+                'email' => 'required|email|unique:users,email',
             ]);
         }
 

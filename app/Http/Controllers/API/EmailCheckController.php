@@ -15,7 +15,7 @@ class EmailCheckController extends Controller
         if(isset($request->exist) && $request->exist == 1 ){
             dd($request->all());
              $data = $request->validate([
-                'email' =>"required|email|unique:users,email,{$request->id}",
+                'email' =>"required|email|exists:users,email,{$request->id}",
             ]);
         }else {
             $data = $request->validate([

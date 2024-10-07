@@ -28,7 +28,6 @@ private $stripe;
    }
    public function createPaymentIntent(Request $request)
    {
-    dd(auth()->user()->id);
        try {
            // Step 1: Create a customer
            $customer = $this->stripe->customers->create([
@@ -70,7 +69,7 @@ private $stripe;
         //    $plan = SubscriptionPlan::find('plan_product_id',$request->plan_id);
         // Create an order record
         $order = Order::create([
-            'user_id' => $request->user()->id,
+            'user_id' => $request->user_id,
             'organization_id' => $request->organization_id,
             'invoice_no' => $subscription->latest_invoice->number ?? null,
             'total_amount' => $subscription->latest_invoice->amount_due / 100, // Convert cents to dollars if needed
@@ -89,19 +88,21 @@ private $stripe;
 
         // Save the subscription plan to the subscribed_plans table
         SubscribedPlan::create([
-            'user_id' => $request->user()->id,
+            'user_id' => $request->user_id,
             'organization_id' => $request->organization_id,
             'subscription_plan_id' => $request->plan_id,  // Main plan ID
             'extra' => json_encode($request->addon), // Store addon plans as JSON (optional)
             'expaiy_at' => Carbon\Carbon::parse($subscription->current_period_end)->format('Y-m-d'), // Expiry date from Stripe
         ]);
-        Organization::where('id', $request->organization_id)->update([
+        $organization =Organization::where('id', $request->organization_id)->update([
             'expaiy_at' => Carbon\Carbon::parse($subscription->current_period_end)->format('Y-m-d'),
             'plan_id' => $request->plan_id
         ]);
            return response()->json([
             'success' => true,
-            'subscription' => $subscription
+            'organization' => $organization,
+            'user' => $organization->admin,
+            'subcribed_plans' => $organization->subscribedPlans
         ], 200);
        } catch (\Exception $e) {
            // Handle and return any errors from Stripe

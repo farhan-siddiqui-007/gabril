@@ -186,7 +186,7 @@ class AuthController extends Controller
          $success['token'] = auth()->user()->createToken('authToken')->accessToken;
          $success['organization'] = auth()->user()->organization ?? [];
          $success['user'] = auth()->user() ?? [];
-
+         $success['user_id'] = auth()->user()->id ?? "";
          // Return success response
          return response()->json(['success' => $success], 200);
      }

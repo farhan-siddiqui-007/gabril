@@ -28,6 +28,7 @@ private $stripe;
    }
    public function createPaymentIntent(Request $request)
    {
+    dd(auth()->user()->id);
        try {
            // Step 1: Create a customer
            $customer = $this->stripe->customers->create([
@@ -66,11 +67,10 @@ private $stripe;
                'items' => $items,              // Subscription items (plan + addons)
                'expand' => ['latest_invoice.payment_intent'],  // Get payment intent
            ]);
-
-// dd($request->user()->id??"Asd");
+        //    $plan = SubscriptionPlan::find('plan_product_id',$request->plan_id);
         // Create an order record
         $order = Order::create([
-            'user_id' => $request->user()->id ?? 10,
+            'user_id' => $request->user()->id,
             'organization_id' => $request->organization_id,
             'invoice_no' => $subscription->latest_invoice->number ?? null,
             'total_amount' => $subscription->latest_invoice->amount_due / 100, // Convert cents to dollars if needed

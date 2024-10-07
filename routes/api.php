@@ -23,6 +23,7 @@ use App\Http\Controllers\API\OrganizationController;
 use App\Http\Controllers\API\EmailCheckController;
 use App\Http\Controllers\API\SubscriptionPlanController;
 use App\Http\Controllers\API\ChangePasswordController;
+use App\Http\Controllers\GroupController;
 
 
 
@@ -143,6 +144,13 @@ Route::post('/getalloption', [MarkerController::class, 'getalloption']);
 Route::post('/updateoption', [MarkerController::class, 'updateoption']);
 
 
+// group
+
+Route::get('/groups', [GroupController::class, 'index']); // Fetch all groups
+Route::get('/groups/{id}', [GroupController::class, 'show']); // Fetch a specific group
+Route::post('/groups', [GroupController::class, 'store']); // Create a new group
+Route::put('/groups/{id}', [GroupController::class, 'update']); // Update an existing group
+Route::delete('/groups/{id}', [GroupController::class, 'destroy']); // Delete a group
 
 
 //User List

@@ -7,7 +7,10 @@ use Illuminate\Http\Request;
 use stripe\Stripe;
 use stripe\Subscription;
 use App\Models\SubscriptionPlan;
-
+use App\Models\OrderDetail;
+use App\Models\SubscribedPlan;
+use App\Models\Order;
+use App\Models\Organization;
 class SubscriptionPlanController extends BaseController
 {
 private $stripe;
@@ -23,57 +26,145 @@ private $stripe;
        ]);
    }
    public function createPaymentIntent(Request $request)
-   {
-       try {
-           // Step 1: Create a customer
-           $customer = $this->stripe->customers->create([
-               'email' => $request->email,  // User's email
-               'name' => $request->name,    // User's name
-           ]);
+{
+    try {
+        // Step 1: Create a customer in Stripe
+        $customer = $this->stripe->customers->create([
+            'email' => $request->email,
+            'name' => $request->name,
+        ]);
 
-           // Step 2: Attach payment method to the customer
-           $this->stripe->paymentMethods->attach(
-               $request->payment_method,  // Payment method ID from Stripe
-               ['customer' => $customer->id]
-           );
+        // Step 2: Attach payment method to the Stripe customer
+        $this->stripe->paymentMethods->attach(
+            $request->payment_method,
+            ['customer' => $customer->id]
+        );
 
-           // Step 3: Set the default payment method for the customer
-           $this->stripe->customers->update($customer->id, [
-               'invoice_settings' => [
-                   'default_payment_method' => $request->payment_method,
-               ],
-           ]);
+        // Step 3: Set the default payment method for future invoices
+        $this->stripe->customers->update($customer->id, [
+            'invoice_settings' => [
+                'default_payment_method' => $request->payment_method,
+            ],
+        ]);
 
-           // Step 4: Create items for the subscription (main plan + addons if any)
-           $items = [
-               ['price' => $request->plan_id], // Main plan ID
-           ];
+        // Step 4: Create subscription items (main plan + addons if any)
+        $items = [
+            ['price' => $request->plan_id], // Main subscription plan
+        ];
 
-           // Add any addons to the subscription items
-           if (!empty($request->addon) && is_array($request->addon)) {
-               foreach ($request->addon as $addonPlanId) {
-                   $items[] = ['price' => $addonPlanId];  // Add each addon plan ID
-               }
-           }
+        // Add any addon plans to the items
+        if (!empty($request->addon) && is_array($request->addon)) {
+            foreach ($request->addon as $addonPlanId) {
+                $items[] = ['price' => $addonPlanId];
+            }
+        }
 
-           // Step 5: Create the subscription for the customer
-           $subscription = $this->stripe->subscriptions->create([
-               'customer' => $customer->id,    // Customer ID
-               'items' => $items,              // Subscription items (plan + addons)
-               'expand' => ['latest_invoice.payment_intent'],  // Get payment intent
-           ]);
+        // Step 5: Create the subscription in Stripe
+        $subscription = $this->stripe->subscriptions->create([
+            'customer' => $customer->id,
+            'items' => $items,
+            'expand' => ['latest_invoice.payment_intent'],
+        ]);
 
-           return response()->json([
+        // Step 6: Save order, order details, and subscription to the database
+
+        // Create an order record
+        $order = Order::create([
+            'user_id' => $request->user()->id,
+            'organization_id' => $request->organization_id,
+            'invoice_no' => $subscription->latest_invoice->number ?? null,
+            'total_amount' => $subscription->latest_invoice->amount_due / 100, // Convert cents to dollars if needed
+            'payment_type' => 'stripe',  // or other payment types if applicable
+        ]);
+
+        // Create order details for each subscription item
+        foreach ($items as $item) {
+            OrderDetail::create([
+                'order_id' => $order->id,
+                'subscription_plan_id' => $item['price'], // Subscription plan ID from Stripe
+                'quantity' => 1, // Default to 1 unless you track quantity
+                'amount' => $subscription->latest_invoice->amount_due / 100, // Total amount for the item
+                'st_subscription_id' => $subscription->id,  // Stripe subscription ID
+            ]);
+        }
+
+        // Save the subscription plan to the subscribed_plans table
+        SubscribedPlan::create([
+            'user_id' => $request->user()->id,
+            'organization_id' => $request->organization_id,
+            'subscription_plan_id' => $request->plan_id,  // Main plan ID
+            'extra' => json_encode($request->addon), // Store addon plans as JSON (optional)
+            'expaiy_at' => Carbon\Carbon::parse($subscription->current_period_end)->format('Y-m-d'), // Expiry date from Stripe
+        ]);
+        Organization::where('id', $request->organization_id)->update([
+            'expaiy_at' => Carbon\Carbon::parse($subscription->current_period_end)->format('Y-m-d'),
+            'plan_id' => $request->plan_id
+        ]);
+        return response()->json([
             'success' => true,
-            'subscription' => $subscription
+            'subscription' => $subscription,
         ], 200);
-       } catch (\Exception $e) {
-           // Handle and return any errors from Stripe
-           return response()->json([
-               'error' => $e->getMessage(),
-           ], 400);
-       }
-   }
+
+    } catch (\Exception $e) {
+        // Handle errors from Stripe or any other failures
+        return response()->json([
+            'error' => $e->getMessage(),
+        ], 400);
+    }
+}
+
+//    public function createPaymentIntent(Request $request)
+//    {
+//        try {
+//            // Step 1: Create a customer
+//            $customer = $this->stripe->customers->create([
+//                'email' => $request->email,  // User's email
+//                'name' => $request->name,    // User's name
+//            ]);
+
+//            // Step 2: Attach payment method to the customer
+//            $this->stripe->paymentMethods->attach(
+//                $request->payment_method,  // Payment method ID from Stripe
+//                ['customer' => $customer->id]
+//            );
+
+//            // Step 3: Set the default payment method for the customer
+//            $this->stripe->customers->update($customer->id, [
+//                'invoice_settings' => [
+//                    'default_payment_method' => $request->payment_method,
+//                ],
+//            ]);
+
+//            // Step 4: Create items for the subscription (main plan + addons if any)
+//            $items = [
+//                ['price' => $request->plan_id], // Main plan ID
+//            ];
+
+//            // Add any addons to the subscription items
+//            if (!empty($request->addon) && is_array($request->addon)) {
+//                foreach ($request->addon as $addonPlanId) {
+//                    $items[] = ['price' => $addonPlanId];  // Add each addon plan ID
+//                }
+//            }
+
+//            // Step 5: Create the subscription for the customer
+//            $subscription = $this->stripe->subscriptions->create([
+//                'customer' => $customer->id,    // Customer ID
+//                'items' => $items,              // Subscription items (plan + addons)
+//                'expand' => ['latest_invoice.payment_intent'],  // Get payment intent
+//            ]);
+
+//            return response()->json([
+//             'success' => true,
+//             'subscription' => $subscription
+//         ], 200);
+//        } catch (\Exception $e) {
+//            // Handle and return any errors from Stripe
+//            return response()->json([
+//                'error' => $e->getMessage(),
+//            ], 400);
+//        }
+//    }
     function plan() {
 
         $plans = $this->stripe->plans->all();

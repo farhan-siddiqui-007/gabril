@@ -13,15 +13,15 @@ class EmailCheckController extends Controller
     public function __invoke(Request $request)
     {
         if(isset($request->exist) && $request->exist == 1 ){
+            dd($request->all());
              $data = $request->validate([
                 'email' =>"required|email|unique:users,email,{$request->id}",
             ]);
-            dd($request->all());
         }else {
-            dd($request->all());
             $data = $request->validate([
                 'email' => 'required|email|unique:users,email',
             ]);
+            dd($request->all());
         }
 
         ResetCodePassword::where('email', $request->email)->delete();

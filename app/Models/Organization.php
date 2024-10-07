@@ -20,6 +20,7 @@ class Organization extends Model
         'country',
         'website',
         'admin_id',
+        'plan_id',
         'expires_at',
         'zipcode'
     ];
@@ -30,5 +31,16 @@ class Organization extends Model
     public function admin()
     {
         return $this->hasOne(User::class,'id','admin_id');
+    }
+    // An organization has many subscribed plans
+    public function subscribedPlans()
+    {
+        return $this->hasMany(SubscribedPlan::class);
+    }
+
+    // An organization can have many orders
+    public function orders()
+    {
+        return $this->hasMany(Order::class);
     }
 }

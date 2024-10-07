@@ -22,5 +22,17 @@ class SubscriptionPlan extends Model
         'currency',
         'interval_count',
         'interval'
-    ];
+    ];// Relationships
+
+    // A subscription plan might have multiple orders
+    public function orders()
+    {
+        return $this->hasMany(OrderDetail::class, 'subscription_plan_id', 'plan_product_id');
+    }
+
+    // A subscription plan might have multiple subscribed plans
+    public function subscribedPlans()
+    {
+        return $this->hasMany(SubscribedPlan::class, 'subscription_plan_id', 'plan_product_id');
+    }
 }

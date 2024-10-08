@@ -95,10 +95,11 @@ private $stripe;
             'extra' => json_encode($request->addon), // Store addon plans as JSON (optional)
             'expaiy_at' => Carbon::parse($subscription->current_period_end)->format('Y-m-d'), // Expiry date from Stripe
         ]);
-        $organization =Organization::find('id', $request->organization_id)->update([
-            'expires_at' => Carbon::parse($subscription->current_period_end)->format('Y-m-d'),
-            'plan_id' => $request->plan_id
-        ]);
+        $organization = Organization::findOrFail($request->organization_id);
+$organization->update([
+    'expires_at' => Carbon::parse($subscription->current_period_end)->toDateString(),
+    'plan_id' => $request->plan_id
+]);
            return response()->json([
             'success' => true,
             'organization' => $organization,

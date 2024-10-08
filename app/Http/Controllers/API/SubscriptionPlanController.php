@@ -102,7 +102,7 @@ private $stripe;
            return response()->json([
             'success' => true,
             'organization' => $organization,
-            'user' => $organization->admin,
+            'user' => $organization->admin() ?? [],
             'subcribed_plans' => $organization->subscribedPlans
         ], 200);
        } catch (\Exception $e) {

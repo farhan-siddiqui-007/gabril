@@ -11,7 +11,7 @@ use App\Models\OrderDetail;
 use App\Models\SubscribedPlan;
 use App\Models\Order;
 use App\Models\Organization;
-use Carbon\Carbon;
+use Illuminate\Support\Carbon;
 
 class SubscriptionPlanController extends BaseController
 {
@@ -93,10 +93,10 @@ private $stripe;
             'organization_id' => $request->organization_id,
             'subscription_plan_id' => $request->plan_id,  // Main plan ID
             'extra' => json_encode($request->addon), // Store addon plans as JSON (optional)
-            'expaiy_at' => Carbon\Carbon::parse($subscription->current_period_end)->format('Y-m-d'), // Expiry date from Stripe
+            'expaiy_at' => Carbon::parse($subscription->current_period_end)->format('Y-m-d'), // Expiry date from Stripe
         ]);
         $organization =Organization::where('id', $request->organization_id)->update([
-            'expaiy_at' => Carbon\Carbon::parse($subscription->current_period_end)->format('Y-m-d'),
+            'expaiy_at' => Carbon::parse($subscription->current_period_end)->format('Y-m-d'),
             'plan_id' => $request->plan_id
         ]);
            return response()->json([

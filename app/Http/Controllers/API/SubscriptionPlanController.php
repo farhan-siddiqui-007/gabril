@@ -96,7 +96,7 @@ private $stripe;
             'expaiy_at' => Carbon::parse($subscription->current_period_end)->format('Y-m-d'), // Expiry date from Stripe
         ]);
         $organization =Organization::where('id', $request->organization_id)->update([
-            'expaiy_at' => Carbon::parse($subscription->current_period_end)->format('Y-m-d'),
+            'expires_at' => Carbon::parse($subscription->current_period_end)->format('Y-m-d'),
             'plan_id' => $request->plan_id
         ]);
            return response()->json([

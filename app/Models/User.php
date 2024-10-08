@@ -52,9 +52,16 @@ class User extends Authenticatable
     {
         return $this->belongsTo(Organization::class);
     }
-    
+
     public function isAdmin()
     {
         return $this->is_admin == 1;
+    }
+    public function getImageAttribute($value)
+    {
+        if ($value) {
+            return asset('storage/images/' . $value); // or any custom path logic
+        }
+        return null;
     }
 }

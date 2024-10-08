@@ -8,6 +8,7 @@ use Hash;
 use App\Models\User;
 use App\Models\Product;
 use Validator;
+use App\Helpers\Helper;
 use App\Http\Resources\Product as ProductResource;
 class AuthController extends Controller
 {
@@ -217,16 +218,19 @@ class AuthController extends Controller
             $user->email_verified_at=null;
             }
         }
-        if ($request->hasFile('image')) {
-            $image = $request->file('image');
-            $imageName = time() . '.' . $image->getClientOriginalExtension();
-            $image->move(public_path('images'), $imageName);
+        // Update the user's profile image if it has been uploaded
+        $users->image = Helper::uploader($request,'image', 'uploaded/profile_image');
+        // if ($request->hasFile('image')) {
+        //     $image = $request->file('image');
+        //     $imageName = time() . '.' . $image->getClientOriginalExtension();
+        //     $image->move(public_path('images'), $imageName);
 
-            // Generate the full URL
-            $imageUrl = url('images/' . $imageName);
-            $users->image = $imageUrl;
-        }
+        //     // Generate the full URL
+        //     $imageUrl = url('images/' . $imageName);
+        //     $users->image = $imageUrl;
+        // }
         $users->name = $request->name;
+        $users->email = $request->email;
         $users->phone = $request->phone;
         $users->save();
         $responseData['success'] =

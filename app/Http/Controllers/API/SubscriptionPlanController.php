@@ -103,7 +103,7 @@ private $stripe;
             'success' => true,
             'organization' => $organization,
             'user' => $organization->admin ?? [],
-            'subcribed_plans' => $organization->subscribedPlans
+            'subcribed_plans' => $organization->subscribedPlans?? [],
         ], 200);
        } catch (\Exception $e) {
            // Handle and return any errors from Stripe

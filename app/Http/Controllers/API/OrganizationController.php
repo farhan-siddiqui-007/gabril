@@ -42,6 +42,7 @@ class OrganizationController extends BaseController
                 'email' => $request->email,
                 'phone' => $request->phone,
                 'is_admin' => 1,
+                'image' => null,
                 'status' => $request->email_verified,
                 'email_verified_at' => now(), // Timestamp with Carbon
                 'password' => Hash::make($request->password),
@@ -71,6 +72,7 @@ class OrganizationController extends BaseController
             $data['user'] = $user;
             $data['token'] =  $user->createToken('MyApp')->accessToken;
             $data['organization'] = $organization;
+            // $data['user'] =$organization->admin();
             // Send response
             return $this->sendResponse($data, 'Admin and organization created successfully. Kindly select a plan for your organization to continue.');
 

@@ -16,7 +16,7 @@ class CreateOrderDetailsTable extends Migration
         Schema::create('order_details', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('order_id')->nullable();
-            $table->unsignedBigInteger('subscription_plan_id')->nullable();
+            $table->string('subscription_plan_id')->nullable();
             $table->string('quantity')->nullable();
             $table->string('amount')->nullable();
             $table->string('st_subscription_id')->nullable();

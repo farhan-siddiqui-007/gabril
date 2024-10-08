@@ -13,6 +13,9 @@ class Group extends Model
         'name',
         'description',
         'status',
+        'created_by',
+        'banner',
+        'avatar',
     ];
 
     /**

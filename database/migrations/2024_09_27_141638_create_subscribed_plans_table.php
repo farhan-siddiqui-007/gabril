@@ -17,7 +17,7 @@ class CreateSubscribedPlansTable extends Migration
             $table->id();
             $table->unsignedBigInteger('user_id')->nullable();
             $table->unsignedBigInteger('organization_id')->nullable();
-            $table->unsignedBigInteger('subscription_plan_id')->nullable();
+            $table->string('subscription_plan_id')->nullable();
             $table->string('extra')->nullable();
             $table->date('expaiy_at')->nullable();
             $table->timestamps();

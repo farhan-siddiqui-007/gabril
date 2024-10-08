@@ -22,6 +22,8 @@ class Organization extends Model
         'admin_id',
         'plan_id',
         'expires_at',
+        'banner',
+        'logo',
         'zipcode'
     ];
     public function users()

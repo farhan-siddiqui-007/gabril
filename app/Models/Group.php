@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class Group extends Model
 {
     use HasFactory;
+
     protected $fillable = [
         'organization_id',
         'name',
@@ -24,5 +25,32 @@ class Group extends Model
     public function organization()
     {
         return $this->belongsTo(Organization::class);
+    }
+    public function members()
+    {
+        return $this->belongsToMany(User::class, 'group_members')
+                    ->withPivot('status', 'is_admin') // Additional fields from the pivot table
+                    ->withTimestamps();
+    }
+    // Add a method to count members
+    public function memberCount()
+    {
+        return $this->members()->count();
+    }
+
+    public function getBannerAttribute($value)
+    {
+        if ($value) {
+            return asset('storage/' . $value); // or any custom path logic
+        }
+        return null;
+    }
+
+    public function getAvatarAttribute($value)
+    {
+        if ($value) {
+            return asset('storage/' . $value); // or any custom path logic
+        }
+        return null;
     }
 }

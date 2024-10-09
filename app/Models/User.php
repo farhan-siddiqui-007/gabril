@@ -57,10 +57,16 @@ class User extends Authenticatable
     {
         return $this->is_admin == 1;
     }
+    public function groups()
+    {
+        return $this->belongsToMany(Group::class, 'group_members')
+                    ->withPivot('status', 'is_admin') // Additional fields from the pivot table
+                    ->withTimestamps();
+    }
     public function getImageAttribute($value)
     {
         if ($value) {
-            return asset('storage/images/' . $value); // or any custom path logic
+            return asset('storage/' . $value); // or any custom path logic
         }
         return null;
     }

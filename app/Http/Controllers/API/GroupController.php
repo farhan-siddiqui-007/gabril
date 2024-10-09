@@ -15,8 +15,16 @@ class GroupController extends BaseController
      */
     public function index(Request $request)
     {
-        $groups = Group::where("organization_id", $request->organization_id)->get();
-        return $this->sendResponse($groups, 'Groups retrieved successfully.');
+         // Retrieve all groups for the organization
+    $groups = Group::where('organization_id', $request->organization_id)->get();
+
+    // Iterate through each group and append the member count
+    $groupsWithMemberCount = $groups->map(function($group) {
+        $group->member_count = $group->memberCount(); // Add member count to each group
+        return $group;
+    });
+
+    return $this->sendResponse($groupsWithMemberCount, 'Groups retrieved successfully.');
     }
 
     /**
@@ -58,12 +66,12 @@ class GroupController extends BaseController
 
         // Handle file uploads for banner
         if ($request->hasFile('banner')) {
-            $data['banner'] = $helper->uploader($request, 'banner', 'uploads/organization_' . $request->organization_id . '/groups/banners');
+            $data['banner'] = $helper->uploader($request, 'banner', 'uploads/organization/groups/banners');
         }
 
         // Handle file uploads for avatar
         if ($request->hasFile('avatar')) {
-            $data['avatar'] = $helper->uploader($request, 'avatar', 'uploads/organization_' . $request->organization_id . '/groups/avatars');
+            $data['avatar'] = $helper->uploader($request, 'avatar', 'uploads/organization/groups/avatars');
         }
 
         // Create a new group using the validated data and file paths
@@ -103,12 +111,12 @@ class GroupController extends BaseController
 
         // Handle file uploads for banner
         if ($request->hasFile('banner')) {
-            $data['banner'] = $helper->uploader($request, 'banner', 'uploads/organization_' . $request->organization_id . '/groups/banners');
+            $data['banner'] = $helper->uploader($request, 'banner', 'uploads/organization/groups/banners');
         }
 
         // Handle file uploads for avatar
         if ($request->hasFile('avatar')) {
-            $data['avatar'] = $helper->uploader($request, 'avatar', 'uploads/organization_' . $request->organization_id . '/groups/avatars');
+            $data['avatar'] = $helper->uploader($request, 'avatar', 'uploads/organization/groups/avatars');
         }
 
         // Update the group with validated data

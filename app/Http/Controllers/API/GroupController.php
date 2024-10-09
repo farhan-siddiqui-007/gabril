@@ -7,14 +7,16 @@ use App\Http\Controllers\Controller;
 use App\Models\Group;
 use App\Helpers\Helper;
 use Illuminate\Support\Facades\Validator;
-class GroupController extends Controller
+
+class GroupController extends BaseController
 {
     /**
      * Fetch all groups
      */
     public function index(Request $request)
     {
-        return response()->json(Group::where("organization_id",$request->organization_id)->get(), 200);
+        $groups = Group::where("organization_id", $request->organization_id)->get();
+        return $this->sendResponse($groups, 'Groups retrieved successfully.');
     }
 
     /**
@@ -24,11 +26,11 @@ class GroupController extends Controller
     {
         $group = Group::find($id);
 
-        if ($group) {
-            return response()->json($group, 200);
-        } else {
-            return response()->json(['error' => 'Group not found'], 404);
+        if (!$group) {
+            return $this->sendError('Group not found', [], 404);
         }
+
+        return $this->sendResponse($group, 'Group retrieved successfully.');
     }
 
     /**
@@ -47,22 +49,27 @@ class GroupController extends Controller
             'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048', // Validation for image upload
         ]);
 
-           // Initialize an empty data array
-    $data = $validatedData->validated();  // Get only the validated fields
+        if ($validatedData->fails()) {
+            return $this->sendError('Validation Error', $validatedData->errors(), 422);
+        }
 
-    // Handle file uploads for banner
-    if ($request->hasFile('banner')) {
-        $data['banner'] = $helper->uploader($request, 'banner', 'uploads/organization_'.$request->organization_id.'/groups/banners');
-    }
+        // Initialize an empty data array
+        $data = $validatedData->validated();  // Get only the validated fields
 
-    // Handle file uploads for avatar
-    if ($request->hasFile('avatar')) {
-        $data['avatar'] = $helper->uploader($request, 'avatar', 'uploads/organization_'.$request->organization_id.'/groups/avatars');
-    }
-    // Create a new group using the validated data and file paths
-    $group = Group::create($data);
+        // Handle file uploads for banner
+        if ($request->hasFile('banner')) {
+            $data['banner'] = $helper->uploader($request, 'banner', 'uploads/organization_' . $request->organization_id . '/groups/banners');
+        }
 
-        return response()->json($group, 201); // HTTP 201 for Created
+        // Handle file uploads for avatar
+        if ($request->hasFile('avatar')) {
+            $data['avatar'] = $helper->uploader($request, 'avatar', 'uploads/organization_' . $request->organization_id . '/groups/avatars');
+        }
+
+        // Create a new group using the validated data and file paths
+        $group = Group::create($data);
+
+        return $this->sendResponse($group, 'Group created successfully.', 201); // HTTP 201 for Created
     }
 
     /**
@@ -73,7 +80,7 @@ class GroupController extends Controller
         $group = Group::find($id);
 
         if (!$group) {
-            return response()->json(['error' => 'Group not found'], 404);
+            return $this->sendError('Group not found', [], 404);
         }
 
         // Validate the request data
@@ -88,25 +95,26 @@ class GroupController extends Controller
         ]);
 
         if ($validatedData->fails()) {
-            return response()->json($validatedData->errors(), 422);
+            return $this->sendError('Validation Error', $validatedData->errors(), 422);
         }
-                  // Initialize an empty data array
-    $data = $validatedData->validated();  // Get only the validated fields
 
-    // Handle file uploads for banner
-    if ($request->hasFile('banner')) {
-        $data['banner'] = $helper->uploader($request, 'banner', 'uploads/organization_'.$request->organization_id.'/groups/banners');
-    }
+        // Initialize an empty data array
+        $data = $validatedData->validated();  // Get only the validated fields
 
-    // Handle file uploads for avatar
-    if ($request->hasFile('avatar')) {
-        $data['avatar'] = $helper->uploader($request, 'avatar', 'uploads/organization_'.$request->organization_id.'/groups/avatars');
-    }
+        // Handle file uploads for banner
+        if ($request->hasFile('banner')) {
+            $data['banner'] = $helper->uploader($request, 'banner', 'uploads/organization_' . $request->organization_id . '/groups/banners');
+        }
+
+        // Handle file uploads for avatar
+        if ($request->hasFile('avatar')) {
+            $data['avatar'] = $helper->uploader($request, 'avatar', 'uploads/organization_' . $request->organization_id . '/groups/avatars');
+        }
 
         // Update the group with validated data
         $group->update($data);
 
-        return response()->json($group, 200); // HTTP 200 for OK
+        return $this->sendResponse($group, 'Group updated successfully.'); // HTTP 200 for OK
     }
 
     /**
@@ -117,11 +125,11 @@ class GroupController extends Controller
         $group = Group::find($id);
 
         if (!$group) {
-            return response()->json(['error' => 'Group not found'], 404);
+            return $this->sendError('Group not found', [], 404);
         }
 
         $group->delete();
 
-        return response()->json(['message' => 'Group deleted successfully'], 200); // HTTP 200 for OK
+        return $this->sendResponse([], 'Group deleted successfully.'); // HTTP 200 for OK
     }
 }

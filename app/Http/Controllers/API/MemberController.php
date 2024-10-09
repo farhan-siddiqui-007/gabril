@@ -4,18 +4,19 @@ namespace App\Http\Controllers\API;
 
 use App\Models\User;
 use Illuminate\Http\Request;
-use App\Http\Controllers\Controller;
+use App\Http\Controllers\API\BaseController; // Correct namespace
 use Illuminate\Support\Facades\Validator;
 use App\Helpers\Helper;
 
-class MemberController extends Controller
+class MemberController extends BaseController
 {
     /**
      * Fetch all members
      */
     public function index(Request $request)
     {
-        return response()->json(User::where("organization_id",$request->organization_id)->get(), 200);
+        $members = User::where("organization_id", $request->organization_id)->get();
+        return $this->sendResponse($members, 'Members retrieved successfully.');
     }
 
     /**
@@ -26,10 +27,10 @@ class MemberController extends Controller
         $member = User::find($id);
 
         if (!$member) {
-            return response()->json(['error' => 'Member not found'], 404);
+            return $this->sendError('Member not found', [], 404);
         }
 
-        return response()->json($member, 200);
+        return $this->sendResponse($member, 'Member retrieved successfully.');
     }
 
     /**
@@ -37,26 +38,31 @@ class MemberController extends Controller
      */
     public function store(Request $request)
     {
+        // Validate input
         $validatedData = Validator::make($request->all(), [
-             'organization_id' => 'required|exists:organizations,id',
+            'organization_id' => 'required|exists:organizations,id',
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users',
             'status' => 'nullable|integer',
             'phone' => 'nullable|string',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
-        if ($validatedData->fails()) {
-            return response()->json($validatedData->errors(), 422);
-        }
-                  // Initialize an empty data array
-    $data = $validatedData->validated();  // Get only the validated fields
-        $data['password'] = bcrypt($request->password); // Hash the password
-        if ($request->hasFile('image')) {
-            $data['image'] = Helper::uploader($request,'image', 'uploaded/profile_image');
-        }
-        $member = User::create($request->all());
 
-        return response()->json($member, 201); // HTTP 201 for created
+        if ($validatedData->fails()) {
+            return $this->sendError('Validation Error', $validatedData->errors(), 422);
+        }
+
+        // Initialize an empty data array
+        $data = $validatedData->validated();  // Get only the validated fields
+        $data['password'] = bcrypt($request->password); // Hash the password
+
+        if ($request->hasFile('image')) {
+            $data['image'] = Helper::uploader($request, 'image', 'uploaded/profile_image');
+        }
+
+        $member = User::create($data);
+
+        return $this->sendResponse($member, 'Member created successfully.', 201); // HTTP 201 for created
     }
 
     /**
@@ -67,30 +73,34 @@ class MemberController extends Controller
         $member = User::find($id);
 
         if (!$member) {
-            return response()->json(['error' => 'Member not found'], 404);
+            return $this->sendError('Member not found', [], 404);
         }
 
+        // Validate input
         $validatedData = Validator::make($request->all(), [
-             'organization_id' => 'required|exists:organizations,id',
+            'organization_id' => 'required|exists:organizations,id',
             'name' => 'sometimes|required|string|max:255',
-            // 'email' => 'sometimes|required|email|unique:users,email,' . $id,
             'status' => 'nullable|integer',
             'phone' => 'nullable|string',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
+
         if ($validatedData->fails()) {
-            return response()->json($validatedData->errors(), 422);
+            return $this->sendError('Validation Error', $validatedData->errors(), 422);
         }
+
         $data = $validatedData->validated();  // Get only the validated fields
         if (!empty($request->password)) {
-            $data['password']=  bcrypt($request->password); // Re-hash password if updated
+            $data['password'] = bcrypt($request->password); // Re-hash password if updated
         }
-        if ($request->hasFile('image')) {
-            $data['image'] = Helper::uploader($request,'image', 'uploaded/profile_image');
-        }
-        $member->update($request->all());
 
-        return response()->json($member, 200); // HTTP 200 for OK
+        if ($request->hasFile('image')) {
+            $data['image'] = Helper::uploader($request, 'image', 'uploaded/profile_image');
+        }
+
+        $member->update($data);
+
+        return $this->sendResponse($member, 'Member updated successfully.'); // HTTP 200 for OK
     }
 
     /**
@@ -101,11 +111,11 @@ class MemberController extends Controller
         $member = User::find($id);
 
         if (!$member) {
-            return response()->json(['error' => 'Member not found'], 404);
+            return $this->sendError('Member not found', [], 404);
         }
 
         $member->delete();
 
-        return response()->json(['message' => 'Member deleted successfully'], 200);
+        return $this->sendResponse([], 'Member deleted successfully.'); // HTTP 200 for OK
     }
 }

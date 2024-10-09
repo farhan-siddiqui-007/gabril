@@ -23,7 +23,8 @@ use App\Http\Controllers\API\OrganizationController;
 use App\Http\Controllers\API\EmailCheckController;
 use App\Http\Controllers\API\SubscriptionPlanController;
 use App\Http\Controllers\API\ChangePasswordController;
-use App\Http\Controllers\GroupController;
+use App\Http\Controllers\API\GroupController;
+use App\Http\Controllers\API\MemberController;
 
 
 
@@ -144,15 +145,25 @@ Route::post('/getalloption', [MarkerController::class, 'getalloption']);
 Route::post('/updateoption', [MarkerController::class, 'updateoption']);
 
 
-// group
 
-Route::get('/groups', [GroupController::class, 'index']); // Fetch all groups
-Route::get('/groups/{id}', [GroupController::class, 'show']); // Fetch a specific group
-Route::post('/groups', [GroupController::class, 'store']); // Create a new group
-Route::put('/groups/{id}', [GroupController::class, 'update']); // Update an existing group
-Route::delete('/groups/{id}', [GroupController::class, 'destroy']); // Delete a group
+// MemberController routes
+Route::prefix('members')->group(function () {
+    Route::post('/', [MemberController::class, 'index']);        // Fetch all members
+    Route::post('show/{id}', [MemberController::class, 'show']);      // Fetch a specific member by ID
+    // Route::post('store', [MemberController::class, 'store']);
+    Route::post('data', [MemberController::class, 'store']);
+    Route::post('update/{id}', [MemberController::class, 'update']);    // Update a member by ID
+    Route::post('delete/{id}', [MemberController::class, 'destroy']); // Delete a member by ID
+});
 
-
+// GroupController routes
+Route::prefix('groups')->group(function () {
+    Route::post('/',  [GroupController::class, 'index']);         // Fetch all groups
+    Route::post('show/{id}',[GroupController::class, 'show']);       // Fetch a specific group by ID
+    Route::post('store', [GroupController::class, 'store']);        // Create a new group
+    Route::post('update/{id}',  [GroupController::class, 'update']);     // Update a group by ID
+    Route::post('delete/{id}', [GroupController::class, 'destroy']); // Delete a group by ID
+});
 //User List
 Route::get('users', [MarkerCommentController::class, 'users']);
 

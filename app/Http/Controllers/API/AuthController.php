@@ -218,17 +218,9 @@ class AuthController extends Controller
             $user->email_verified_at=null;
             }
         }
-        // Update the user's profile image if it has been uploaded
-        $users->image = Helper::uploader($request,'image', 'uploaded/profile_image');
-        // if ($request->hasFile('image')) {
-        //     $image = $request->file('image');
-        //     $imageName = time() . '.' . $image->getClientOriginalExtension();
-        //     $image->move(public_path('images'), $imageName);
-
-        //     // Generate the full URL
-        //     $imageUrl = url('images/' . $imageName);
-        //     $users->image = $imageUrl;
-        // }
+        if ($request->hasFile('image')) {
+            $users->image = Helper::uploader($request,'image', 'uploaded/profile_image');
+        }
         $users->name = $request->name;
         $users->email = $request->email;
         $users->phone = $request->phone;

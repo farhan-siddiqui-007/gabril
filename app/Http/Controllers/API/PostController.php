@@ -138,7 +138,8 @@ class PostController extends BaseController
         }
         $user = Auth::user();
        $post = Post::create([
-            'content' => $request->content,
+        'group_id' => $request->group_id ?? null,
+        'content' => $request->content,
             'title' => $request->title,
             'user_id' => $user->id,
             'image' => $imageUrl, // Add this line to include the image filename in the database

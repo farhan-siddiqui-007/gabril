@@ -9,7 +9,7 @@ class Post extends Model
 {
     use HasFactory;
     protected $fillable = [
-        'title', 'content','user_id','image','video_url','post_type'
+        'title', 'group_id','content','user_id','image','video_url','post_type'
     ];
     public function likes()
     {

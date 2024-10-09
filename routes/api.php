@@ -25,6 +25,7 @@ use App\Http\Controllers\API\SubscriptionPlanController;
 use App\Http\Controllers\API\ChangePasswordController;
 use App\Http\Controllers\API\GroupController;
 use App\Http\Controllers\API\MemberController;
+use App\Http\Controllers\API\GroupMemberController;
 
 
 
@@ -145,6 +146,12 @@ Route::post('/getalloption', [MarkerController::class, 'getalloption']);
 Route::post('/updateoption', [MarkerController::class, 'updateoption']);
 
 
+// Group Member Routes (for Join Requests and Active/Inactive management)
+Route::post('groups/members/join-request', [GroupMemberController::class, 'requestToJoin']); // User sends join request
+Route::put('groups/{groupId}/members/{userId}/approve', [GroupMemberController::class, 'approveJoinRequest']); // Admin approves join request
+Route::put('groups/{groupId}/members/{userId}/deny', [GroupMemberController::class, 'denyJoinRequest']); // Admin denies join request
+Route::put('groups/{groupId}/members/{userId}/deactivate', [GroupMemberController::class, 'deactivateMember']); // Admin deactivates a member
+Route::put('groups/{groupId}/members/{userId}/activate', [GroupMemberController::class, 'activateMember']); // Admin activates a member
 
 // MemberController routes
 Route::prefix('members')->group(function () {

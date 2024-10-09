@@ -5,6 +5,8 @@ namespace App\Http\Controllers\API;
 use App\Models\User;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Validator;
+use App\Helpers\Helper;
 
 class MemberController extends Controller
 {
@@ -46,9 +48,13 @@ class MemberController extends Controller
         if ($validatedData->fails()) {
             return response()->json($validatedData->errors(), 422);
         }
-        $validatedData['password'] = bcrypt($validatedData['password']); // Hash the password
-
-        $member = User::create($validatedData);
+                  // Initialize an empty data array
+    $data = $validatedData->validated();  // Get only the validated fields
+        $data['password'] = bcrypt($request->password); // Hash the password
+        if ($request->hasFile('image')) {
+            $data['image'] = Helper::uploader($request,'image', 'uploaded/profile_image');
+        }
+        $member = User::create($request->all());
 
         return response()->json($member, 201); // HTTP 201 for created
     }
@@ -67,7 +73,7 @@ class MemberController extends Controller
         $validatedData = Validator::make($request->all(), [
              'organization_id' => 'required|exists:organizations,id',
             'name' => 'sometimes|required|string|max:255',
-            'email' => 'sometimes|required|email|unique:users,email,' . $id,
+            // 'email' => 'sometimes|required|email|unique:users,email,' . $id,
             'status' => 'nullable|integer',
             'phone' => 'nullable|string',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
@@ -75,13 +81,14 @@ class MemberController extends Controller
         if ($validatedData->fails()) {
             return response()->json($validatedData->errors(), 422);
         }
-        if (!empty($validatedData['password'])) {
-            $validatedData['password'] = bcrypt($validatedData['password']); // Re-hash password if updated
+        $data = $validatedData->validated();  // Get only the validated fields
+        if (!empty($request->password)) {
+            $data['password']=  bcrypt($request->password); // Re-hash password if updated
         }
         if ($request->hasFile('image')) {
-            $validatedData['image'] = Helper::uploader($request,'image', 'uploaded/profile_image');
+            $data['image'] = Helper::uploader($request,'image', 'uploaded/profile_image');
         }
-        $member->update($validatedData);
+        $member->update($request->all());
 
         return response()->json($member, 200); // HTTP 200 for OK
     }

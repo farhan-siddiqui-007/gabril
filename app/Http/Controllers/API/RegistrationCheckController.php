@@ -33,6 +33,7 @@ class RegistrationCheckController extends Controller
         $passwordReset->delete();
         return response()->json([
             'success' => true,
+            'user' => $user,
             'message' =>  'Email has been verified'
         ], 200);
        // return response(['message' =>'password has been successfully reset'], 200);

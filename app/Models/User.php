@@ -26,7 +26,8 @@ class User extends Authenticatable
         'status',
         'password',
         'image',
-        'device_token'
+        'device_token',
+        'email_verified_at'
     ];
 
     /**

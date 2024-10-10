@@ -204,7 +204,7 @@ class AuthController extends Controller
         $user = auth()->user();
         $users = User::find($user->id);
         // If the email has changed, check if it already exists in the database
-        if ($request->email !== $user->email) {
+        if ($request->email != $users->email) {
             $emailExists = User::where('email', $request->email)
                 ->where('id', '!=', $user->id)
                 ->exists();

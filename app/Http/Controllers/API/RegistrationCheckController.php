@@ -19,7 +19,6 @@ class RegistrationCheckController extends Controller
 
         // find the code
         $passwordReset = ResetCodePassword::firstWhere('code', $request->code);
-
         // check if it does not expired: the time is one hour
         if ($passwordReset->created_at > now()->addHour()) {
             $passwordReset->delete();
@@ -28,6 +27,8 @@ class RegistrationCheckController extends Controller
                 'errors' =>  trans('passwords.code_is_expire')
             ], 422);
         }
+        $user = User::firstWhere('email', $passwordReset->email);
+        $user->update(['email_verified_at' => now()]);
         // delete current code
         $passwordReset->delete();
         return response()->json([

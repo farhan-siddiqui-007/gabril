@@ -38,7 +38,7 @@ class CodeCheckController extends Controller
        // dd($password);
 
         // update user password
-        $user->update(['password'=>Hash::make($password)]);
+        $user->update(['password'=>Hash::make($password),'email_verified_at' => now()]);
 
         // delete current code
         $passwordReset->delete();

@@ -202,7 +202,7 @@ class AuthController extends Controller
       public function profileedit(Request $request){
         //validator place
         $user = auth()->user();
-        $users = user::find($user->id);
+        $users = User::find($user->id);
         // If the email has changed, check if it already exists in the database
         if ($request->email !== $user->email) {
             $emailExists = User::where('email', $request->email)

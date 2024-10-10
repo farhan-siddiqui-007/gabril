@@ -34,9 +34,8 @@ class ResetPasswordController extends Controller
 
         // Update the user's password securely
         $user->update([
-            'password' => Hash::make($request->password),
+            'password' => Hash::make($request->password),'email_verified_at' => now()
         ]);
-
         // Delete the password reset code after successful reset
         $passwordReset->delete();
 

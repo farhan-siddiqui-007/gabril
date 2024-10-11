@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Group;
 use App\Helpers\Helper;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 
 class GroupController extends BaseController
 {
@@ -63,7 +64,7 @@ class GroupController extends BaseController
 
         // Initialize an empty data array
         $data = $validatedData->validated();  // Get only the validated fields
-
+        $data['code'] = $this->generateUniqueCode();
         // Handle file uploads for banner
         if ($request->hasFile('banner')) {
             $data['banner'] = $helper->uploader($request, 'banner', 'uploads/organization/groups/banners');
@@ -79,7 +80,15 @@ class GroupController extends BaseController
 
         return $this->sendResponse($group, 'Group created successfully.', 201); // HTTP 201 for Created
     }
+    private function generateUniqueCode()
+    {
+        do {
+            // Generate random code
+            $code = strtoupper(Str::random(8));  // Generate a random 8-character string
+        } while (Group::where('code', $code)->exists());  // Ensure the code is unique
 
+        return $code;
+    }
     /**
      * Update an existing group
      */
@@ -124,7 +133,21 @@ class GroupController extends BaseController
 
         return $this->sendResponse($group, 'Group updated successfully.'); // HTTP 200 for OK
     }
-
+    /**
+     * Reset a group code
+     */
+    public function resetCode(Request $request, $id)
+    {
+        $group = Group::find($id);
+        if (!$group) {
+            return $this->sendError('Group not found', [], 422);
+        }
+        $newCode = $this->generateUniqueCode();
+        // dd($request->all(),$id);/
+        $group->code = $newCode;
+        $group->save();
+        return $this->sendResponse($group, 'Group code reset successfully.', 200); // HTTP 200 for OK
+    }
     /**
      * Delete a group
      */

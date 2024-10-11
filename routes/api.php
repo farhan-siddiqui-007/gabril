@@ -170,6 +170,8 @@ Route::prefix('groups')->group(function () {
     Route::post('store', [GroupController::class, 'store']);        // Create a new group
     Route::post('update/{id}',  [GroupController::class, 'update']);     // Update a group by ID
     Route::post('delete/{id}', [GroupController::class, 'destroy']); // Delete a group by ID
+    Route::post('{id}/reset-code', [GroupController ::class, 'resetCode']);
+
 });
 //User List
 Route::get('users', [MarkerCommentController::class, 'users']);

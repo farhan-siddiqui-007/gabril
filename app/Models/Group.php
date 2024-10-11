@@ -13,6 +13,7 @@ class Group extends Model
         'organization_id',
         'name',
         'description',
+        'code',
         'status',
         'created_by',
         'banner',

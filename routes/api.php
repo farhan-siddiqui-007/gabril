@@ -146,13 +146,6 @@ Route::post('/getalloption', [MarkerController::class, 'getalloption']);
 Route::post('/updateoption', [MarkerController::class, 'updateoption']);
 
 
-// Group Member Routes (for Join Requests and Active/Inactive management)
-Route::post('groups/members/join-request', [GroupMemberController::class, 'requestToJoin']); // User sends join request
-Route::put('groups/{groupId}/members/{userId}/approve', [GroupMemberController::class, 'approveJoinRequest']); // Admin approves join request
-Route::put('groups/{groupId}/members/{userId}/deny', [GroupMemberController::class, 'denyJoinRequest']); // Admin denies join request
-Route::put('groups/{groupId}/members/{userId}/deactivate', [GroupMemberController::class, 'deactivateMember']); // Admin deactivates a member
-Route::put('groups/{groupId}/members/{userId}/activate', [GroupMemberController::class, 'activateMember']); // Admin activates a member
-
 // MemberController routes
 Route::prefix('members')->group(function () {
     Route::post('/', [MemberController::class, 'index']);        // Fetch all members
@@ -171,7 +164,12 @@ Route::prefix('groups')->group(function () {
     Route::post('update/{id}',  [GroupController::class, 'update']);     // Update a group by ID
     Route::post('delete/{id}', [GroupController::class, 'destroy']); // Delete a group by ID
     Route::post('{id}/reset-code', [GroupController ::class, 'resetCode']);
-
+    Route::get('{groupId}/members', [GroupMemberController::class, 'index']);
+    Route::post('join/request', [GroupMemberController::class, 'requestToJoin']);
+    Route::post('{groupId}/members/{userId}/approve', [GroupMemberController::class, 'approveJoinRequest']);
+    Route::post('{groupId}/members/{userId}/deny', [GroupMemberController::class, 'denyJoinRequest']);
+    Route::post('{groupId}/members/add', [GroupMemberController::class, 'addMembers']);
+    Route::post('{groupId}/invite', [GroupMemberController::class, 'generateInviteLink']);
 });
 //User List
 Route::get('users', [MarkerCommentController::class, 'users']);

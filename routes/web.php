@@ -29,6 +29,10 @@ Route::get('/clear-cache', function () {
  });
 
  Route::get('/migrate', function () {
-     Artisan::call('migrate');
-     return "Migrate successfully";
+    Artisan::call('migrate');
+    return "Migrate successfully";
+ });
+ Route::get('/queue', function () {
+      echo "Queue Work successfully";
+     return Artisan::call('queue:work');
   });

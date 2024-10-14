@@ -13,8 +13,10 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Laravel'),
+    'name' => env('APP_NAME', 'Work Around'),
 
+    // Frontend URL
+    'front_url' => env('APP_FRONT_URL', 'http://192.168.10.200:3000'),
     /*
     |--------------------------------------------------------------------------
     | Application Environment

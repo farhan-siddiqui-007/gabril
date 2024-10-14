@@ -61,6 +61,9 @@ class MemberController extends BaseController
         }
 
         $member = User::create($data);
+if (isset($request->group_code) && $request->group_code !="") {
+            $data['image'] = Helper::uploader($request, 'image', 'uploaded/profile_image');
+        }
 
         return $this->sendResponse($member, 'Member created successfully.', 201); // HTTP 201 for created
     }

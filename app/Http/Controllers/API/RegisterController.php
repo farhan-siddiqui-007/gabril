@@ -7,6 +7,8 @@ use App\Http\Controllers\API\BaseController as BaseController;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Validator;
+use App\Models\Group;
+use App\Models\GroupMember;
 
 class RegisterController extends BaseController
 {
@@ -28,13 +30,23 @@ class RegisterController extends BaseController
         if($validator->fails()){
             return $this->sendError('Validation Error.', $validator->errors());
         }
-
         $input = $request->all();
         $input['password'] = bcrypt($input['password']);
         $user = User::create($input);
         $success['token'] =  $user->createToken('MyApp')->accessToken;
         $success['name'] =  $user->name;
-
+        if (isset($request->group_code) && $request->group_code !="") {
+            $group = Group::where('code', $request->group_code)->first();
+            if ($group) {
+                GroupMember::create([
+                    'group_id' => $group->id,
+                    'user_id' => $user->id,
+                    'status' => 0,
+                ]);
+            } else {
+                return $this->sendError('Invalid group code.', [], 404);
+            }
+        }
         return $this->sendResponse($success, 'User register successfully.');
     }
 

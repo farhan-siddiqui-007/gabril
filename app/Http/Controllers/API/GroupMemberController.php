@@ -4,9 +4,14 @@ namespace App\Http\Controllers\API;
 
 use App\Models\GroupMember;
 use App\Models\Group;
+use App\Models\GroupInvite;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
+use App\Mail\GroupInviteMail;
+use App\Jobs\SendGroupInviteEmail;
+use Illuminate\Support\Facades\Mail;
 
 class GroupMemberController extends BaseController
 {
@@ -30,9 +35,10 @@ class GroupMemberController extends BaseController
      */
     public function requestToJoin(Request $request)
     {
+        // Validate the incoming request
         $validatedData = Validator::make($request->all(), [
             'organization_id' => 'required|exists:organizations,id',
-            'group_id' => 'required|exists:groups,id',
+            'group_code' => 'required|exists:groups,code', // Validate using group code
             'user_id' => 'required|exists:users,id',
         ]);
 
@@ -40,10 +46,19 @@ class GroupMemberController extends BaseController
             return $this->sendError('Validation Error.', $validatedData->errors(), 422);
         }
 
+        // Get validated data
         $data = $validatedData->validated();
         $data['status'] = 0; // Pending status
 
-        $existingMember = GroupMember::where('group_id', $data['group_id'])
+        // Find the group by the group code
+        $group = Group::where('code', $data['group_code'])->first();
+
+        if (!$group) {
+            return $this->sendError('Group not found', [], 404);
+        }
+
+        // Check if the user is already a member or has a pending request
+        $existingMember = GroupMember::where('group_id', $group->id)
                                      ->where('user_id', $data['user_id'])
                                      ->first();
 
@@ -51,11 +66,15 @@ class GroupMemberController extends BaseController
             return $this->sendError('User has already requested to join this group or is already a member.', [], 409);
         }
 
-        $groupMember = GroupMember::create($data);
+        // Create the group member entry
+        $groupMember = GroupMember::create([
+            'group_id' => $group->id,
+            'user_id' => $data['user_id'],
+            'status' => $data['status'],
+        ]);
 
         return $this->sendResponse($groupMember, 'Join request sent successfully.');
     }
-
     /**
      * Approve a join request.
      */
@@ -97,42 +116,83 @@ class GroupMemberController extends BaseController
     }
 
     /**
-     * Mark a member as inactive.
+     * Add multiple members to a group.
      */
-    public function deactivateMember($groupId, $userId)
+    public function addMembers(Request $request)
     {
-        $groupMember = GroupMember::where('group_id', $groupId)->where('user_id', $userId)->first();
+        $validatedData = Validator::make($request->all(), [
+            'group_id' => 'required|exists:groups,id',
+            'members' => 'required|array',
+            'members.*' => 'exists:users,id',  // Each member in the array must exist in the users table
+        ]);
 
-        if (!$groupMember) {
-            return $this->sendError('Group member not found', [], 404);
+        if ($validatedData->fails()) {
+            return $this->sendError('Validation Error.', $validatedData->errors(), 422);
         }
 
-        if ($groupMember->status == 2) {
-            return $this->sendError('User is already inactive.', [], 400);
+        $data = $validatedData->validated();
+        $groupId = $data['group_id'];
+        $members = $data['members'];
+
+        $group = Group::find($groupId);
+        if (!$group) {
+            return $this->sendError('Group not found', [], 404);
         }
 
-        $groupMember->update(['status' => 2]); // Set status to inactive
+        foreach ($members as $userId) {
+            $existingMember = GroupMember::where('group_id', $groupId)
+                                         ->where('user_id', $userId)
+                                         ->first();
 
-        return $this->sendResponse($groupMember, 'Member has been marked as inactive.');
+            if (!$existingMember) {
+                GroupMember::create([
+                    'group_id' => $groupId,
+                    'user_id' => $userId,
+                    'status' => 1,  // Active status
+                ]);
+            }
+        }
+
+        return $this->sendResponse([], 'Members added to group successfully.');
     }
 
     /**
-     * Mark a member as active.
+     * Generate an invite link for a group.
      */
-    public function activateMember($groupId, $userId)
+    public function generateInviteLink(Request $request, $groupId)
     {
-        $groupMember = GroupMember::where('group_id', $groupId)->where('user_id', $userId)->first();
+        // Validate the incoming request
+        $validatedData = Validator::make($request->all(), [
+            'emails' => 'required|array',
+            'emails.*' => 'required|email', // Each item in the emails array should be a valid email address
+        ]);
 
-        if (!$groupMember) {
-            return $this->sendError('Group member not found', [], 404);
+        if ($validatedData->fails()) {
+            return $this->sendError('Validation Error.', $validatedData->errors(), 422);
+        }
+        // Find the group by its ID
+        $group = Group::find($groupId);
+
+        if (!$group) {
+            return $this->sendError('Group not found', [], 404);
         }
 
-        if ($groupMember->status == 1) {
-            return $this->sendError('User is already active.', [], 400);
+        // Generate the invite link using the group code
+        $inviteLink = config('app.front_url') . "/register/individual?group_code=" . $group->code;
+
+        // Get the validated emails from the request
+        $emails = $validatedData->validated()['emails'];
+
+        // Dispatch a job to send invite emails for each recipient
+        foreach ($emails as $email) {
+            // Queue the email sending
+            // Mail::to($email)->send(new GroupInviteMail($inviteLink, $group->name));
+            SendGroupInviteEmail::dispatch($email, $inviteLink, $group->name);
+
         }
 
-        $groupMember->update(['status' => 1]); // Set status to active
-
-        return $this->sendResponse($groupMember, 'Member has been marked as active.');
+        // Respond with the invite link
+        return $this->sendResponse(['invite_link' => $inviteLink], 'Invite link generated and emails queued successfully.');
     }
+
 }

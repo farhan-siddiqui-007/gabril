@@ -26,7 +26,7 @@ class GroupMemberController extends BaseController
             return $this->sendError('Group not found', [], 404);
         }
 
-        $members = $group->members()->where('status', 1)->get(); // Only retrieve active members
+        $members = $group->members->where('status', 1)->get(); // Only retrieve active members
         return $this->sendResponse($members, 'Active group members retrieved successfully.');
     }
 

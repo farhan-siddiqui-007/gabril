@@ -163,6 +163,7 @@ class GroupMemberController extends BaseController
      */
     public function generateInviteLink(Request $request, $groupId)
     {
+        // dd($request->all(),$groupId);
         // Validate the incoming request
         $validatedData = Validator::make($request->all(), [
             'emails' => 'required|array',

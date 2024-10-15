@@ -26,6 +26,6 @@ class GroupInviteMail extends Mailable
     public function build()
     {
         return $this->subject("Invitation to join Work Around group: " . $this->groupName)
-                    ->view('emails.group_invite'); // You need to create this view
+                    ->view('emails.email-invitation-join'); // You need to create this view
     }
 }

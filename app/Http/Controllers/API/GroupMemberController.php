@@ -147,7 +147,6 @@ class GroupMemberController extends BaseController
             if (!$existingMember) {
                 GroupMember::create([
                     'organization_id' =>  $group->organization_id,
-
                     'group_id' => $groupId,
                     'user_id' => $userId,
                     'status' => 1,  // Active status

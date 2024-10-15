@@ -61,7 +61,7 @@ class User extends Authenticatable
     public function groups()
     {
         return $this->belongsToMany(Group::class, 'group_members')
-                    ->withPivot('status', 'is_admin') // Additional fields from the pivot table
+                    // ->withPivot('status', 'is_admin') // Additional fields from the pivot table
                     ->withTimestamps();
     }
     public function getImageAttribute($value)

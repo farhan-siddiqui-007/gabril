@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use App\Mail\GroupInviteMail;
 use App\Jobs\SendGroupInviteEmail;
+use App\Jobs\SendGroupCodeEmail;
 use Illuminate\Support\Facades\Mail;
 
 class GroupMemberController extends BaseController
@@ -152,10 +153,12 @@ class GroupMemberController extends BaseController
                     'user_id' => $userId,
                     'status' => 1,  // Active status
                 ]);
+            }else {
+                return $this->sendError('User is already a member of this group.', [], 422);
             }
         }
 
-        return $this->sendResponse([], 'Members added to group successfully.');
+        return $this->sendResponse($data, 'Members added to group successfully.');
     }
 
     /**
@@ -181,7 +184,7 @@ class GroupMemberController extends BaseController
         }
 
         // Generate the invite link using the group code
-        $inviteLink = config('app.front_url') . "/register/individual?group_code=" . $group->code;
+        $inviteLink = config('app.front_url') . "register/individual?group_code=" . $group->code;
 
         // Get the validated emails from the request
         $emails = $validatedData->validated()['emails'];
@@ -196,6 +199,40 @@ class GroupMemberController extends BaseController
 
         // Respond with the invite link
         return $this->sendResponse(['invite_link' => $inviteLink], 'Invite link generated and emails queued successfully.');
+    }
+
+    /**
+     * Generate an invite link for a group.
+     */
+    public function generateInviteCode(Request $request, $groupId)
+    {
+        // dd($request->all(),$groupId);
+        // Validate the incoming request
+        $validatedData = Validator::make($request->all(), [
+            'emails' => 'required|array',
+            'emails.*' => 'required|email', // Each item in the emails array should be a valid email address
+        ]);
+
+        if ($validatedData->fails()) {
+            return $this->sendError('Validation Error.', $validatedData->errors(), 422);
+        }
+        // Find the group by its ID
+        $group = Group::find($groupId);
+
+        if (!$group) {
+            return $this->sendError('Group not found', [], 404);
+        }
+        // Get the validated emails from the request
+        $emails = $validatedData->validated()['emails'];
+
+        // Dispatch a job to send invite emails for each recipient
+        foreach ($emails as $email) {
+            // Queue the email sending
+            // Mail::to($email)->send(new GroupInviteMail($inviteLink, $group->name));
+            SendGroupCodeEmail::dispatch($email, $group->code, $group->name);
+        }
+        // Respond with the invite link
+        return $this->sendResponse(['invite_link' => $group->code,'group_name'=> $group->name], 'Invite link generated and emails queued successfully.');
     }
 
 }

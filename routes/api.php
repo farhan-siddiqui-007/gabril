@@ -170,7 +170,9 @@ Route::prefix('groups')->group(function () {
     Route::post('{groupId}/members/{userId}/deny', [GroupMemberController::class, 'denyJoinRequest']);
     Route::post('{groupId}/members/add', [GroupMemberController::class, 'addMembers']);
     Route::post('{groupId}/invite', [GroupMemberController::class, 'generateInviteLink']);
+    Route::post('code/{groupId}/send', [GroupMemberController::class, 'generateInviteCode']);
 });
+
 //User List
 Route::get('users', [MarkerCommentController::class, 'users']);
 

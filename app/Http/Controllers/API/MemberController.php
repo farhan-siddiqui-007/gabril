@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\API\BaseController; // Correct namespace
 use Illuminate\Support\Facades\Validator;
 use App\Helpers\Helper;
+use App\Models\GroupMember;
+use App\Models\Group;
 
 class MemberController extends BaseController
 {
@@ -61,9 +63,26 @@ class MemberController extends BaseController
         }
 
         $member = User::create($data);
-if (isset($request->group_code) && $request->group_code !="") {
-            $data['image'] = Helper::uploader($request, 'image', 'uploaded/profile_image');
-        }
+// Check if group_code is set and not empty
+if (isset($request->group_code) && $request->group_code != "") {
+    // Find the group based on group_code
+    $group = Group::where('code', $request->group_code)->first();
+
+    // Check if the group exists
+    if ($group) {
+        // Create a new GroupMember entry
+        GroupMember::create([
+            'organization_id' => $group->organization_id,
+            'group_id' => $group->id, // Use the found group's ID
+            'user_id' => $member->id,
+            'status' => 1,  // Active status
+        ]);
+
+        // return response()->json(['message' => 'Group member added successfully.'], 201);
+    // } else {
+        // return response()->json(['error' => 'Group not found.'], 404);
+    }
+}
 
         return $this->sendResponse($member, 'Member created successfully.', 201); // HTTP 201 for created
     }

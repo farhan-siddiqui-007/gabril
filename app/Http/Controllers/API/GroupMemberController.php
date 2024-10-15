@@ -68,6 +68,7 @@ class GroupMemberController extends BaseController
 
         // Create the group member entry
         $groupMember = GroupMember::create([
+            'organization_id' =>  $group->organization_id,
             'group_id' => $group->id,
             'user_id' => $data['user_id'],
             'status' => $data['status'],

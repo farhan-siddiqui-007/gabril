@@ -60,9 +60,9 @@ class User extends Authenticatable
     }
     public function groups()
     {
-        return $this->belongsToMany(Group::class, 'group_members')
+        return $this->belongsToMany(Group::class, 'group_members');
                     // ->withPivot('status', 'is_admin') // Additional fields from the pivot table
-                    ->withTimestamps();
+                    // ->withTimestamps();
     }
     public function getImageAttribute($value)
     {

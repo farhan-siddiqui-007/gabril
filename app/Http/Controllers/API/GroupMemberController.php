@@ -21,14 +21,24 @@ class GroupMemberController extends BaseController
      */
     public function index($groupId)
     {
-        $group = Group::find($groupId);
+        // $group = Group::find($groupId);
 
-        if (!$group) {
-            return $this->sendError('Group not found', [], 404);
-        }
-        // Retrieve active members from the group
-        $members = $group->members()->get(); // Specify the table
+        // if (!$group) {
+        //     return $this->sendError('Group not found', [], 404);
+        // }
+        // // Retrieve active members from the group
+        // $members = $group->members()->get(); // Specify the table
+        $members = GroupMember::where('group_id',$groupId)->get();
+
         return $this->sendResponse($members, 'Active group members retrieved successfully.');
+    }
+    /**
+     * Fetch all members of a group.
+     */
+    public function GetAllGroupMembers(Request $request)
+    {
+        $organization = GroupMember::where('organization_id',$request->organization_id)->get();
+        return $this->sendResponse($organization, 'Organization Group members retrieved successfully.');
     }
 
     /**

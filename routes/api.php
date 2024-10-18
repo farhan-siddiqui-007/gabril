@@ -171,6 +171,10 @@ Route::prefix('groups')->group(function () {
     Route::post('{groupId}/members/add', [GroupMemberController::class, 'addMembers']);
     Route::post('{groupId}/invite', [GroupMemberController::class, 'generateInviteLink']);
     Route::post('code/{groupId}/send', [GroupMemberController::class, 'generateInviteCode']);
+    Route::post('groups/{groupId}/members/{userId}/make-admin', [GroupMemberController::class, 'makeAdmin']);
+    Route::post('groups/{groupId}/members/{userId}/remove-admin', [GroupMemberController::class, 'removeAdmin']);
+    Route::delete('groups/{groupId}/members/{userId}', [GroupMemberController::class, 'removeMember']);
+
 });
 
 //User List

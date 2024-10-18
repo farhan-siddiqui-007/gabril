@@ -27,7 +27,7 @@ class GroupMemberController extends BaseController
             return $this->sendError('Group not found', [], 404);
         }
         // Retrieve active members from the group
-        $members = $group->members()->where('group_members.status', 1)->get(); // Specify the table
+        $members = $group->members()->get(); // Specify the table
         return $this->sendResponse($members, 'Active group members retrieved successfully.');
     }
 
@@ -38,7 +38,6 @@ class GroupMemberController extends BaseController
     {
         // Validate the incoming request
         $validatedData = Validator::make($request->all(), [
-            'organization_id' => 'required|exists:organizations,id',
             'group_code' => 'required|exists:groups,code', // Validate using group code
             'user_id' => 'required|exists:users,id',
         ]);
@@ -234,5 +233,59 @@ class GroupMemberController extends BaseController
         // Respond with the invite link
         return $this->sendResponse(['invite_link' => $group->code,'group_name'=> $group->name], 'Invite link generated and emails queued successfully.');
     }
+    /**
+     * Make a member an admin of the group.
+     */
+    public function makeAdmin($groupId, $userId)
+    {
+        $groupMember = GroupMember::where('group_id', $groupId)->where('user_id', $userId)->first();
 
+        if (!$groupMember) {
+            return $this->sendError('Member not found in the group.', [], 404);
+        }
+
+        if ($groupMember->is_admin) {
+            return $this->sendError('User is already an admin.', [], 409);
+        }
+
+        $groupMember->update(['is_admin' => 1]); // Make the user an admin
+
+        return $this->sendResponse($groupMember, 'Member promoted to admin successfully.');
+    }
+
+    /**
+     * Remove admin rights from a member.
+     */
+    public function removeAdmin($groupId, $userId)
+    {
+        $groupMember = GroupMember::where('group_id', $groupId)->where('user_id', $userId)->first();
+
+        if (!$groupMember) {
+            return $this->sendError('Member not found in the group.', [], 404);
+        }
+
+        if (!$groupMember->is_admin) {
+            return $this->sendError('User is not an admin.', [], 409);
+        }
+
+        $groupMember->update(['is_admin' => 0]); // Remove admin rights
+
+        return $this->sendResponse($groupMember, 'Admin rights revoked successfully.');
+    }
+
+    /**
+     * Remove a member from the group.
+     */
+    public function removeMember($groupId, $userId)
+    {
+        $groupMember = GroupMember::where('group_id', $groupId)->where('user_id', $userId)->first();
+
+        if (!$groupMember) {
+            return $this->sendError('Member not found in the group.', [], 404);
+        }
+
+        $groupMember->delete(); // Remove the member from the group
+
+        return $this->sendResponse([], 'Member removed from group successfully.');
+    }
 }

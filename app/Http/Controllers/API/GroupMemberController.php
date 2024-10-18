@@ -121,7 +121,7 @@ class GroupMemberController extends BaseController
             return $this->sendError('This request has already been processed.', [], 400);
         }
 
-        $groupMember->delete(); // Deny the request by deleting the record
+        $groupMember->update(['status' => 2]);  // Deny the request by deleting the record
 
         return $this->sendResponse([], 'Join request denied successfully.');
     }

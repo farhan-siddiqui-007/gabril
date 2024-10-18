@@ -28,7 +28,7 @@ class GroupMemberController extends BaseController
         // }
         // // Retrieve active members from the group
         // $members = $group->members()->get(); // Specify the table
-        $members = GroupMember::where('group_id',$groupId)->get();
+        $members = GroupMember::with('user')->where('group_id',$groupId)->get();
 
         return $this->sendResponse($members, 'Active group members retrieved successfully.');
     }
@@ -37,7 +37,7 @@ class GroupMemberController extends BaseController
      */
     public function GetAllGroupMembers(Request $request)
     {
-        $organization = GroupMember::where('organization_id',$request->organization_id)->get();
+        $organization = GroupMember::with('user')->where('organization_id',$request->organization_id)->get();
         return $this->sendResponse($organization, 'Organization Group members retrieved successfully.');
     }
 

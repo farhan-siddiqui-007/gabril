@@ -179,6 +179,8 @@ Route::prefix('groups')->group(function () {
 
 });
 
+Route::post('organization/update/{id}', [OrganizationController::class, 'updateOrganization']);
+
 //User List
 Route::get('users', [MarkerCommentController::class, 'users']);
 

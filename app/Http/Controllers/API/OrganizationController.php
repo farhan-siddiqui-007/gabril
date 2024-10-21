@@ -9,6 +9,8 @@ use App\Models\Organization;
 use Illuminate\Support\Facades\Auth;
 use Hash;
 use DB;
+use Illuminate\Support\Facades\Validator;
+use App\Helpers\Helper;
 
 class OrganizationController extends BaseController
 {
@@ -87,4 +89,50 @@ class OrganizationController extends BaseController
             return $this->sendError('Registration failed, please try again later.', 500);
         }
     }
+    public function updateOrganization(Request $request, $id,Helper $helper)
+    {
+        // Find the organization by ID
+        $organization = Organization::find($id);
+
+        // Check if the organization exists
+        if (!$organization) {
+            return $this->sendError('Organization not found.', [], 404);
+        }
+
+        // Validate the request input
+        $validator = Validator::make($request->all(), [
+            'address'           => 'nullable|string',
+            'contact_phone'     => 'nullable|string',
+            'contact_email'     => 'nullable|email',
+            'state'             => 'nullable|string',
+            'city'              => 'nullable|string',
+            'country'           => 'nullable|string',
+            'name'              => 'nullable|string',
+            'zipcode'           => 'nullable|string',
+            'website'           => 'nullable|string',
+            'banner'            => 'nullable|file|image|mimes:jpeg,png,jpg,gif',
+            'logo'              => 'nullable|file|image|mimes:jpeg,png,jpg,gif',
+        ]);
+
+        // Return validation errors if they occur
+        if ($validator->fails()) {
+            return $this->sendError('Validation Error.', $validator->errors(), 422);
+        }
+        $data = $validator->validated();
+        if ($request->hasFile('banner')) {
+            $data['banner'] = $helper->uploader($request, 'banner', 'uploads/organization/banners');
+        }
+
+        // Handle file uploads for avatar
+        if ($request->hasFile('logo')) {
+            $data['logo'] = $helper->uploader($request, 'logo', 'uploads/organization/logo');
+        }
+
+        // Update the organization with validated data
+        $organization->update($data);
+
+        // Return success response
+        return $this->sendResponse($organization, 'Organization updated successfully.');
+    }
+
 }

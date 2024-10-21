@@ -21,15 +21,7 @@ class GroupMemberController extends BaseController
      */
     public function index($groupId)
     {
-        // $group = Group::find($groupId);
-
-        // if (!$group) {
-        //     return $this->sendError('Group not found', [], 404);
-        // }
-        // // Retrieve active members from the group
-        // $members = $group->members()->get(); // Specify the table
         $members = GroupMember::with('user')->where('group_id',$groupId)->get();
-
         return $this->sendResponse($members, 'Active group members retrieved successfully.');
     }
     /**
@@ -246,9 +238,9 @@ class GroupMemberController extends BaseController
     /**
      * Make a member an admin of the group.
      */
-    public function makeAdmin($groupId, $userId)
+    public function makeAdmin(Request $request)
     {
-        $groupMember = GroupMember::where('group_id', $groupId)->where('user_id', $userId)->first();
+        $groupMember = GroupMember::where('group_id', $request->group_id)->where('user_id', $request->user_id)->first();
 
         if (!$groupMember) {
             return $this->sendError('Member not found in the group.', [], 404);
@@ -266,9 +258,9 @@ class GroupMemberController extends BaseController
     /**
      * Remove admin rights from a member.
      */
-    public function removeAdmin($groupId, $userId)
+    public function removeAdmin(Request $request)
     {
-        $groupMember = GroupMember::where('group_id', $groupId)->where('user_id', $userId)->first();
+        $groupMember = GroupMember::where('group_id', $request->group_id)->where('user_id', $request->user_id)->first();
 
         if (!$groupMember) {
             return $this->sendError('Member not found in the group.', [], 404);
@@ -286,10 +278,9 @@ class GroupMemberController extends BaseController
     /**
      * Remove a member from the group.
      */
-    public function removeMember($groupId, $userId)
+    public function removeMember(Request $request)
     {
-        $groupMember = GroupMember::where('group_id', $groupId)->where('user_id', $userId)->first();
-
+        $groupMember = GroupMember::where('group_id', $request->group_id)->where('user_id', $request->user_id)->first();
         if (!$groupMember) {
             return $this->sendError('Member not found in the group.', [], 404);
         }
@@ -297,5 +288,21 @@ class GroupMemberController extends BaseController
         $groupMember->delete(); // Remove the member from the group
 
         return $this->sendResponse([], 'Member removed from group successfully.');
+    }
+    public function leaveGroup(Request $request)
+    {
+        // Find the group member record
+        $groupMember = GroupMember::where('group_id', $request->group_id)->where('user_id', $request->user_id)->first();
+
+        // If the member is not found, return a 404 error
+        if (!$groupMember) {
+            return $this->sendError('You are not a member of this group.', [], 404);
+        }
+
+        // Perform hard delete (permanently remove the record, even if soft deletes are enabled)
+        $groupMember->forceDelete();
+
+        // Return a success response
+        return $this->sendResponse([], 'You have successfully left the group.');
     }
 }

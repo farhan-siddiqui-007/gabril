@@ -17,11 +17,12 @@ class AddSoftdeleteToAllTable extends Migration
             'users',
             'groups',
             'group_members',
-            'organization',
+            'organizations',
             'posts',
             'comments',
             'hazards',
             'likes',
+            'replies',
             'markers',
             'marker_comments',
             'marker_hazards',
@@ -52,14 +53,16 @@ class AddSoftdeleteToAllTable extends Migration
     {
         // List the same tables to remove softDeletes on rollback
         $tables = [
+
             'users',
             'groups',
             'group_members',
-            'organization',
+            'organizations',
             'posts',
             'comments',
             'hazards',
             'likes',
+            'replies',
             'markers',
             'marker_comments',
             'marker_hazards',

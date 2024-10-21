@@ -17,7 +17,7 @@ class GroupController extends BaseController
     public function index(Request $request)
     {
          // Retrieve all groups for the organization
-    $groups = Group::with('memberCount')->where('organization_id', $request->organization_id)->get();
+    $groups = Group::where('organization_id', $request->organization_id)->get();
 
     // // Iterate through each group and append the member count
     $groupsWithMemberCount = $groups->map(function($group) {

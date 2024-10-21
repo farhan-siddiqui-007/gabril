@@ -39,10 +39,7 @@ class MemberController extends BaseController
  */
 public function getMemberGroup(Request $request)
 {
-    $member = GroupMember::with('group')->where('user_id', $request->user_id)->first();
-    if (!$member) {
-        return $this->sendError('Member Groups not found', [], 404);
-    }
+    $member = GroupMember::with('group')->where('user_id', $request->user_id)->get() ?? [];
     return $this->sendResponse($member, 'Member Groups retrieved successfully.');
 }
     /**

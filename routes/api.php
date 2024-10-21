@@ -155,6 +155,7 @@ Route::prefix('members')->group(function () {
     Route::post('store', [MemberController::class, 'store']);
     Route::post('update/{id}', [MemberController::class, 'update']);    // Update a member by ID
     Route::post('delete/{id}', [MemberController::class, 'destroy']); // Delete a member by ID
+    Route::post('hard/delete/{id}', [MemberController::class, 'hard_destroy']); // Delete a member by ID
 });
 
 // GroupController routes

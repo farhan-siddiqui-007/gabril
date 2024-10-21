@@ -147,4 +147,19 @@ if (isset($request->group_code) && $request->group_code != "") {
 
         return $this->sendResponse([], 'Member deleted successfully.'); // HTTP 200 for OK
     }
+    /**
+     * Delete a member
+     */
+    public function hard_destroy($id)
+    {
+        $member = User::find($id);
+
+        if (!$member) {
+            return $this->sendError('Member not found', [], 404);
+        }
+
+        $member->forceDelete();
+
+        return $this->sendResponse([], 'Member deleted successfully.'); // HTTP 200 for OK
+    }
 }

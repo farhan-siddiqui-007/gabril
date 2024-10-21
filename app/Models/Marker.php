@@ -5,9 +5,11 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Marker extends Model
 {
+    use SoftDeletes;
     protected $fillable = ['user_id', 'marker_title','lat', 'long', 'icon','flag_lat', 'flag_long', 'color', 'status'];
 
     // Define the relationship with the User model

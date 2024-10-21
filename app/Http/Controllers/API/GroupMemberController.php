@@ -285,7 +285,7 @@ class GroupMemberController extends BaseController
             return $this->sendError('Member not found in the group.', [], 404);
         }
 
-        $groupMember->delete(); // Remove the member from the group
+        $groupMember->forceDelete(); // Remove the member from the group
 
         return $this->sendResponse([], 'Member removed from group successfully.');
     }

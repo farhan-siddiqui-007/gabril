@@ -20,10 +20,10 @@ class GroupController extends BaseController
     $groups = Group::with('memberCount')->where('organization_id', $request->organization_id)->get();
 
     // // Iterate through each group and append the member count
-    // $groupsWithMemberCount = $groups->map(function($group) {
-    //     $group->member_count = $group->memberCount(); // Add member count to each group
-    //     return $group;
-    // });
+    $groupsWithMemberCount = $groups->map(function($group) {
+        $group->member_count = $group->memberCount(); // Add member count to each group
+        return $group;
+    });
 
     return $this->sendResponse($groupsWithMemberCount, 'Groups retrieved successfully.');
     }

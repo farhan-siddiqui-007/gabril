@@ -36,11 +36,10 @@ class RegistrationCheckController extends Controller
                 'errors' =>  "User not found"
             ], 404);
         }
-        // delete current code
+        // // delete current code
         $passwordReset->delete();
         return response()->json([
             'success' => true,
-            'user' => $user,
             'message' =>  'Email has been verified'
         ], 200);
        // return response(['message' =>'password has been successfully reset'], 200);

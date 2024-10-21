@@ -4,11 +4,10 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 
 class MarkerTodo extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory;
     protected $table = "marker_todo";
     protected $fillable = ['marker_id', 'user_id', 'name'];
 

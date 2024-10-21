@@ -16,6 +16,8 @@ class Authenticate extends Middleware
     {
         if (! $request->expectsJson()) {
             return route('login');
+            // return response()->json(['message' => 'Unauthorized'], 401);
         }
+        // return response()->json(['message' => 'Unauthorized'], 401);
     }
 }

@@ -100,12 +100,21 @@ $organization->update([
     'expires_at' => Carbon::parse($subscription->current_period_end)->toDateString(),
     'plan_id' => $request->plan_id
 ]);
-           return response()->json([
-            'success' => true,
-            'organization' => $organization,
-            'user' => $organization->admin() ?? [],
-            'subcribed_plans' => $organization->subscribedPlans() ?? [],
-        ], 200);
+        //    return response()->json([
+        //     'success' => true,
+        //     'organization' => $organization,
+        //     'user' => $organization->missingLoad('admin') ?? [],
+        //     'subcribed_plans' => $organization->missingLoad('subscribedPlans') ?? [],
+        // ], 200);
+$admin = $organization->admin;
+$subscribedPlans = $organization->subscribedPlans;  // Get the subscribed plans related to the organization
+
+return response()->json([
+    'success' => true,
+    'organization' => $organization,
+    'user' => $admin,
+    'subscribed_plans' => $subscribedPlans, 
+], 200);
        } catch (\Exception $e) {
            // Handle and return any errors from Stripe
            return response()->json([

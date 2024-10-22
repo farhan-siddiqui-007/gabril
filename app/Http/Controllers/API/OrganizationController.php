@@ -45,8 +45,8 @@ class OrganizationController extends BaseController
                 'phone' => $request->phone,
                 'is_admin' => 1,
                 'image' => null,
-                'status' => $request->email_verified,
-                'email_verified_at' => now(), // Timestamp with Carbon
+                'status' => 1,
+                'email_verified_at' => $request->email_verified ==0?null:now(), // Timestamp with Carbon
                 'password' => Hash::make($request->password),
             ]);
 

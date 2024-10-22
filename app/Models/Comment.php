@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Comment extends Model
 {
 
-    use HasFactory, SoftDeletes;
+    use SoftDeletes;
     // protected $softDelete = true;
     protected $fillable = ['body','post_id','user_id'];
 

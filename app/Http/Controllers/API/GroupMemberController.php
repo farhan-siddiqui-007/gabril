@@ -142,7 +142,7 @@ class GroupMemberController extends BaseController
             return $this->sendError('Group not found', [], 404);
         }
 
-        foreach ($members as $userId) {
+        foreach ($members as $user) {
             $existingMember = GroupMember::where('group_id', $groupId)
                                          ->where('user_id', $userId)
                                          ->first();
@@ -151,7 +151,8 @@ class GroupMemberController extends BaseController
                 GroupMember::create([
                     'organization_id' =>  $group->organization_id,
                     'group_id' => $groupId,
-                    'user_id' => $userId,
+                    'user_id' => $user->id,
+                    'is_admin' => $user->is_admin,
                     'status' => 1,  // Active status
                 ]);
             }else {

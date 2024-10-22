@@ -126,7 +126,7 @@ class GroupMemberController extends BaseController
         $validatedData = Validator::make($request->all(), [
             'group_id' => 'required|exists:groups,id',
             'members' => 'required|array',
-            // 'members.' => 'exists:users,id',  // Each member in the array must exist in the users table
+            // 'members.id*' => 'exists:users,id',  // Each member in the array must exist in the users table
         ]);
 
         if ($validatedData->fails()) {
@@ -144,7 +144,7 @@ class GroupMemberController extends BaseController
 
         foreach ($members as $user) {
             $existingMember = GroupMember::where('group_id', $groupId)
-                                         ->where('user_id', $userId)
+                                         ->where('user_id', $user->id)
                                          ->first();
 
             if (!$existingMember) {

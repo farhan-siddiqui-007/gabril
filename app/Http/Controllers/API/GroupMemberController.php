@@ -126,7 +126,7 @@ class GroupMemberController extends BaseController
         $validatedData = Validator::make($request->all(), [
             'group_id' => 'required|exists:groups,id',
             'members' => 'required|array',
-            'members.*' => 'exists:users,id',  // Each member in the array must exist in the users table
+            // 'members.' => 'exists:users,id',  // Each member in the array must exist in the users table
         ]);
 
         if ($validatedData->fails()) {

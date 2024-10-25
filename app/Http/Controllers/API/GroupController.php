@@ -50,9 +50,9 @@ class GroupController extends BaseController
         // Validate the request data
         $validatedData = Validator::make($request->all(), [
             'organization_id' => 'sometimes|required|exists:organizations,id',
-            'name' => 'nullable|string',
+            'name' => 'required|string',
             'description' => 'nullable|string',
-            'status' => 'nullable|integer',
+            'status' => 'required|integer',
             'created_by' => 'required|exists:users,id', // Assuming 'created_by' references a user
             'banner' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048', // Validation for image upload
             'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048', // Validation for image upload
@@ -103,9 +103,9 @@ class GroupController extends BaseController
         // Validate the request data
         $validatedData = Validator::make($request->all(), [
             'organization_id' => 'sometimes|required|exists:organizations,id',
-            'name' => 'nullable|string',
+            'name' => 'required|string',
             'description' => 'nullable|string',
-            'status' => 'nullable|integer',
+            'status' => 'required|integer',
             'created_by' => 'sometimes|required|exists:users,id', // Sometimes required for updates
             'banner' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048', // Validation for image upload
             'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048', // Validation for image upload

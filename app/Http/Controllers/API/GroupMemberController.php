@@ -29,7 +29,7 @@ class GroupMemberController extends BaseController
      */
     public function GetAllGroupMembers(Request $request)
     {
-        $organization = GroupMember::with('user','group')->where('organization_id',$request->organization_id)->get();
+        $organization = GroupMember::with('user','group:id,name')->where('organization_id',$request->organization_id)->get();
         return $this->sendResponse($organization, 'Organization Group members retrieved successfully.');
     }
 

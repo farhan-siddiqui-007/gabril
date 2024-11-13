@@ -6,8 +6,12 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use Hash;
 use App\Models\User;
+use App\Models\GroupMember;
+use App\Models\Group;
 use App\Models\Product;
 use Validator;
+
+use DB;
 use App\Helpers\Helper;
 use App\Http\Resources\Product as ProductResource;
 class AuthController extends Controller
@@ -77,25 +81,60 @@ class AuthController extends Controller
      *      )
      *)
      **/
-      public function register(Request $request)
-      {
+    public function register(Request $request)
+    {
         $validator = Validator::make($request->all(), [
             'name' => 'required',
             'email' => 'required|email|unique:users',
             'password' => 'required|confirmed',
         ]);
-        if($validator->fails()){
-           return  response()->json(['errors' => $validator->errors()], 422);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
         }
+
+        DB::beginTransaction();  // Start the transaction
+
         try {
             $data = $request->all();
             $data['password'] = Hash::make($data['password']);
+
+            // Create the user
             $user = User::create($data);
+
+            // Generate the token
             $success['token'] =  $user->createToken('authToken')->accessToken;
             $success['user'] =  $user;
 
+            if (isset($request->group_code) && $request->group_code != "") {
+                $group = Group::where('code', $request->group_code)->first();
+                if ($group) {
+                    // Create the group member
+                    GroupMember::create([
+                        'group_id' => $group->id,
+                        'organization_id' => $group->organization_id,
+                        'user_id' => $user->id,
+                        'status' => 0,
+                    ]);
+
+                    // Assign the organization to the user
+                    $user->organization_id = $group->organization_id;
+                    $user->save();
+                } else {
+                    // Rollback if the group code is invalid
+                    DB::rollBack();
+                    return response()->json(['errors' => "Invalid group code."], 404);
+                }
+            }
+
+            DB::commit();  // Commit the transaction
+
             return response()->json(['success' => $success]);
+
         } catch (\Exception $e) {
+            // Rollback the transaction in case of an error
+            DB::rollBack();
+
             if ($e instanceof \Illuminate\Validation\ValidationException) {
                 // Handle validation errors
                 return response()->json(['errors' => $e->errors()], 422);
@@ -104,7 +143,8 @@ class AuthController extends Controller
             // Handle other unexpected errors
             return response()->json(['errors' => 'Something went wrong. Please try again later.'], 500);
         }
-        }
+    }
+
        /**
      * @OA\Post(
      ** path="/api/login",

@@ -40,9 +40,12 @@ class RegisterController extends BaseController
             if ($group) {
                 GroupMember::create([
                     'group_id' => $group->id,
+                    'organization_id' => $group->organization_id,
                     'user_id' => $user->id,
                     'status' => 0,
                 ]);
+                $user->organization_id = $group->organization_id;
+                $user->save();
             } else {
                 return $this->sendError('Invalid group code.', [], 404);
             }

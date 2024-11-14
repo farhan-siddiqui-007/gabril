@@ -160,6 +160,22 @@ if (isset($request->group_code) && $request->group_code != "") {
 
         $member->forceDelete();
 
-        return $this->sendResponse([], 'Member deleted successfully.'); // HTTP 200 for OK
+    }
+    /**
+     * Update the status of a user.
+     */
+    public function updateUserStatus(Request $request)
+    {
+        // Validate the incoming request for `user_id` and `status`
+        $validated = $request->validate([
+            'id' => 'required|integer|exists:users,id',
+            'status' => 'required',
+        ]);
+        // Find the User by ID
+        $user = User::find($request->id);
+        // Update the user's status
+        $user->status = $request->status;
+        $user->save();
+        return $this->sendResponse([$user], 'Member status updated successfully.'); // HTTP 200 for OK
     }
 }

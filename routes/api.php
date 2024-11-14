@@ -178,6 +178,7 @@ Route::prefix('groups')->group(function () {
     Route::post('remove/members/', [GroupMemberController::class, 'removeMember']);
     Route::post('leave/members', [GroupMemberController::class, 'removeMember']);
     Route::post('organization/members', [GroupMemberController::class, 'GetAllGroupMembers']);
+    Route::post('members/update/status', [GroupMemberController::class, 'updateJoinRequests']);
 
 });
 

@@ -97,7 +97,44 @@ class GroupMemberController extends BaseController
 
         return $this->sendResponse($groupMember, 'Join request approved and user is now active.');
     }
+    /**
+     * Update the status of multiple join requests by providing GroupMember IDs and their new status.
+     */
+    public function updateJoinRequests(Request $request)
+    {
+        // Get the array of group_member IDs and statuses from the request
+        $groupMembersData = $request->input('group_members'); // An array of objects with id and status
 
+        // Validate that group_members is provided
+        if (!is_array($groupMembersData) || empty($groupMembersData)) {
+            return $this->sendError('group_members must be provided, and it should be an array.', [], 400);
+        }
+
+        // Validate that each group member has an id and status
+        foreach ($groupMembersData as $member) {
+            if (empty($member['id']) || !in_array($member['status'], [1, 2])) {
+                return $this->sendError('Each group member must have an id and a valid status (1 for approve, 2 for deny).', [], 400);
+            }
+        }
+
+        // Loop through each group member to update their status
+        foreach ($groupMembersData as $member) {
+            // Find the group member by their ID
+            $groupMember = GroupMember::find($member['id']);
+
+            // Check if the group member exists
+            if (!$groupMember) {
+                return $this->sendError("GroupMember with ID {$member['id']} not found.", [], 404);
+            }
+
+            // Update the status of the group member
+            $groupMember->status = $member['status'];
+            $groupMember->save();
+        }
+
+        // Return success message
+        return $this->sendResponse([], 'Join requests have been updated successfully.');
+    }
     /**
      * Deny a join request.
      */

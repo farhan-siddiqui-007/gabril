@@ -21,7 +21,7 @@ class OrganizationController extends BaseController
     public function transaction_history(Request $request)
     {
          // Retrieve all groups for the organization
-    $orders = Order::with('user','orderDetails','organization')->where("organization_id",$request->organization_id)->get();
+    $orders = Order::with('user','orderDetails.subscriptionPlan','organization')->where("organization_id",$request->organization_id)->get();
     return $this->sendResponse($orders, 'Transaction retrieved successfully.');
     }
     public function registration(Request $request)

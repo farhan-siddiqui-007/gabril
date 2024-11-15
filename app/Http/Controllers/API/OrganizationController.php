@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\Organization;
+use App\Models\Order;
 use Illuminate\Support\Facades\Auth;
 use Hash;
 use DB;
@@ -14,6 +15,15 @@ use App\Helpers\Helper;
 
 class OrganizationController extends BaseController
 {
+     /**
+     * Fetch all groups
+     */
+    public function transaction_history(Request $request)
+    {
+         // Retrieve all groups for the organization
+    $orders = Order::with('user','orderDetails','organization')->where("organization_id",$request->organization_id)->get();
+    return $this->sendResponse($orders, 'Transaction retrieved successfully.');
+    }
     public function registration(Request $request)
     {
         // Validate the request input

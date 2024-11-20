@@ -7,6 +7,9 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\Organization;
 use App\Models\Order;
+use App\Models\Post;
+use App\Models\GroupMember;
+use App\Models\Group;
 use Illuminate\Support\Facades\Auth;
 use Hash;
 use DB;
@@ -18,9 +21,20 @@ class OrganizationController extends BaseController
      /**
      * Fetch all groups
      */
+    public function dashboard(Request $request)
+    {
+        $data =[];
+        $data['groups']  = Group::select('name','code','status','avatar','banner')->withCount('members')->where('organization_id', $request->organization_id)->get();
+        $groups_id = $data['groups']->pluck('id');
+        $data['active_members'] = User::where("organization_id", $request->organization_id)->where('status',1)->get();
+        $data['pending_members'] = User::where("organization_id", $request->organization_id)->where('status',0)->get();
+        $data['posts'] = Post::withCount(['likes', 'comments'])
+        ->with('user')->whereIn('group_id',$groups_id)->get();
+        return $this->sendResponse($data, 'Transaction retrieved successfully.');
+    }
+
     public function transaction_history(Request $request)
     {
-         // Retrieve all groups for the organization
     $orders = Order::with('user','orderDetails.subscriptionPlan','organization')->where("organization_id",$request->organization_id)->get();
     return $this->sendResponse($orders, 'Transaction retrieved successfully.');
     }
@@ -101,15 +115,10 @@ class OrganizationController extends BaseController
     }
     public function updateOrganization(Request $request, $id,Helper $helper)
     {
-        // Find the organization by ID
         $organization = Organization::find($id);
-
-        // Check if the organization exists
         if (!$organization) {
             return $this->sendError('Organization not found.', [], 404);
         }
-
-        // Validate the request input
         $validator = Validator::make($request->all(), [
             'address'           => 'nullable|string',
             'contact_phone'     => 'nullable|string',
@@ -123,8 +132,6 @@ class OrganizationController extends BaseController
             'banner'            => 'nullable|file|image|mimes:jpeg,png,jpg,gif',
             'logo'              => 'nullable|file|image|mimes:jpeg,png,jpg,gif',
         ]);
-
-        // Return validation errors if they occur
         if ($validator->fails()) {
             return $this->sendError('Validation Error.', $validator->errors(), 422);
         }
@@ -132,16 +139,10 @@ class OrganizationController extends BaseController
         if ($request->hasFile('banner')) {
             $data['banner'] = $helper->uploader($request, 'banner', 'uploads/organization/banners');
         }
-
-        // Handle file uploads for avatar
         if ($request->hasFile('logo')) {
             $data['logo'] = $helper->uploader($request, 'logo', 'uploads/organization/logo');
         }
-
-        // Update the organization with validated data
         $organization->update($data);
-
-        // Return success response
         return $this->sendResponse($organization, 'Organization updated successfully.');
     }
 

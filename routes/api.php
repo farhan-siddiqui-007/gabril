@@ -185,6 +185,7 @@ Route::prefix('groups')->group(function () {
 
 Route::post('organization/update/{id}', [OrganizationController::class, 'updateOrganization']);
 Route::post('organization/transaction/history', [OrganizationController::class, 'transaction_history']);
+Route::post('organization/dashboard', [OrganizationController::class, 'dashboard']);
 
 //User List
 Route::get('users', [MarkerCommentController::class, 'users']);

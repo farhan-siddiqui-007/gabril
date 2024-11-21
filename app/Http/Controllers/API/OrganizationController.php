@@ -27,7 +27,7 @@ class OrganizationController extends BaseController
         $data['groups']  = Group::select('name','code','status','avatar','banner')->withCount('members')->where('organization_id', $request->organization_id)->get();
         $groups_id = $data['groups']->pluck('id');
         $data['active_members'] = User::where("organization_id", $request->organization_id)->where('status',1)->get();
-        $data['pending_members'] = User::where("organization_id", $request->organization_id)->where('status',0)->get();
+        $data['pending_members'] = User::where("organization_id", $request->organization_id)->whereIn('status',[0,2])->get();
         $data['posts'] = Post::withCount(['likes', 'comments'])
         ->with('user')->whereIn('group_id',$groups_id)->get();
         return $this->sendResponse($data, 'Transaction retrieved successfully.');

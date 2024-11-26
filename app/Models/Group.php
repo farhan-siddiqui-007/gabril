@@ -30,9 +30,9 @@ class Group extends Model
     }
     public function members()
     {
-        return $this->belongsToMany(User::class, 'group_members');
-                    // ->withPivot('status', 'is_admin') // Additional fields from the pivot table
-                    // ->withTimestamps();
+        return $this->belongsToMany(User::class, 'group_members')
+                    ->withPivot('status', 'is_admin') // Additional fields from the pivot table
+                    ->withTimestamps();
     }
     // Add a method to count members
     public function memberCount()

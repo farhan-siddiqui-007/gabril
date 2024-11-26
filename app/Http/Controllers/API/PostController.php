@@ -9,6 +9,9 @@ use App\Http\Controllers\API\BaseController as BaseController;
 use App\Models\Post;
 use Validator;
 use App\Models\Like;
+use App\Helpers\Helper;
+use \App\Models\User;
+use \App\Models\GroupMember;
 use App\Models\Comment;
 class PostController extends BaseController
 {
@@ -146,6 +149,18 @@ class PostController extends BaseController
             'video_url'=>  $videoUrl,
             'post_type'=>$request->post_type,
         ]);
+        if (isset($request->group_id)&&$request->group_id !="") {
+            $userIds = GroupMember::where('group_id', $request->group_id)->pluck('user_id')->toArray();
+            $userIds[] =$user->organization->admin_id;
+        }
+        // Fetch users with valid FCM tokens
+        // if (isset($request->group_id)&&$request->group_id !="") {
+        //     $userIds = GroupMember::where('group_id', $request->group_id)->where('group_id', $request->group_id)->pluck('user_id');
+        //     $users->whereIn('id', $userIds);
+        // }
+        // $users =$users->get();
+        // dd($userIds);
+        Helper::sendFcmNotification($userIds, "demo test", "demo test", $icon = "demo test");
         return $this->sendResponse($post, 'Post created successfully.');
     }
      /**

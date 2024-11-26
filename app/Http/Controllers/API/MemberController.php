@@ -17,7 +17,7 @@ class MemberController extends BaseController
      */
     public function index(Request $request)
     {
-        $members = User::with('groups:id')->where("organization_id", $request->organization_id)->get();
+        $members = User::with('groups')->where("organization_id", $request->organization_id)->get();
         return $this->sendResponse($members, 'Members retrieved successfully.');
     }
 
@@ -26,7 +26,7 @@ class MemberController extends BaseController
      */
     public function show($id)
     {
-        $member = User::with('groups:id')->find($id);
+        $member = User::with('groups')->find($id);
 
         if (!$member) {
             return $this->sendError('Member not found', [], 404);

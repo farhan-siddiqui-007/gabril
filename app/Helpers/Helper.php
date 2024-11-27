@@ -47,13 +47,13 @@ class Helper
         ];
 
         $data = [
-            "message" => [
-                "registration_ids" => $fcmTokens, // Multiple tokens
+            // "message" => [
+                "token" => $fcmTokens, // Multiple tokens
                 "notification" => [
                     "title" => $title,
                     "body" => $description,
-                    "icon" => $icon
-                ]
+                    "image" => $icon
+                // ]
                 // ,
             //     "data" => [
             //         "click_action" => "FLUTTER_NOTIFICATION_CLICK",

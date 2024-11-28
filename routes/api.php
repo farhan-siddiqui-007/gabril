@@ -26,7 +26,9 @@ use App\Http\Controllers\API\ChangePasswordController;
 use App\Http\Controllers\API\GroupController;
 use App\Http\Controllers\API\MemberController;
 use App\Http\Controllers\API\GroupMemberController;
-
+use App\Http\Controllers\API\RoleController;
+use App\Http\Controllers\API\PermissionController;
+use App\Http\Controllers\API\UserRoleAssignmentController;
 
 
 /*
@@ -70,6 +72,18 @@ Route::middleware('auth:api')->group( function () {
 
     Route::post('updateProfile', [AuthController::class, 'profileedit']);
     Route::post('password/update', ChangePasswordController::class);
+
+    // Roles
+    Route::resource('roles', RoleController::class);
+
+    // Permissions
+    Route::resource('permissions', PermissionController::class);
+
+    // User roles and permissions
+    Route::post('user/{userId}/assign-role', [UserRoleAssignmentController::class, 'assignRole']);
+    Route::post('user/{userId}/remove-role', [UserRoleAssignmentController::class, 'removeRole']);
+    Route::post('user/{userId}/assign-permission', [UserRoleAssignmentController::class, 'assignPermission']);
+    Route::post('user/{userId}/remove-permission', [UserRoleAssignmentController::class, 'removePermission']);
 
         // Index (List all replies)
      //   Route::get('comments/{comment}/replies', [ReplyController::class, 'index']);

@@ -26,7 +26,7 @@ class MemberController extends BaseController
      */
     public function show($id)
     {
-        $member = User::with('groups')->find($id);
+        $member = User::with('groups','group_admin')->find($id);
 
         if (!$member) {
             return $this->sendError('Member not found', [], 404);
@@ -39,7 +39,7 @@ class MemberController extends BaseController
  */
 public function getMemberGroup(Request $request)
 {
-    $member = GroupMember::with('group')->where('user_id', $request->user_id)->get() ?? [];
+    $member = GroupMember::with('group','group_admin')->where('user_id', $request->user_id)->get() ?? [];
     return $this->sendResponse($member, 'Member Groups retrieved successfully.');
 }
     /**

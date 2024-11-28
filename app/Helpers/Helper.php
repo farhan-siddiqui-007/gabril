@@ -11,6 +11,164 @@ use Illuminate\Support\Facades\Log;
 
 class Helper
 {
+    public static function removeTokensFromTopic($fcmTokens, $topic)
+    {
+        $projectId = config('services.fcm.project_id');
+        $credentialsFilePath = config('services.fcm.file');
+        if (!file_exists($credentialsFilePath)) {
+            return ['success' => false, 'message' => 'FCM credentials file not found'];
+        }
+        // Initialize Google Client
+        $client = new GoogleClient();
+        $client->setAuthConfig($credentialsFilePath);
+        $client->addScope('https://www.googleapis.com/auth/firebase.messaging');
+        $client->refreshTokenWithAssertion();
+        $token = $client->getAccessToken();
+        $accessToken = $token['access_token'] ?? null;
+
+        if (!$accessToken) {
+            return ['success' => false, 'message' => 'Unable to fetch access token'];
+        }
+
+        $headers = [
+            "Authorization: Bearer $accessToken",
+            'Content-Type: application/json',
+        ];
+
+        $data = [
+            "to" => "/topics/$topic",
+            "registration_tokens" => $fcmTokens, // Tokens to remove from the topic
+        ];
+
+        $payload = json_encode($data);
+
+        // Send the request to remove the tokens from the topic
+        $ch = curl_init();
+        curl_setopt($ch, CURLOPT_URL, "https://iid.googleapis.com/iid/v1:batchRemove");
+        curl_setopt($ch, CURLOPT_POST, true);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
+
+        $response = curl_exec($ch);
+        $err = curl_error($ch);
+        curl_close($ch);
+
+        if ($err) {
+            return ['success' => false, 'message' => 'Error removing tokens from topic: ' . $err];
+        }
+
+        return ['success' => true, 'message' => 'Tokens removed from topic successfully', 'response' => json_decode($response, true)];
+    }
+    public static function subscribeTokensToTopic($fcmTokens, $topic)
+    {
+        $projectId = config('services.fcm.project_id');
+        $credentialsFilePath = config('services.fcm.file');
+
+        if (!file_exists($credentialsFilePath)) {
+            return ['success' => false, 'message' => 'FCM credentials file not found'];
+        }
+
+        // Initialize Google Client
+        $client = new GoogleClient();
+        $client->setAuthConfig($credentialsFilePath);
+        $client->addScope('https://www.googleapis.com/auth/firebase.messaging');
+        $client->refreshTokenWithAssertion();
+        $token = $client->getAccessToken();
+        $accessToken = $token['access_token'] ?? null;
+
+        if (!$accessToken) {
+            return ['success' => false, 'message' => 'Unable to fetch access token'];
+        }
+
+        $headers = [
+            "Authorization: Bearer $accessToken",
+            'Content-Type: application/json',
+        ];
+
+        $data = [
+            "to" => "/topics/$topic",
+            "registration_tokens" => $fcmTokens,
+        ];
+
+        $payload = json_encode($data);
+
+        $ch = curl_init();
+        curl_setopt($ch, CURLOPT_URL, "https://iid.googleapis.com/iid/v1:batchAdd");
+        curl_setopt($ch, CURLOPT_POST, true);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
+
+        $response = curl_exec($ch);
+        $err = curl_error($ch);
+        curl_close($ch);
+
+        if ($err) {
+            return ['success' => false, 'message' => 'Error subscribing to topic: ' . $err];
+        }
+
+        return ['success' => true, 'message' => 'Tokens subscribed to topic successfully', 'response' => json_decode($response, true)];
+    }
+    public static function sendFcmNotificationToTopic($topic, $title, $description, $icon = null)
+    {
+        $projectId = config('services.fcm.project_id');
+        $credentialsFilePath = config('services.fcm.file');
+
+        if (!file_exists($credentialsFilePath)) {
+            return ['success' => false, 'message' => 'FCM credentials file not found'];
+        }
+
+        // Initialize Google Client
+        $client = new GoogleClient();
+        $client->setAuthConfig($credentialsFilePath);
+        $client->addScope('https://www.googleapis.com/auth/firebase.messaging');
+        $client->refreshTokenWithAssertion();
+        $token = $client->getAccessToken();
+        $accessToken = $token['access_token'] ?? null;
+
+        if (!$accessToken) {
+            return ['success' => false, 'message' => 'Unable to fetch access token'];
+        }
+
+        $headers = [
+            "Authorization: Bearer $accessToken",
+            'Content-Type: application/json',
+        ];
+
+        $data = [
+            "message" => [
+                "topic" => $topic,
+                "notification" => [
+                    "title" => $title,
+                    "body" => $description,
+                    "image" => $icon,
+                ],
+            ],
+        ];
+
+        $payload = json_encode($data);
+
+        $ch = curl_init();
+        curl_setopt($ch, CURLOPT_URL, "https://fcm.googleapis.com/v1/projects/{$projectId}/messages:send");
+        curl_setopt($ch, CURLOPT_POST, true);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
+
+        $response = curl_exec($ch);
+        $err = curl_error($ch);
+        curl_close($ch);
+
+        if ($err) {
+            return ['success' => false, 'message' => 'Error sending notification: ' . $err];
+        }
+
+        return ['success' => true, 'message' => 'Notification sent successfully', 'response' => json_decode($response, true)];
+    }
     public static function sendFcmNotification($userIds, $title, $description, $icon = null)
     {
         // Fetch users with valid FCM tokens
@@ -22,6 +180,8 @@ class Helper
         $desktop_fcm = $users->pluck('desktop_fcm')->toArray();
         $mobile_fcm = $users->pluck('mobile_fcm')->toArray();
         $fcmTokens =array_merge($desktop_fcm,$mobile_fcm);
+        $fcmTokens = array_filter($fcmTokens);
+        // dd($fcmTokens);
         // Load FCM credentials
         $projectId = config('services.fcm.project_id');
         $credentialsFilePath =config('services.fcm.file');
@@ -47,20 +207,13 @@ class Helper
         ];
 
         $data = [
-            // "message" => [
-                "token" => $fcmTokens, // Multiple tokens
+            "message" => [
+                "tokens" => $fcmTokens, // Multiple tokens
                 "notification" => [
                     "title" => $title,
                     "body" => $description,
                     "image" => $icon
-                // ]
-                // ,
-            //     "data" => [
-            //         "click_action" => "FLUTTER_NOTIFICATION_CLICK",
-            //         "title" => $title,
-            //         "body" => $description,
-            //         "icon" => $icon, // Include icon in custom data
-            //     ],
+                ]
             ]
         ];
 

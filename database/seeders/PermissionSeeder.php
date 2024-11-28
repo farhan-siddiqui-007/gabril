@@ -29,11 +29,12 @@ class PermissionSeeder extends Seeder
             ['name' => 'delete_comment', 'description' => 'Delete a comment'],
             ['name' => 'view_comment', 'description' => 'View a comment'],
 
-            // User Permissions
-            ['name' => 'create_user', 'description' => 'Create a new user'],
-            ['name' => 'edit_user', 'description' => 'Edit an existing user'],
-            ['name' => 'delete_user', 'description' => 'Delete a user'],
-            ['name' => 'view_user', 'description' => 'View a user'],
+            // Member Permissions
+            ['name' => 'create_member', 'description' => 'Create a new member'],
+            ['name' => 'edit_member', 'description' => 'Edit an existing member'],
+            ['name' => 'delete_member', 'description' => 'Delete a member'],
+            ['name' => 'view_member', 'description' => 'View a member'],
+            ['name' => 'update_member_status', 'description' => 'Update the status of a member'],
 
             // Role Permissions
             ['name' => 'assign_roles', 'description' => 'Assign roles to users'],

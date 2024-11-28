@@ -17,7 +17,8 @@ class MemberController extends BaseController
      */
     public function index(Request $request)
     {
-        $members = User::with('groups.members')->where("organization_id", $request->organization_id)->get();
+        $members = User::with('groups','group_admin')->where("organization_id", $request->organization_id)->get();
+        // $members['is_admin'] = GroupMember::where('user_id', $request->user_id)->->pluck('group_id');
         return $this->sendResponse($members, 'Members retrieved successfully.');
     }
 

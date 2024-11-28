@@ -26,7 +26,7 @@ class AlerTableMarkersAddNewColumnPost extends Migration
     public function down()
     {
         Schema::table('markers', function (Blueprint $table) {
-            //
+            $table->dropColumn('marker_title');
         });
     }
 }

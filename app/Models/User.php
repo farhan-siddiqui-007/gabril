@@ -25,6 +25,8 @@ class User extends Authenticatable
         'organization_id',
         'is_admin',
         'phone',
+        'last_device',
+        'last_login_date',
         'status',
         'password',
         'image',
@@ -65,6 +67,14 @@ class User extends Authenticatable
         return $this->belongsToMany(Group::class, 'group_members');
                     // ->withPivot('status', 'is_admin') // Additional fields from the pivot table
                     // ->withTimestamps();
+    }
+    public function group_member()
+    {
+        return $this->hasMany(GroupMember::class);
+    }
+    public function group_admin()
+    {
+        return $this->hasMany(GroupMember::class)->where('is_admin', 1);
     }
     public function getImageAttribute($value)
     {

@@ -98,14 +98,14 @@ class AuthController extends Controller
         try {
             $data = $request->all();
             $data['password'] = Hash::make($data['password']);
-
+            $data['last_device'] = $request->last_device ?? $request->ip();
+            $data['last_login_date'] = now()->toDateTimeString();
             // Create the user
             $user = User::create($data);
 
             // Generate the token
             $success['token'] =  $user->createToken('authToken')->accessToken;
             $success['user'] =  $user;
-
             if (isset($request->group_code) && $request->group_code != "") {
                 $group = Group::where('code', $request->group_code)->first();
                 if ($group) {
@@ -222,7 +222,10 @@ class AuthController extends Controller
                  'errors' => ["As an individual account holder, web access is currently unavailable. Please use our mobile application for all services."]
              ], 422);
          }
-
+        // Update last login time and IP address
+        auth()->user()->last_login_date = now()->toDateTimeString();
+        auth()->user()->last_device  = $request->device_name ?? $request->ip();
+        auth()->user()->update();
          // Generate access token upon successful login
          $success['token'] = auth()->user()->createToken('authToken')->accessToken;
          $success['organization'] = auth()->user()->organization ?? [];

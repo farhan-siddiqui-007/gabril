@@ -26,6 +26,7 @@ use App\Http\Controllers\API\ChangePasswordController;
 use App\Http\Controllers\API\GroupController;
 use App\Http\Controllers\API\MemberController;
 use App\Http\Controllers\API\GroupMemberController;
+use App\Http\Controllers\API\NotificationController;
 
 
 
@@ -193,6 +194,18 @@ Route::get('users', [MarkerCommentController::class, 'users']);
 Route::post('sync/plan', [SubscriptionPlanController::class, 'plan']);
 Route::post('customer/subscribe', [SubscriptionPlanController::class, 'subscribe']);
 Route::post('customer/subscribe/buy', [SubscriptionPlanController::class, 'buy_subscription']);
+
+Route::prefix('notifications')->group(function () {
+    Route::post('/update-fcm-token-mobile',[NotificationController::class,'updateTokenMobile']);
+    Route::post('/update-fcm-token-desktop',[NotificationController::class,'updateTokenDesktop']);
+    Route::post('/single-mark-as-read',[NotificationController::class,'SinglemobileNotificationAsRead']);
+    Route::post('/mark-as-read', [NotificationController::class,'mobileNotificationAsRead']);
+    Route::post('/get-unread-notifications', [NotificationController::class,'getUnreadNotifications']);
+    Route::post('/get-read-notifications',[NotificationController::class,'getReadNotifications']);
+    Route::post('/delete-notification',[NotificationController::class,'destroy']);
+    Route::post('/all-clear-notification',[NotificationController::class,'clearAll']);
+});
+
 });
 
 Route::middleware('auth:api')->get('/user', function (Request $request) {

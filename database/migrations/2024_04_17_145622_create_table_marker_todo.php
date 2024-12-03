@@ -29,6 +29,6 @@ class CreateTableMarkerTodo extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('table_marker_todo');
+        Schema::dropIfExists('marker_todo');
     }
 }

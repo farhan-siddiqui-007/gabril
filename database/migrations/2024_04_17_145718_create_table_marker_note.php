@@ -29,6 +29,6 @@ class CreateTableMarkerNote extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('table_marker_note');
+        Schema::dropIfExists('marker_note');
     }
 }

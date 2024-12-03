@@ -26,7 +26,7 @@ class CreateMarkersTable extends Migration
             $table->timestamps();
 
             // Define foreign key constraint
-          //  $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
+        //    $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
         });
     }
 

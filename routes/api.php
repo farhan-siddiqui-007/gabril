@@ -4,7 +4,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\API\AuthController;
-use App\Http\Controllers\API\ProductController;
 use App\Http\Controllers\API\PostController;
 use App\Http\Controllers\API\CommentController;
 use App\Http\Controllers\API\ReplyController;
@@ -28,6 +27,9 @@ use App\Http\Controllers\API\MemberController;
 use App\Http\Controllers\API\GroupMemberController;
 use App\Http\Controllers\API\NotificationController;
 
+use App\Http\Controllers\API\RoleController;
+use App\Http\Controllers\API\PermissionController;
+use App\Http\Controllers\API\UserRoleAssignmentController;
 
 
 /*
@@ -61,9 +63,8 @@ Route::prefix('organization')->group(function ()
     Route::post('registration', [OrganizationController::class, 'registration']);
 });
 Route::middleware('auth:api')->group( function () {
-    Route::post('Apilogout', [AuthController::class, 'logout']);
 
-    Route::apiResource('posts', PostController::class)->except(['show','index']);;
+    Route::post('Apilogout', [AuthController::class, 'logout']);
     Route::post('posts/{post}/comments', [CommentController::class,'store'])->name('comments.store');
     Route::get('posts/{post}/comments/{comment}/edit', [CommentController::class,'edit'])->name('comments.edit');
     Route::put('posts/comments/{post}/{comment}', [CommentController::class,'update'])->name('comments.update');
@@ -71,6 +72,18 @@ Route::middleware('auth:api')->group( function () {
 
     Route::post('updateProfile', [AuthController::class, 'profileedit']);
     Route::post('password/update', ChangePasswordController::class);
+
+    // Roles
+    Route::resource('roles', RoleController::class);
+
+    // Permissions
+    Route::resource('permissions', PermissionController::class);
+
+    // User roles and permissions
+    Route::post('user/{userId}/assign-role', [UserRoleAssignmentController::class, 'assignRole']);
+    Route::post('user/{userId}/remove-role', [UserRoleAssignmentController::class, 'removeRole']);
+    Route::post('user/{userId}/assign-permission', [UserRoleAssignmentController::class, 'assignPermission']);
+    Route::post('user/{userId}/remove-permission', [UserRoleAssignmentController::class, 'removePermission']);
 
         // Index (List all replies)
      //   Route::get('comments/{comment}/replies', [ReplyController::class, 'index']);

@@ -6,12 +6,13 @@ use App\Http\Controllers\Controller;
 use Spatie\Permission\Models\Permission;
 use Illuminate\Http\Request;
 
-class PermissionController extends Controller
+class PermissionController extends BaseController
 {
     // List all permissions
     public function index()
     {
-        return response()->json(Permission::all());
+        $permissions = Permission::all();
+        return $this->sendResponse($permissions, 'Permissions retrieved successfully.');
     }
 
     // Create a new permission
@@ -23,31 +24,50 @@ class PermissionController extends Controller
 
         $permission = Permission::create(['name' => $request->name]);
 
-        return response()->json($permission, 201);
+        return $this->sendResponse($permission, 'Permission created successfully.');
     }
 
     // Show a specific permission
     public function show($id)
     {
-        $permission = Permission::findOrFail($id);
-        return response()->json($permission);
+        $permission = Permission::find($id);
+
+        if (!$permission) {
+            return $this->sendError('Permission not found.');
+        }
+
+        return $this->sendResponse($permission, 'Permission retrieved successfully.');
     }
 
     // Update a permission
     public function update(Request $request, $id)
     {
-        $permission = Permission::findOrFail($id);
+        $permission = Permission::find($id);
+
+        if (!$permission) {
+            return $this->sendError('Permission not found.');
+        }
+
+        $request->validate([
+            'name' => 'required|string|unique:permissions,name,' . $id,
+        ]);
+
         $permission->update(['name' => $request->name]);
 
-        return response()->json($permission);
+        return $this->sendResponse($permission, 'Permission updated successfully.');
     }
 
     // Delete a permission
     public function destroy($id)
     {
-        $permission = Permission::findOrFail($id);
+        $permission = Permission::find($id);
+
+        if (!$permission) {
+            return $this->sendError('Permission not found.');
+        }
+
         $permission->delete();
 
-        return response()->json(['message' => 'Permission deleted']);
+        return $this->sendResponse(null, 'Permission deleted successfully.');
     }
 }

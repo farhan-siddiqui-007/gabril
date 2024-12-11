@@ -33,6 +33,7 @@ class MarkerController extends BaseController
        //     'flag_lat'  => 'required|boolean',
        //     'flag_long' => 'required|boolean',
             'color'     => 'required|string',
+            'group_id'     => 'nullable',
         ]);
         if($validator->fails()){
             return $this->sendError('Validation Error.', $validator->errors());
@@ -80,6 +81,18 @@ class MarkerController extends BaseController
     }
         return $this->sendResponse($markers,'Marker retrieved successfully');
 
+    }
+    // Retrieve group all markers
+    public function group_markers(Request $request)
+    {
+        $markers = Marker::with(['user','note','todo','comments', 'hazards','hazards:hazards'])->where("group_id",$request->group_id)->get();
+        return $this->sendResponse($markers,'Group Marker  retrieved successfully');
+    }
+    // Retrieve user all markers
+    public function user_markers(Request $request)
+    {
+        $markers = Marker::with(['user','note','todo','comments', 'hazards','hazards:hazards'])->where("user_id",$request->user_id)->get();
+        return $this->sendResponse($markers,'User Marker retrieved successfully');
     }
 
     // Retrieve a specific marker

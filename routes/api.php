@@ -118,6 +118,9 @@ Route::post('markers', [MarkerController::class, 'store']);
 
 // Retrieve all markers
 Route::get('markerslist', [MarkerController::class, 'index']);
+// Retrieve all markers
+Route::post('group/markers/list', [MarkerController::class, 'group_markers']);
+Route::post('user/markers/list', [MarkerController::class, 'user_markers']);
 
 // Retrieve a specific marker
 Route::get('markers/{id}', [MarkerController::class, 'show']);

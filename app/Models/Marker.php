@@ -10,32 +10,34 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Marker extends Model
 {
     use SoftDeletes;
-    protected $fillable = ['user_id', 'marker_title','lat', 'long', 'icon','flag_lat', 'flag_long', 'color', 'status'];
+    protected $fillable = ['user_id', 'group_id','marker_title','lat', 'long', 'icon','flag_lat', 'flag_long', 'color', 'status'];
 
-    // Define the relationship with the User model
+    public function group()
+    {
+        return $this->belongsTo(Group::class);
+    }
     public function user()
     {
         return $this->belongsTo(User::class);
     }
-       // Define the relationship with the Comment model
-       public function comments()
-       {
-           return $this->hasMany(MarkerComment::class);
-       }
+    public function comments()
+    {
+        return $this->hasMany(MarkerComment::class);
+    }
 
-       public function todo()
-       {
-           return $this->hasMany(MarkerTodo::class);
-       }
+    public function todo()
+    {
+        return $this->hasMany(MarkerTodo::class);
+    }
 
-       public function note()
-       {
-           return $this->hasMany(MarkerNote::class);
-       }
+    public function note()
+    {
+        return $this->hasMany(MarkerNote::class);
+    }
 
-       public function hazards()
-       {
-           return $this->hasMany(MarkerHazard::class);
-       }
+    public function hazards()
+    {
+        return $this->hasMany(MarkerHazard::class);
+    }
 
 }

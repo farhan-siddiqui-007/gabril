@@ -28,8 +28,8 @@ class MarkerController extends BaseController
         $input = $request->all();
         $validator = Validator::make($input, [
             'user_id'   => 'required|exists:users,id', // Ensure user_id exists in the users table
-            'lat'       => 'required|numeric',
-            'long'      => 'required|numeric',
+            'lat'       => 'required',
+            'long'      => 'required',
        //     'flag_lat'  => 'required|boolean',
        //     'flag_long' => 'required|boolean',
             'color'     => 'required|string',

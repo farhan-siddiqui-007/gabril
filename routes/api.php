@@ -80,10 +80,14 @@ Route::middleware('auth:api')->group( function () {
     Route::resource('permissions', PermissionController::class);
 
     // User roles and permissions
-    Route::post('user/{userId}/assign-role', [UserRoleAssignmentController::class, 'assignRole']);
-    Route::post('user/{userId}/remove-role', [UserRoleAssignmentController::class, 'removeRole']);
-    Route::post('user/{userId}/assign-permission', [UserRoleAssignmentController::class, 'assignPermission']);
-    Route::post('user/{userId}/remove-permission', [UserRoleAssignmentController::class, 'removePermission']);
+    Route::post('user/assign-role', [UserRoleAssignmentController::class, 'assignRole']);
+    Route::post('user/update-role-permissions', [UserRoleAssignmentController::class, 'updateRolePermissions']);
+    Route::get('user/roles/{roleId}/permissions', [UserRoleAssignmentController::class, 'getRoleWithPermissions']);
+
+    // Route::post('user/{userId}/assign-role', [UserRoleAssignmentController::class, 'assignRole']);
+    // Route::post('user/{userId}/remove-role', [UserRoleAssignmentController::class, 'removeRole']);
+    // Route::post('user/{userId}/assign-permission', [UserRoleAssignmentController::class, 'assignPermission']);
+    // Route::post('user/{userId}/remove-permission', [UserRoleAssignmentController::class, 'removePermission']);
 
         // Index (List all replies)
      //   Route::get('comments/{comment}/replies', [ReplyController::class, 'index']);

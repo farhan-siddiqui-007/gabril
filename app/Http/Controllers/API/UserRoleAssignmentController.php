@@ -11,19 +11,20 @@ use Illuminate\Http\Request;
 class UserRoleAssignmentController extends BaseController
 {
     // Assign role to a user
-    public function assignRole(Request $request, $userId)
+    public function assignRole(Request $request)
     {
         $request->validate([
-            'role' => 'required|string',
+            'role_id' => 'required|integer',
+            'user_id' => 'required|integer',
         ]);
 
-        $user = User::find($userId);
+        $user = User::find($request->user_id);
 
         if (!$user) {
             return $this->sendError('User not found.');
         }
 
-        $role = Role::findByName($request->role);
+        $role = Role::find($request->role_id);
 
         if (!$role) {
             return $this->sendError('Role not found.');
@@ -34,75 +35,43 @@ class UserRoleAssignmentController extends BaseController
         return $this->sendResponse(null, 'Role assigned successfully.');
     }
 
-    // Remove role from a user
-    public function removeRole(Request $request, $userId)
+    // Update role permissions
+    public function updateRolePermissions(Request $request)
     {
         $request->validate([
-            'role' => 'required|string',
+            'permissions' => 'required|array', // Accept an array of permission IDs
+            'permissions.*' => 'integer',
+            'role_id' => 'required|integer',
         ]);
 
-        $user = User::find($userId);
-
-        if (!$user) {
-            return $this->sendError('User not found.');
-        }
-
-        $role = Role::findByName($request->role);
+        $role = Role::find($request->role_id);
 
         if (!$role) {
             return $this->sendError('Role not found.');
         }
 
-        $user->removeRole($role);
+        // Validate that all permissions exist
+        $permissions = Permission::whereIn('id', $request->permissions)->get();
 
-        return $this->sendResponse(null, 'Role removed successfully.');
+        if ($permissions->isEmpty()) {
+            return $this->sendError('No valid permissions found.');
+        }
+
+        // Sync the role's permissions (replaces existing permissions with new ones)
+        $role->syncPermissions($permissions);
+
+        return $this->sendResponse(null, 'Role permissions updated successfully.');
     }
 
-    // Assign permission to a user
-    public function assignPermission(Request $request, $userId)
+    // Helper to fetch a role with its permissions
+    public function getRoleWithPermissions($roleId)
     {
-        $request->validate([
-            'permission' => 'required|string',
-        ]);
+        $role = Role::where('id', $roleId)->with('permissions')->first();
 
-        $user = User::find($userId);
-
-        if (!$user) {
-            return $this->sendError('User not found.');
+        if (!$role) {
+            return $this->sendError('Role not found.');
         }
 
-        $permission = Permission::findByName($request->permission);
-
-        if (!$permission) {
-            return $this->sendError('Permission not found.');
-        }
-
-        $user->givePermissionTo($permission);
-
-        return $this->sendResponse(null, 'Permission assigned successfully.');
-    }
-
-    // Remove permission from a user
-    public function removePermission(Request $request, $userId)
-    {
-        $request->validate([
-            'permission' => 'required|string',
-        ]);
-
-        $user = User::find($userId);
-
-        if (!$user) {
-            return $this->sendError('User not found.');
-        }
-
-        $permission = Permission::findByName($request->permission);
-
-        if (!$permission) {
-            return $this->sendError('Permission not found.');
-        }
-
-        $user->revokePermissionTo($permission);
-
-        return $this->sendResponse(null, 'Permission removed successfully.');
+        return $this->sendResponse($role, 'Role with permissions retrieved successfully.');
     }
 }

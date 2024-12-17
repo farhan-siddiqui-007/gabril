@@ -56,7 +56,7 @@ class UserRoleAssignmentController extends BaseController
             return $this->sendError('No valid permissions found.');
         }
 
-        dd($request->permissions,$permissions);
+        // dd($request->permissions,$permissions);
         // Sync the role's permissions (replaces existing permissions with new ones)
         $role->syncPermissions($permissions);
 

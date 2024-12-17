@@ -7,6 +7,7 @@ use App\Models\User;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\Models\Permission;
 use Illuminate\Http\Request;
+use App\Http\Controllers\API\BaseController as BaseController;
 
 class UserRoleAssignmentController extends BaseController
 {

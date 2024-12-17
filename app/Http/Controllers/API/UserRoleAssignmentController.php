@@ -66,7 +66,7 @@ class UserRoleAssignmentController extends BaseController
     // Helper to fetch a role with its permissions
     public function getRoleWithPermissions($roleId)
     {
-        $role = Role::where('id', $roleId)->with('permissions')->toArray()->first();
+        $role = Role::where('id', $roleId)->with('permissions')->first();
         if (!$role) {
             return $this->sendError('Role not found.');
         }

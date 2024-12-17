@@ -168,10 +168,8 @@ class MarkerController extends BaseController
             return $this->sendError('Validation Error.', $validator->errors());
         }
 
-        $markerId= $input['marker_id'];
-        $marker = Marker::findOrFail($markerId);
 
-        $comment = $marker->comments()->create([
+        $comment = MarkerComment::create([
             'user_id' =>$input['user_id'],
             'comment' => $input['comment'],
             'marker_id'=>$markerId
@@ -294,7 +292,7 @@ class MarkerController extends BaseController
         }
 
         $markerId= $input['marker_id'];
-        $marker = Marker::findOrFail($markerId);
+        $marker = Marker::find($markerId);
         $comment = MarkerComment::where('id', $input['id'])
                    ->where('user_id',$input['user_id'])
                    ->where('marker_id',$markerId)

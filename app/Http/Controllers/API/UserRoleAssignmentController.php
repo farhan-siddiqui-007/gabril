@@ -39,11 +39,11 @@ class UserRoleAssignmentController extends BaseController
     // Update role permissions
     public function updateRolePermissions(Request $request)
     {
-        $request->validate([
-            'permissions' => 'required|array', // Accept an array of permission IDs
-            'permissions.*' => 'integer',
-            'role_id' => 'required|integer',
-        ]);
+        // $request->validate([
+        //     'permissions' => 'required|array', // Accept an array of permission IDs
+        //     // 'permissions.*' => 'integer',
+        //     'role_id' => 'required|integer',
+        // ]);
 
         $role = Role::find($request->role_id);
 

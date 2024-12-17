@@ -53,7 +53,6 @@ class UserRoleAssignmentController extends BaseController
         dd($request->permissions);
         // Validate that all permissions exist
         $permissions = Permission::whereIn('id', $request->permissions)->get();
-
         if ($permissions->isEmpty()) {
             return $this->sendError('No valid permissions found.');
         }
@@ -67,12 +66,10 @@ class UserRoleAssignmentController extends BaseController
     // Helper to fetch a role with its permissions
     public function getRoleWithPermissions($roleId)
     {
-        $role = Role::where('id', $roleId)->with('permissions:id')->first();
-
+        $role = Role::where('id', $roleId)->with('permissions:id')->toArray()->first();
         if (!$role) {
             return $this->sendError('Role not found.');
         }
-
         return $this->sendResponse($role->permissions, 'Role with permissions retrieved successfully.');
     }
 }

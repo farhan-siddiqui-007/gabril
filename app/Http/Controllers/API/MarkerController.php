@@ -172,7 +172,7 @@ class MarkerController extends BaseController
         $comment = MarkerComment::create([
             'user_id' =>$input['user_id'],
             'comment' => $input['comment'],
-            'marker_id'=>$markerId
+            'marker_id'=>$input['marker_id']
         ]);
 
         return $this->sendResponse($comment,'Marker  Comment Saved');

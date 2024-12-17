@@ -39,14 +39,14 @@ class UserRoleAssignmentController extends BaseController
     // Update role permissions
     public function updateRolePermissions(Request $request)
     {
-        // $request->validate([
-        //     'permissions' => 'required|array', // Accept an array of permission IDs
-        //     // 'permissions.*' => 'integer',
-        //     'role_id' => 'required|integer',
-        // ]);
+        $request->validate([
+            'permissions' => 'required|array', // Accept an array of permission IDs
+            'permissions.*' => 'integer',
+            'role_id' => 'required|integer',
+        ]);
 
         $role = Role::find($request->role_id);
-
+        $data['role'] = $role;
         if (!$role) {
             return $this->sendError('Role not found.');
         }
@@ -56,11 +56,12 @@ class UserRoleAssignmentController extends BaseController
             return $this->sendError('No valid permissions found.');
         }
 
+            $data['permissions'] = $permissions;
         // dd($request->permissions,$permissions);
         // Sync the role's permissions (replaces existing permissions with new ones)
         $role->syncPermissions($permissions);
 
-        return $this->sendResponse(null, 'Role permissions updated successfully.');
+        return $this->sendResponse($data, 'Role permissions updated successfully.');
     }
 
     // Helper to fetch a role with its permissions

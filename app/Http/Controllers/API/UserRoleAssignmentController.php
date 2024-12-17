@@ -50,13 +50,13 @@ class UserRoleAssignmentController extends BaseController
         if (!$role) {
             return $this->sendError('Role not found.');
         }
-        dd($request->permissions);
         // Validate that all permissions exist
         $permissions = Permission::whereIn('id', $request->permissions)->get();
         if ($permissions->isEmpty()) {
             return $this->sendError('No valid permissions found.');
         }
 
+        dd($request->permissions,$permissions);
         // Sync the role's permissions (replaces existing permissions with new ones)
         $role->syncPermissions($permissions);
 

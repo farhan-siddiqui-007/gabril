@@ -19,8 +19,13 @@ class PostController extends BaseController
 
         $authUserId =$request->user_id ?$request->user_id : null;
 
+        $limit = $request->input('limit', 10);  // Default limit 10
+        $offset = $request->input('offset', 0); // Default offset 0
+
         $post = Post::withCount(['likes', 'comments'])
             ->with('user')
+            ->skip($offset)
+            ->take($limit)
             ->get()
             ->each(function ($post) use ($authUserId) {
                 $post->liked = $authUserId ? $post->likes->contains('user_id', $authUserId) : false;

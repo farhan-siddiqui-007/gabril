@@ -229,7 +229,7 @@ class AuthController extends Controller
          // Generate access token upon successful login
         $success['token'] = auth()->user()->createToken('authToken')->accessToken;
         $success['organization'] = auth()->user()->organization() ?? [];
-        $success['subscribed_plans'] = auth()->user()->organization()->subscribedPlans() ?? [];
+        $success['subscribed_plans'] = auth()->user()->organization()->subscribedPlans ?? [];
         $success['user'] = auth()->user() ?? [];
         $success['permissions'] = auth()->user()->getAllPermissions() ?? [];
         $success['user_id'] = auth()->user()->id ?? "";

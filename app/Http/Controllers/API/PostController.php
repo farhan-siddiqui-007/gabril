@@ -139,13 +139,11 @@ class PostController extends BaseController
         } else {
             $videoUrl = $imageUrl = null; // If no video or image is uploaded
         }
-        $user =Auth::user();
-        dd($user,"demo");
         $post = Post::create([
         'group_id' => $request->group_id ?? null,
         'content' => $request->content,
             'title' => $request->title,
-            'user_id' => $user->id,
+            'user_id' => $request->user_id,
             'image' => $imageUrl, // Add this line to include the image filename in the database
             'video_url'=>  $videoUrl,
             'post_type'=>$request->post_type,

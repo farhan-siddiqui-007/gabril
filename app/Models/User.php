@@ -74,6 +74,10 @@ class User extends Authenticatable
     {
         return $this->hasMany(GroupMember::class);
     }
+    public function role()
+    {
+        return $this->belongsTo(GroupMember::class);
+    }
     public function group_admin()
     {
         return $this->hasMany(GroupMember::class)->where('is_admin', 1);

@@ -17,49 +17,36 @@ class PermissionSeeder extends Seeder
     public function run()
     {
         $permissions = [
-            // Post Permissions
-            ['name' => 'create_post'],
-            ['name' => 'edit_post'],
-            ['name' => 'delete_post'],
-            ['name' => 'view_post'],
-
-            // Comment Permissions
-            ['name' => 'create_comment'],
-            ['name' => 'edit_comment'],
-            ['name' => 'delete_comment'],
-            ['name' => 'view_comment'],
 
             // Member Permissions
+            ['name' => 'member_management'],
             ['name' => 'create_member'],
             ['name' => 'edit_member'],
             ['name' => 'delete_member'],
             ['name' => 'view_member'],
             ['name' => 'update_member_status'],
-
-            // Role Permissions
+            ['name' => 'manage_permissions'],
             ['name' => 'assign_roles'],
-            ['name' => 'edit_roles'],
-            ['name' => 'delete_roles'],
-            ['name' => 'view_roles'],
+            ['name' => 'manage_roles'],
 
             // General Permissions
-            ['name' => 'manage_settings'],
+            ['name' => 'organization_management'],
+            ['name' => 'organization_profile_view'],
+            ['name' => 'organization_profile_update'],
             ['name' => 'view_dashboard'],
             ['name' => 'view_transaction'],
-            ['name' => 'make_transaction'],
+            ['name' => 'upgrade_plan'],
 
+
+            // Group Member Permissions
+            ['name' => 'group_management'],
             // Group Permissions
             ['name' => 'create_group'],
             ['name' => 'edit_group'],
             ['name' => 'delete_group'],
             ['name' => 'view_group'],
             ['name' => 'reset_group_code'],
-
-            // Group Member Permissions
             ['name' => 'view_group_members'],
-            ['name' => 'request_to_join_group'],
-            ['name' => 'approve_group_join_request'],
-            ['name' => 'deny_group_join_request'],
             ['name' => 'update_group_join_requests'],
             ['name' => 'add_members_to_group'],
             ['name' => 'generate_group_invite_link'],

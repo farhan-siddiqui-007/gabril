@@ -236,11 +236,11 @@ class AuthController extends Controller
         $user = auth()->user();
         $roleId = $user->roles->pluck('id')->first();
         if ($roleId !=null) {
-            $role = Role::find($roleId);
+            $role = Role::find($roleId)->first();
             $success['permissions']  = $role->permissions()->pluck('name')->toArray() ?? [];
         }
 
-         dd($roleId, $success,$role);
+        //  dd($roleId, $success,$role);
         // Return success response
         return response()->json(['success' => $success], 200);
      }

@@ -234,7 +234,7 @@ class AuthController extends Controller
         $success['user'] = auth()->user() ?? [];
         $success['user_id'] = auth()->user()->id ?? "";
         $user = auth()->user();
-        $roleIds = $user->roles->pluck('id')->first();
+        $roleId = $user->roles->pluck('id')->first();
         $role = Role::find($roleId);
         $success['permissions']  = $role->permissions->pluck('name')->toArray() ?? [];
          // Return success response

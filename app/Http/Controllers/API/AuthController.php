@@ -10,7 +10,7 @@ use App\Models\GroupMember;
 use App\Models\Group;
 use App\Models\Product;
 use Validator;
-
+use Spatie\Permission\Models\Permission;
 use DB;
 use App\Helpers\Helper;
 use App\Http\Resources\Product as ProductResource;
@@ -231,8 +231,11 @@ class AuthController extends Controller
         $success['organization'] = auth()->user()->organization ?? [];
         $success['subscribed_plans'] = auth()->user()->organization()->subscribedPlans ?? [];
         $success['user'] = auth()->user() ?? [];
-        $success['permissions'] = auth()->user()->getAllPermissions() ?? [];
         $success['user_id'] = auth()->user()->id ?? "";
+        $user = auth()->user();
+        $roleIds = $user->roles->pluck('id')->first();
+        $role = Role::find($roleId);
+        $success['permissions']  = $role->permissions->pluck('name')->toArray() ?? [];
          // Return success response
         return response()->json(['success' => $success], 200);
      }

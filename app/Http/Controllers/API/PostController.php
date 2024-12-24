@@ -139,7 +139,7 @@ class PostController extends BaseController
         } else {
             $videoUrl = $imageUrl = null; // If no video or image is uploaded
         }
-        $user = Auth::user();
+        $user = $request->user();
         dd($user);
        $post = Post::create([
         'group_id' => $request->group_id ?? null,

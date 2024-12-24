@@ -108,7 +108,7 @@ class PostController extends BaseController
         // Define validation rules based on post_type
         $validationRules = [
             'title' => 'required|string|max:255',
-            'content' => 'required|string',
+         //   'content' => 'required|string',
         ];
 
         if ($input['post_type'] == 'video') {
@@ -280,7 +280,7 @@ class PostController extends BaseController
                 // Define validation rules based on post_type
         $validationRules = [
             'title' => 'required|string|max:255',
-            'content' => 'required|string',
+           // 'content' => 'required|string',
         ];
 
         if ($input['post_type'] == 'video') {

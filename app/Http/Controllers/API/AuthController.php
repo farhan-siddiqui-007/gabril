@@ -237,7 +237,8 @@ class AuthController extends Controller
         $roleId = $user->roles->pluck('id')->first();
         $role = Role::find($roleId);
         $success['permissions']  = $role->permissions->pluck('name')->toArray() ?? [];
-         // Return success response
+         dd($roleId, $success,$role);
+        // Return success response
         return response()->json(['success' => $success], 200);
      }
       public function logout(Request $request)

@@ -11,6 +11,7 @@ use App\Models\Group;
 use App\Models\Product;
 use Validator;
 use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 use DB;
 use App\Helpers\Helper;
 use App\Http\Resources\Product as ProductResource;

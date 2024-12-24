@@ -230,7 +230,7 @@ class AuthController extends Controller
          // Generate access token upon successful login
         $success['token'] = auth()->user()->createToken('authToken')->accessToken;
         $success['organization'] = auth()->user()->organization ?? [];
-        $success['subscribed_plans'] = auth()->user()->organization()->subscribedPlans ?? [];
+        $success['organization']['plan_name'] = SubscriptionPlan::where("plan_product_id",$success['organization']->plan_id)->first()->name ?? "";
         $success['user'] = auth()->user() ?? [];
         $success['user_id'] = auth()->user()->id ?? "";
         $user = auth()->user();
@@ -238,6 +238,8 @@ class AuthController extends Controller
         if ($roleId !=null) {
             $role = Role::find($roleId)->first();
             $success['permissions']  = $role->permissions()->pluck('name')->toArray() ?? [];
+        }else{
+            $success['permissions']  = [];
         }
 
         //  dd($roleId, $success,$role);

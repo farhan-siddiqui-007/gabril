@@ -231,7 +231,7 @@ class AuthController extends Controller
         $success['organization'] = auth()->user()->organization ?? [];
         $success['subscribed_plans'] = auth()->user()->organization()->subscribedPlans ?? [];
         $success['user'] = auth()->user() ?? [];
-        $success['permissions'] = auth()->user()->getAllPermissions ?? [];
+        $success['permissions'] = auth()->user()->getAllPermissions() ?? [];
         $success['user_id'] = auth()->user()->id ?? "";
          // Return success response
         return response()->json(['success' => $success], 200);

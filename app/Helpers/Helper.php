@@ -176,7 +176,7 @@ class Helper
         if ($users->isEmpty()) {
             return ['success' => false, 'message' => 'No users with valid FCM tokens'];
         }
-
+        Notification::send($users, new DynamicNotification($title, $description, $icon));
         $desktop_fcm = $users->pluck('desktop_fcm')->toArray();
         $mobile_fcm = $users->pluck('mobile_fcm')->toArray();
         $fcmTokens = array_merge($desktop_fcm, $mobile_fcm);
@@ -259,7 +259,7 @@ class Helper
             }
         }
         // Laravel Notifications (optional)
-        Notification::send($users, new DynamicNotification($title, $description, $icon));
+        // Notification::send($users, new DynamicNotification($title, $description, $icon));
 
     }
 

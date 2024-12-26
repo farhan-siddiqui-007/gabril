@@ -193,7 +193,7 @@ return response()->json([
             );
           } catch(\UnexpectedValueException $e) {
             // Invalid payload
-            Log::info('Payment succeeded for subscription',$e );
+            Log::info('Payment not succeeded for subscription' );
           }
         try {
             $event = \Stripe\Webhook::constructEvent(
@@ -203,18 +203,18 @@ return response()->json([
             // Handle specific event types
             if ($event->type === 'customer.subscription.updated') {
                 $invoice = $event->data->object;
-                Log::info('Payment succeeded for subscription',$invoice );
+                Log::info('Payment succeeded for subscription' );
                 // Process successful payment for subscription
             } elseif ($event->type === 'customer.subscription.pending_update_applied') {
                 $subscription = $event->data->object;
-                Log::info('Payment succeeded for subscription',$subscription );
+                Log::info('Payment succeeded for subscription' );
             }
         } catch (\UnexpectedValueException $e) {
             // Invalid payload
-            Log::info('Payment succeeded for subscription',$e );
+            Log::info('Payment not  succeeded for subscription' );
         } catch (\Stripe\Exception\SignatureVerificationException $e) {
             // Invalid signature
-            Log::info('Payment succeeded for subscription',$e );
+            Log::info('Payment not succeeded for subscription');
         }
 
         return response()->json(['success' => true]);

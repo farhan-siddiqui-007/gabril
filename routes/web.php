@@ -29,4 +29,5 @@ Route::get('/clear-cache', function () {
       echo "Queue Work successfully";
      return Artisan::call('queue:work');
   });
-  Route::post('customer/plan/reccuring/module', [SubscriptionPlanController::class, 'recurring_handleWebhook']);
+  Route::get('/customer/plan/reccuring/module', [SubscriptionPlanController::class, 'recurring_handleWebhook']);
+

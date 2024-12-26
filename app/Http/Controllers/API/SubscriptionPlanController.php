@@ -41,7 +41,7 @@ private $stripe;
            $this->stripe->paymentMethods->attach(
                $request->payment_method,  // Payment method ID from Stripe
                ['customer' => $customer->id]
-           );
+           ); 
 
            // Step 3: Set the default payment method for the customer
            $this->stripe->customers->update($customer->id, [
@@ -203,8 +203,7 @@ return response()->json([
             // Handle specific event types
             if ($event->type === 'customer.subscription.updated') {
                 $invoice = $event->data->object;
-                Log::info('Payment succeeded for subscription' );
-                // Process successful payment for subscription
+
             } elseif ($event->type === 'customer.subscription.pending_update_applied') {
                 $subscription = $event->data->object;
                 Log::info('Payment succeeded for subscription' );

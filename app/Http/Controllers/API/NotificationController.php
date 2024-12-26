@@ -92,6 +92,31 @@ class NotificationController extends Controller
         ]);
 
     }
+    public function MarkNotificationAsRead(Request $request)
+    {
+        $request->validate([
+            'notification_id' => 'required|string',
+        ]);
+
+        $notificationId = $request->notification_id;
+
+        $notification = auth()->user()->notifications()->where('id', $notificationId)->first();
+        if (!$notification) {
+            return response()->json(['error' => __('Notification not found or does not belong to the user.')], 404);
+        }
+
+        if ($notification->read_at !== null) {
+            return response()->json(['error' => __('Notification already marked as read.')], 400);
+        }
+
+        $notification->read_at = Carbon::now();
+        $notification->save();
+
+        return response()->json([
+                        'status' => 'success',
+                        'message' => __('Notification marked as read.')
+        ]);
+    }
 
     public function getUnreadNotifications(Request $request)
     {

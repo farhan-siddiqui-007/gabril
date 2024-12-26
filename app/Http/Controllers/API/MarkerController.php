@@ -110,7 +110,9 @@ class MarkerController extends BaseController
     // Retrieve a specific marker
     public function show($id)
     {
-        $marker = Marker::where('user_id',$id)->get();
+        $marker = Marker::with(['user','note','todo','comments', 'hazards' => function($query) {
+            $query->with('hazards'); // Eager load related hazard details
+        }])->where('id',$id)->first();
         // $marker = Marker::create($request->all());
 
 

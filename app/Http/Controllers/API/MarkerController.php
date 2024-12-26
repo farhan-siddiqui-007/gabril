@@ -93,7 +93,9 @@ class MarkerController extends BaseController
     // Retrieve group all markers
     public function group_markers(Request $request)
     {
-        $markers = Marker::with(['user','note','todo','comments', 'hazards' => function($query) {
+        $markers = Marker::with(['user','note','todo','comments' => function($query) {
+            $query->with('user'); // Eager load related hazard details
+        }, 'hazards' => function($query) {
             $query->with('hazards'); // Eager load related hazard details
         }])->where("group_id",$request->group_id)->get();
         return $this->sendResponse($markers,'Group Marker  retrieved successfully');
@@ -101,7 +103,9 @@ class MarkerController extends BaseController
     // Retrieve user all markers
     public function user_markers(Request $request)
     {
-        $markers = Marker::with(['user','note','todo','comments', 'hazards' => function($query) {
+        $markers = Marker::with(['user','note','todo','comments' => function($query) {
+            $query->with('user'); // Eager load related hazard details
+        }, 'hazards' => function($query) {
             $query->with('hazards'); // Eager load related hazard details
         }])->where("user_id",$request->user_id)->get();
         return $this->sendResponse($markers,'User Marker retrieved successfully');
@@ -110,7 +114,9 @@ class MarkerController extends BaseController
     // Retrieve a specific marker
     public function show($id)
     {
-        $marker = Marker::with(['user','note','todo','comments', 'hazards' => function($query) {
+        $marker = Marker::with(['user','note','todo','comments' => function($query) {
+            $query->with('user'); // Eager load related hazard details
+        }, 'hazards' => function($query) {
             $query->with('hazards'); // Eager load related hazard details
         }])->where('id',$id)->first();
         // $marker = Marker::create($request->all());

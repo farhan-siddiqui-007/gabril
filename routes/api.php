@@ -45,6 +45,7 @@ use App\Http\Controllers\API\UserRoleAssignmentController;
 
 Route::post('register', [AuthController::class, 'register']);
 Route::post('login', [AuthController::class, 'login']);
+Route::post('/customer/plan/reccuring/module', [SubscriptionPlanController::class, 'recurring_handleWebhook']);
 
 Route::get('/posts/{post}', [PostController::class, 'show']);
 Route::post('/posts/{post}', [PostController::class, 'update']);

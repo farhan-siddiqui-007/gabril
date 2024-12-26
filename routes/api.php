@@ -220,8 +220,8 @@ Route::post('customer/subscribe/buy', [SubscriptionPlanController::class, 'buy_s
 Route::prefix('notifications')->group(function () {
     Route::post('/update-fcm-token-mobile',[NotificationController::class,'updateTokenMobile']);
     Route::post('/update-fcm-token-desktop',[NotificationController::class,'updateTokenDesktop']);
-    Route::post('/mark-as-read',[NotificationController::class,'MarkNotificationAsRead']);
-    Route::post('/all-mark-as-read',[NotificationController::class,'NotificationAsRead']);
+    Route::post('/single-mark-as-read',[NotificationController::class,'MarkNotificationAsRead']);
+    Route::post('/mark-as-read',[NotificationController::class,'NotificationAsRead']);
     Route::post('/get-unread-notifications', [NotificationController::class,'getUnreadNotifications']);
     Route::post('/get-read-notifications',[NotificationController::class,'getReadNotifications']);
     Route::post('/delete-notification',[NotificationController::class,'destroy']);

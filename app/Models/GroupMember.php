@@ -17,6 +17,10 @@ class GroupMember extends Model
         'is_admin', // Boolean flag to indicate if the user is an admin in the group
     ];
 
+    public function organization()
+    {
+        return $this->belongsTo(Organization::class);
+    }
     /**
      * A member belongs to a group.
      */

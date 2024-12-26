@@ -33,6 +33,8 @@ return [
     'stripe' => [
         'key' => env('STRIPE_KEY'),
         'secret' => env('STRIPE_SECRET'),
+        // 'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
+        'webhook_secret' => 'whsec_xtIyUPuYa2pdd3i1tWecfRCqWznHiJTG',
     ],
     'fcm' =>  [
             'file' => storage_path(env('FCM_JSON','app/json/file.json')),

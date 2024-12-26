@@ -1,7 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-
+use App\Http\Controllers\API\SubscriptionPlanController;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -29,3 +29,4 @@ Route::get('/clear-cache', function () {
       echo "Queue Work successfully";
      return Artisan::call('queue:work');
   });
+  Route::post('customer/plan/reccuring/module', [SubscriptionPlanController::class, 'recurring_handleWebhook']);

@@ -12,6 +12,7 @@ use App\Models\SubscribedPlan;
 use App\Models\Order;
 use App\Models\Organization;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Log;
 
 class SubscriptionPlanController extends BaseController
 {
@@ -113,7 +114,7 @@ return response()->json([
     'success' => true,
     'organization' => $organization,
     'user' => $admin,
-    'subscribed_plans' => $subscribedPlans, 
+    'subscribed_plans' => $subscribedPlans,
 ], 200);
        } catch (\Exception $e) {
            // Handle and return any errors from Stripe
@@ -122,7 +123,7 @@ return response()->json([
            ], 400);
        }
    }
-    function plan() {
+   public function plan() {
 
         $plans = $this->stripe->plans->all();
         $response = [];
@@ -161,7 +162,7 @@ return response()->json([
         ]);
     }
 
-    function subscribe() {
+    public function subscribe() {
         $subscribes = $this->stripe->subscriptions->all();
 
             $response[] = [$subscribes];
@@ -179,5 +180,36 @@ return response()->json([
             // 'message' => 'All Stripe plans have been processed successfully.',
             'plans' => $response
         ]);
+    }
+
+    public function recurring_handleWebhook(Request $request) {
+        $payload = $request->getContent();
+        $sigHeader = $request->header('Stripe-Signature');
+        $secret = config('services.stripe.webhook_secret');
+
+        try {
+            $event = \Stripe\Webhook::constructEvent(
+                $payload, $sigHeader, $secret
+            );
+
+            // Handle specific event types
+            // if ($event->type === 'invoice.payment_succeeded') {
+            //     $invoice = $event->data->object;
+            //     Log::info('Payment succeeded for subscription',$invoice );
+            //     // Process successful payment for subscription
+            // } else
+            if ($event->type === 'customer.subscription.pending_update_applied') {
+                $subscription = $event->data->object;
+                Log::info('Payment succeeded for subscription',$subscription );
+            }
+        } catch (\UnexpectedValueException $e) {
+            // Invalid payload
+            Log::info('Payment succeeded for subscription',$e );
+        } catch (\Stripe\Exception\SignatureVerificationException $e) {
+            // Invalid signature
+            Log::info('Payment succeeded for subscription',$e );
+        }
+
+        return response()->json(['success' => true]);
     }
 }

@@ -13,6 +13,7 @@ use App\Models\Hazard;
 use App\Models\MarkerHazard;
 use App\Models\User;
 use App\Models\MarkerComment;
+use App\Models\GroupMember;
 use App\Models\MarkerTodo;
 use App\Models\MarkerNote;
 use App\Models\MarkerLink;

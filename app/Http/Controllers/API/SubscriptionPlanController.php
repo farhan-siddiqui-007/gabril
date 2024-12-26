@@ -193,12 +193,11 @@ return response()->json([
             );
 
             // Handle specific event types
-            // if ($event->type === 'invoice.payment_succeeded') {
-            //     $invoice = $event->data->object;
-            //     Log::info('Payment succeeded for subscription',$invoice );
-            //     // Process successful payment for subscription
-            // } else
-            if ($event->type === 'customer.subscription.pending_update_applied') {
+            if ($event->type === 'customer.subscription.updated') {
+                $invoice = $event->data->object;
+                Log::info('Payment succeeded for subscription',$invoice );
+                // Process successful payment for subscription
+            } elseif ($event->type === 'customer.subscription.pending_update_applied') {
                 $subscription = $event->data->object;
                 Log::info('Payment succeeded for subscription',$subscription );
             }

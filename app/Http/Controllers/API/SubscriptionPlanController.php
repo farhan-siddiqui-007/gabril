@@ -184,9 +184,17 @@ return response()->json([
 
     public function recurring_handleWebhook(Request $request) {
         $payload = $request->getContent();
-        $sigHeader = $request->header('Stripe-Signature');
+        $event = null;
+        $sigHeader = $request->header('HTTP_STRIPE_SIGNATURE');
         $secret = config('services.stripe.webhook_secret');
-
+        try {
+            $event = \Stripe\Event::constructFrom(
+              json_decode($payload, true)
+            );
+          } catch(\UnexpectedValueException $e) {
+            // Invalid payload
+            Log::info('Payment succeeded for subscription',$e );
+          }
         try {
             $event = \Stripe\Webhook::constructEvent(
                 $payload, $sigHeader, $secret

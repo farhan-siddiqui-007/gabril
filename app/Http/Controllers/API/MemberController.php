@@ -70,6 +70,8 @@ public function getMemberGroup(Request $request)
         }
 
         $member = User::create($data);
+
+        $member->assignRole('member');
 // Check if group_code is set and not empty
 if (isset($request->group_code) && $request->group_code != "") {
     // Find the group based on group_code

@@ -73,7 +73,7 @@ class OrganizationController extends BaseController
                 'email_verified_at' => $request->email_verified ==0?null:now(), // Timestamp with Carbon
                 'password' => Hash::make($request->password),
             ]);
-
+            $user->assignRole('admin');
             // 2. Create the organization with all the data
             $organization = Organization::create([
                 'name' => $request->organization_name,

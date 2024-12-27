@@ -191,6 +191,10 @@ class GroupMemberController extends BaseController
                     'is_admin' => $user['is_admin'],
                     'status' => 1,  // Active status
                 ]);
+                if ($user['is_admin'] == 1) {
+                    $member = User::find($id);
+                    $member->assignRole('group_admin');
+                }
             }else {
                 return $this->sendError('User is already a member of this group.', [], 422);
             }

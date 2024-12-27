@@ -26,17 +26,8 @@ class AdminSeeder extends Seeder
 
         // Assign permissions to the roles
         $adminRole->givePermissionTo($permissions); // Admin gets all permissions
-        $editorRole->givePermissionTo('create_post', 'edit_post', 'view_post'); // Editor gets limited permissions
-        $viewerRole->givePermissionTo('view_post'); // Viewer gets only 'view_post'
+        $editorRole->givePermissionTo('group_management','leave_group', 'view_group_members', 'view_group'); // Editor gets limited permissions
+        $viewerRole->givePermissionTo('group_management','leave_group','remove_member_from_group','make_group_member_admin','generate_group_invite_code','generate_group_invite_link','add_members_to_group','update_group_join_requests','view_group_members','reset_group_code','edit_group'); // Viewer gets only 'view_post'
 
-        // Create an admin user
-        $adminUser = User::create([
-            'name' => 'Admin User',
-            'email' => 'admin@gmail.com',  // Change this to the desired admin email
-            'password' => bcrypt('123'), // Ensure you use a secure password
-        ]);
-
-        // Assign the admin role to the user
-        $adminUser->assignRole('admin');
     }
 }

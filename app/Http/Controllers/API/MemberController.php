@@ -71,10 +71,10 @@ public function getMemberGroup(Request $request)
             $data['image'] = Helper::uploader($request, 'image', 'uploaded/profile_image');
         }
         $role = Role::find(3); // Find the role with ID 2
-            dd($role);
         $member = User::create($data);
         if ($role) {
             $member->assignRole($role->name); // Assign the role by its name
+            // dd($role);
         }
         // Check if group_code is set and not empty
         if (isset($request->group_code) && $request->group_code != "") {

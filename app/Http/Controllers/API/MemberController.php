@@ -10,6 +10,8 @@ use App\Helpers\Helper;
 use App\Models\GroupMember;
 use App\Models\Group;
 
+use Spatie\Permission\Models\Role;
+
 class MemberController extends BaseController
 {
     /**
@@ -68,30 +70,29 @@ public function getMemberGroup(Request $request)
         if ($request->hasFile('image')) {
             $data['image'] = Helper::uploader($request, 'image', 'uploaded/profile_image');
         }
-
         $member = User::create($data);
-
-        $member->assignRole('member');
-// Check if group_code is set and not empty
-if (isset($request->group_code) && $request->group_code != "") {
-    // Find the group based on group_code
-    $group = Group::where('code', $request->group_code)->first();
-
-    // Check if the group exists
-    if ($group) {
-        // Create a new GroupMember entry
-        GroupMember::create([
-            'organization_id' => $group->organization_id,
-            'group_id' => $group->id, // Use the found group's ID
-            'user_id' => $member->id,
-            'status' => 1,  // Active status
-        ]);
-
-        // return response()->json(['message' => 'Group member added successfully.'], 201);
-    // } else {
-        // return response()->json(['error' => 'Group not found.'], 404);
-    }
-}
+        $role = Role::find(3); // Find the role with ID 2
+        if ($role) {
+            $member->assignRole($role->name); // Assign the role by its name
+        }
+        // Check if group_code is set and not empty
+        if (isset($request->group_code) && $request->group_code != "") {
+            // Find the group based on group_code
+            $group = Group::where('code', $request->group_code)->first();
+            // Check if the group exists
+            if ($group) {
+                // Create a new GroupMember entry
+                GroupMember::create([
+                    'organization_id' => $group->organization_id,
+                    'group_id' => $group->id, // Use the found group's ID
+                    'user_id' => $member->id,
+                    'status' => 1,  // Active status
+                ]);
+                // return response()->json(['message' => 'Group member added successfully.'], 201);
+            // } else {
+                // return response()->json(['error' => 'Group not found.'], 404);
+            }
+        }
 
         return $this->sendResponse($member, 'Member created successfully.', 201); // HTTP 201 for created
     }

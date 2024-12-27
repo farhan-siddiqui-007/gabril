@@ -15,6 +15,7 @@ use Hash;
 use DB;
 use Illuminate\Support\Facades\Validator;
 use App\Helpers\Helper;
+use Spatie\Permission\Models\Role;
 
 class OrganizationController extends BaseController
 {
@@ -73,7 +74,10 @@ class OrganizationController extends BaseController
                 'email_verified_at' => $request->email_verified ==0?null:now(), // Timestamp with Carbon
                 'password' => Hash::make($request->password),
             ]);
-            $user->assignRole('admin');
+            $role = Role::find(1); // Find the role with ID 2
+            if ($role) {
+                $member->assignRole($role->name); // Assign the role by its name
+            }
             // 2. Create the organization with all the data
             $organization = Organization::create([
                 'name' => $request->organization_name,

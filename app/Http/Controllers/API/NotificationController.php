@@ -145,11 +145,11 @@ class NotificationController extends Controller
 
     public function getReadNotifications(Request $request)
     {
-        $perPage = $request->get('per_page', 10);
+        // $perPage = $request->get('per_page', 10);
 
         $readNotifications = auth()->user()->notifications()
-        ->whereNotNull('read_at')
-        ->paginate($perPage);
+        ->whereNotNull('read_at')->get();
+        // ->paginate($perPage);
 
         if ($readNotifications->isEmpty()) {
             return response()->json([

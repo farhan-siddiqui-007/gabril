@@ -72,6 +72,7 @@ public function getMemberGroup(Request $request)
         }
         $member = User::create($data);
         $role = Role::find(3); // Find the role with ID 2
+            dd($role);
         if ($role) {
             $member->assignRole($role->name); // Assign the role by its name
         }

@@ -5,25 +5,30 @@ namespace App\Http\Controllers\API;
 use App\Http\Controllers\Controller;
 use Spatie\Permission\Models\Role;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 use App\Http\Controllers\API\BaseController as BaseController;
 
 class RoleController extends BaseController
 {
     // List all roles
-    public function index()
+    public function index(Request $request)
     {
-        $roles = Role::all();
+        $roles = Role::where('organization_id',$request->organization_id)->orWhere('organization_id',null)->get();
         return $this->sendResponse($roles, 'Roles retrieved successfully.');
     }
 
     // Create a new role
     public function store(Request $request)
     {
-        $request->validate([
-            'name' => 'required|string|unique:roles,name',
+        $validatedData = Validator::make($request->all(), [
+            'organization_id' => 'required|exists:organizations,id',
+            'name' => 'required|string|unique:roles,name,NULL,id,organization_id,' . $request->organization_id,
         ]);
 
-        $role = Role::create(['name' => $request->name]);
+        if ($validatedData->fails()) {
+            return $this->sendError('Validation Error.', $validatedData->errors(), 422);
+        }
+        $role = Role::create(['name' => $request->name,'organization_id' => $request->organization_id]);
 
         return $this->sendResponse($role, 'Role created successfully.');
     }
@@ -49,10 +54,14 @@ class RoleController extends BaseController
             return $this->sendError('Role not found.');
         }
 
-        $request->validate([
-            'name' => 'required|string|unique:roles,name,' . $id,
+        $validatedData = Validator::make($request->all(), [
+            'organization_id' => 'required|exists:organizations,id',
+            'name' => 'required|string|unique:roles,name,' . $id . ',id,organization_id,' . $request->organization_id,
         ]);
 
+        if ($validatedData->fails()) {
+            return $this->sendError('Validation Error.', $validatedData->errors(), 422);
+        }
         $role->update(['name' => $request->name]);
 
         return $this->sendResponse($role, 'Role updated successfully.');

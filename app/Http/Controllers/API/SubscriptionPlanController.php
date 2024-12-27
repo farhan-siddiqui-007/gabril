@@ -205,7 +205,7 @@ return response()->json([
             if ($event->type === 'customer.subscription.updated') {
                 $subscription = $event->data->object;
                 // Update the subscribed_plans table with the new subscription plan
-                $organization = Organization::findOrFail($request->organization_id);
+                $organization = Organization::where('cid_stripe',$subscription->customer);
                 $order = Order::create([
                     'user_id' => $organization->admin_id,
                     'organization_id' => $organization->id,

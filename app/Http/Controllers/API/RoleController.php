@@ -28,7 +28,7 @@ class RoleController extends BaseController
         if ($validatedData->fails()) {
             return $this->sendError('Validation Error.', $validatedData->errors(), 422);
         }
-        $role = Role::create(['name' => $request->name,'organization_id' => $request->organization_id]);
+        $role = Role::create(['name' => $request->name,'organization_id' => $request->organization_id,'guard_name'=>'web']);
 
         return $this->sendResponse($role, 'Role created successfully.');
     }
@@ -62,7 +62,7 @@ class RoleController extends BaseController
         if ($validatedData->fails()) {
             return $this->sendError('Validation Error.', $validatedData->errors(), 422);
         }
-        $role->update(['name' => $request->name]);
+        $role->update(['name' => $request->name,'guard_name'=>'web']);
 
         return $this->sendResponse($role, 'Role updated successfully.');
     }

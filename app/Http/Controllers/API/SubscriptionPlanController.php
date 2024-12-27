@@ -41,7 +41,7 @@ private $stripe;
            $this->stripe->paymentMethods->attach(
                $request->payment_method,  // Payment method ID from Stripe
                ['customer' => $customer->id]
-           ); 
+           );
 
            // Step 3: Set the default payment method for the customer
            $this->stripe->customers->update($customer->id, [
@@ -98,6 +98,7 @@ private $stripe;
         ]);
         $organization = Organization::findOrFail($request->organization_id);
 $organization->update([
+    'cid_stripe' => $customer->id,
     'expires_at' => Carbon::parse($subscription->current_period_end)->toDateString(),
     'plan_id' => $request->plan_id
 ]);
@@ -187,14 +188,14 @@ return response()->json([
         $event = null;
         $sigHeader = $request->header('HTTP_STRIPE_SIGNATURE');
         $secret = config('services.stripe.webhook_secret');
-        try {
-            $event = \Stripe\Event::constructFrom(
-              json_decode($payload, true)
-            );
-          } catch(\UnexpectedValueException $e) {
-            // Invalid payload
-            Log::info('Payment not succeeded for subscription' );
-          }
+        // try {
+        //     $event = \Stripe\Event::constructFrom(
+        //       json_decode($payload, true)
+        //     );
+        //   } catch(\UnexpectedValueException $e) {
+        //     // Invalid payload
+        //     Log::info('Payment not succeeded for subscription' );
+        //   }
         try {
             $event = \Stripe\Webhook::constructEvent(
                 $payload, $sigHeader, $secret
@@ -202,11 +203,32 @@ return response()->json([
 
             // Handle specific event types
             if ($event->type === 'customer.subscription.updated') {
-                $invoice = $event->data->object;
-
-            } elseif ($event->type === 'customer.subscription.pending_update_applied') {
                 $subscription = $event->data->object;
-                Log::info('Payment succeeded for subscription' );
+                // Update the subscribed_plans table with the new subscription plan
+                $organization = Organization::findOrFail($request->organization_id);
+                $order = Order::create([
+                    'user_id' => $organization->admin_id,
+                    'organization_id' => $organization->id,
+                    'invoice_no' => $subscription->latest_invoice->number ?? null,
+                    'total_amount' => $subscription->latest_invoice->amount_due / 100, // Convert cents to dollars if needed
+                    'payment_type' => 'stripe/recurring',  // or other payment types if applicable
+                ]);
+                // Create order details for each subscription item
+                foreach ($items as $item) {
+                    OrderDetail::create([
+                        'order_id' => $order->id,
+                        'subscription_plan_id' => $item['price'], // Subscription plan ID from Stripe
+                        'quantity' => 1, // Default to 1 unless you track quantity
+                        'amount' => $subscription->latest_invoice->amount_due / 100, // Total amount for the item
+                        'st_subscription_id' => $subscription->id,  // Stripe subscription ID
+                    ]);
+                }
+                // Save the subscription plan to the subscribed_plans table
+                SubscribedPlan::update(['expaiy_at' => Carbon::parse($subscription->current_period_end)->format('Y-m-d'), // Expiry date from Stripe
+]);
+        $organization->update([
+            'expires_at' => Carbon::parse($subscription->current_period_end)->toDateString(),
+        ]);
             }
         } catch (\UnexpectedValueException $e) {
             // Invalid payload

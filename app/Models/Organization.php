@@ -12,6 +12,7 @@ class Organization extends Model
     use HasFactory, SoftDeletes;
     protected $fillable = [
         'organization_type',
+        'cid_stripe',
         'address',
         'contact_phone',
         'contact_email',

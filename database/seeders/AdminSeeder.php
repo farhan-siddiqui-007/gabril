@@ -17,9 +17,9 @@ class AdminSeeder extends Seeder
     public function run()
     {
         // Create roles
-        $adminRole = Role::create(['name' => 'admin', 'guard_name' => 'api']);
-        $editorRole = Role::create(['name' => 'member', 'guard_name' => 'api']);
-        $viewerRole = Role::create(['name' => 'group_admin', 'guard_name' => 'api']);
+        $adminRole = Role::create(['name' => 'admin']);
+        $editorRole = Role::create(['name' => 'member']);
+        $viewerRole = Role::create(['name' => 'group_admin']);
 
         // Get all permissions
         $permissions = Permission::all();

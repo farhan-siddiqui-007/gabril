@@ -54,7 +54,7 @@ class User extends Authenticatable
     // protected $casts = [
     //     'email_verified_at' => 'datetime',
     // ];
-    public function role_id()
+    public function getRoleIdAttribute()
     {
         $role = $this->roles()->first();;
         return $role ? $role->id : null;

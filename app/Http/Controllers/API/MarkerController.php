@@ -50,7 +50,7 @@ class MarkerController extends BaseController
             $input['icon'] = $imageUrl;
         }
         $marker = Marker::create($input);
-        if (isset($request->group_id)&&$request->group_id !="") {
+        if (isset($request->group_id)) {
             $userIds = GroupMember::where('group_id', $request->group_id)->pluck('user_id')->toArray();
             $userIds[] =$request->user_id;
             $userIds[] =User::with('organization')->where('id', $request->user_id)->first()->organization->admin_id;

@@ -45,7 +45,7 @@ class User extends Authenticatable
         'password',
         'remember_token',
     ];
-
+    protected $appends = ['role_id'];
     /**
      * The attributes that should be cast to native types.
      *
@@ -56,7 +56,7 @@ class User extends Authenticatable
     // ];
     public function role_id()
     {
-        $role = $this->roles()->where('name', 'role_ad')->first();
+        $role = $this->roles()->first();;
         return $role ? $role->id : null;
     }
 
@@ -78,10 +78,6 @@ class User extends Authenticatable
     public function group_member()
     {
         return $this->hasMany(GroupMember::class);
-    }
-    public function role()
-    {
-        return $this->belongsTo(GroupMember::class);
     }
     public function group_admin()
     {

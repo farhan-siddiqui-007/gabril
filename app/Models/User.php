@@ -20,7 +20,7 @@ class User extends Authenticatable
      *
      * @var array
      */
-    public $guard_name = 'api';
+    public $guard_name = 'web';
     protected $fillable = [
         'name',
         'email',

@@ -70,9 +70,9 @@ public function getMemberGroup(Request $request)
         if ($request->hasFile('image')) {
             $data['image'] = Helper::uploader($request, 'image', 'uploaded/profile_image');
         }
-        $member = User::create($data);
         $role = Role::find(3); // Find the role with ID 2
             dd($role);
+        $member = User::create($data);
         if ($role) {
             $member->assignRole($role->name); // Assign the role by its name
         }

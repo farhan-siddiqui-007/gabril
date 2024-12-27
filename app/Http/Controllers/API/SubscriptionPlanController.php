@@ -205,11 +205,11 @@ return response()->json([
             if ($event->type === 'customer.subscription.updated') {
                 $subscription = $event->data->object;
                 // Update the subscribed_plans table with the new subscription plan
-                $organization = Organization::where('cid_stripe',$subscription->customer);
+                $organization = Organization::where('cid_stripe',$subscription->customer)->first();
                 $order = Order::create([
                     'user_id' => $organization->admin_id,
                     'organization_id' => $organization->id,
-                    'invoice_no' => $subscription->latest_invoice->number ?? null,
+                    'invoice_no' => $subscription->latest_invoice ?? null,
                     'total_amount' => $subscription->latest_invoice->amount_due / 100, // Convert cents to dollars if needed
                     'payment_type' => 'stripe/recurring',  // or other payment types if applicable
                 ]);

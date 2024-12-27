@@ -5,6 +5,7 @@ namespace App\Http\Controllers\API;
 use App\Models\GroupMember;
 use App\Models\Group;
 use App\Models\GroupInvite;
+use App\Models\User;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Validator;

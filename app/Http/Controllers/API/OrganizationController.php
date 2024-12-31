@@ -76,7 +76,7 @@ class OrganizationController extends BaseController
             ]);
             $role = Role::find(1); // Find the role with ID 2
             if ($role) {
-                $member->assignRole($role->name); // Assign the role by its name
+                $user->assignRole($role->name); // Assign the role by its name
             }
             // 2. Create the organization with all the data
             $organization = Organization::create([

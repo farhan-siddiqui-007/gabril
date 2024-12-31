@@ -30,11 +30,6 @@ class RegistrationCheckController extends Controller
         $user = User::firstWhere('email', $passwordReset->email);
         if ($user) {
         $user->update(['email_verified_at' => now()]);
-        }else {
-            return response()->json([
-                'success' => false,
-                'errors' =>  "User not found"
-            ], 404);
         }
         // // delete current code
         $passwordReset->delete();

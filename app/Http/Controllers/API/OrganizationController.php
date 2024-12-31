@@ -100,6 +100,7 @@ class OrganizationController extends BaseController
             // Commit the transaction
             DB::commit();
             $data['user'] = $user;
+            $data['permissions']  = $role->permissions()->pluck('name')->toArray() ?? [];
             $data['token'] =  $user->createToken('MyApp')->accessToken;
             $data['organization'] = $organization;
             // $data['user'] =$organization->admin();

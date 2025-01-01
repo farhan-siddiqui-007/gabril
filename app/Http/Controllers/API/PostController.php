@@ -40,13 +40,15 @@ class PostController extends BaseController
         $authUserId =$request->user_id ?$request->user_id : null;
 
         $post = Post::withCount(['likes', 'comments'])
-            ->with('user')
+            ->with([
+                'user',
+                'likes' => function ($query) {
+                    $query->with('user');
+                }
+            ])
             ->where('id', ">", $request->post_id)
             ->latest()
-            ->get()
-            ->each(function ($post) use ($authUserId) {
-                $post->liked = $authUserId ? $post->likes->contains('user_id', $authUserId) : false;
-            });
+            ->get();
         //  $post=Post::withCount(['likes', 'comments'])->with('user')->get();
         return $this->sendResponse($post, 'Posts retrieved successfully.');
     }

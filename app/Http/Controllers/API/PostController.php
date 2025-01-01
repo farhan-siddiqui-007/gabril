@@ -34,7 +34,7 @@ class PostController extends BaseController
         //  $post=Post::withCount(['likes', 'comments'])->with('user')->get();
         return $this->sendResponse($post, 'Posts retrieved successfully.');
     }
-    public function reload(Request $request)
+    public function reload_data(Request $request)
     {
 
         // $authUserId =$request->user_id ?$request->user_id : null;

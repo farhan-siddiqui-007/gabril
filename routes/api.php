@@ -36,7 +36,7 @@ Route::post('register', [AuthController::class, 'register']);
 Route::post('login', [AuthController::class, 'login']);
 
 Route::get('/posts/{post}', [PostController::class, 'show']);
-Route::get('/posts/reload', [PostController::class, 'reload']);
+Route::get('/posts/reload/data', [PostController::class, 'reload_data']);
 Route::post('/posts/{post}', [PostController::class, 'update']);
 Route::get('/posts', [PostController::class, 'index']);
 Route::get('posts/{post}/comments',[CommentController::class,'index'])->name('comments.index');

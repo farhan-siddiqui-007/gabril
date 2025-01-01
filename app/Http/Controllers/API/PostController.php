@@ -19,8 +19,30 @@ class PostController extends BaseController
 
         $authUserId =$request->user_id ?$request->user_id : null;
 
+        $limit = $request->input('limit', 10);  // Default limit 10
+        $offset = $request->input('offset', 0); // Default offset 0
+
         $post = Post::withCount(['likes', 'comments'])
             ->with('user')
+            ->skip($offset)
+            ->take($limit)
+            ->latest()
+            ->get()
+            ->each(function ($post) use ($authUserId) {
+                $post->liked = $authUserId ? $post->likes->contains('user_id', $authUserId) : false;
+            });
+        //  $post=Post::withCount(['likes', 'comments'])->with('user')->get();
+        return $this->sendResponse($post, 'Posts retrieved successfully.');
+    }
+    public function reload(Request $request)
+    {
+
+        $authUserId =$request->user_id ?$request->user_id : null;
+
+        $post = Post::withCount(['likes', 'comments'])
+            ->with('user')
+            ->where('id', ">", $request->post_id)
+            ->latest()
             ->get()
             ->each(function ($post) use ($authUserId) {
                 $post->liked = $authUserId ? $post->likes->contains('user_id', $authUserId) : false;
@@ -39,7 +61,7 @@ class PostController extends BaseController
  *     @OA\RequestBody(
  *         required=true,
  *         @OA\MediaType(
- *             mediaType="multipart/form-data",
+ *             mediaType="multipart/form-data",id
  *             @OA\Schema(
  *                 @OA\Property(
  *                     property="title",
@@ -103,7 +125,7 @@ class PostController extends BaseController
         // Define validation rules based on post_type
         $validationRules = [
             'title' => 'required|string|max:255',
-            'content' => 'required|string',
+         //   'content' => 'required|string',
         ];
 
         if ($input['post_type'] == 'video') {
@@ -137,7 +159,7 @@ class PostController extends BaseController
             $videoUrl = $imageUrl = null; // If no video or image is uploaded
         }
         $user = Auth::user();
-       $post = Post::create([
+       $post_Data = Post::create([
             'content' => $request->content,
             'title' => $request->title,
             'user_id' => $user->id,
@@ -145,6 +167,13 @@ class PostController extends BaseController
             'video_url'=>  $videoUrl,
             'post_type'=>$request->post_type,
         ]);
+        $post = Post::withCount(['likes', 'comments'])
+            ->with('user')
+            ->where('id', $post_Data->id)
+            ->first()
+            ->each(function ($post) use ($authUserId) {
+                $post->liked = $authUserId ? $post->likes->contains('user_id', $authUserId) : false;
+            });
         return $this->sendResponse($post, 'Post created successfully.');
     }
      /**
@@ -275,7 +304,7 @@ class PostController extends BaseController
                 // Define validation rules based on post_type
         $validationRules = [
             'title' => 'required|string|max:255',
-            'content' => 'required|string',
+           // 'content' => 'required|string',
         ];
 
         if ($input['post_type'] == 'video') {

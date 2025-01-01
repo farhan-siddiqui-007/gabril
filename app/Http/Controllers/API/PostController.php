@@ -170,12 +170,13 @@ class PostController extends BaseController
             'post_type'=>$request->post_type,
         ]);
         $post = Post::withCount(['likes', 'comments'])
-            ->with('user')
-            ->where('id', $post_Data->id)
-            ->first()
-            ->each(function ($post) use ($authUserId) {
-                $post->liked = $authUserId ? $post->likes->contains('user_id', $authUserId) : false;
-            });
+        ->with([
+            'user',
+            'likes' => function ($query) {
+                $query->with('user');
+            }
+        ])->where('id', $post_Data->id)
+            ->first();
         return $this->sendResponse($post, 'Post created successfully.');
     }
      /**

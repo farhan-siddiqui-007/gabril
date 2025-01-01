@@ -50,7 +50,7 @@ class PostController extends BaseController
             ->latest()
             ->get();
         //  $post=Post::withCount(['likes', 'comments'])->with('user')->get();
-        return $this->sendResponse($post, 'Posts retrieved successfully.');
+        return $this->sendResponse($post, 'Posts data retrieved successfully.');
     }
     /**
 

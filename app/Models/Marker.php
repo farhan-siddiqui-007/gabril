@@ -40,4 +40,11 @@ class Marker extends Model
         return $this->hasMany(MarkerHazard::class);
     }
 
+    public function getIconAttribute($value)
+    {
+        if ($value) {
+            return asset('storage/' . $value); // or any custom path logic
+        }
+        return null;
+    }
 }

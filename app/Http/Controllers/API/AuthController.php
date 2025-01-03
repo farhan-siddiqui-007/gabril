@@ -231,8 +231,9 @@ class AuthController extends Controller
          // Generate access token upon successful login
         $success['token'] = auth()->user()->createToken('authToken')->accessToken;
         $success['user'] = auth()->user() ?? [];
-        if (auth()->user()->organization_id== null)
-        {        $success['organization'] = auth()->user()->organization ?? [];
+        if (auth()->user()->organization_id!= null)
+        {
+        $success['organization'] = auth()->user()->organization ?? [];
         $success['organization']['plan_name'] = SubscriptionPlan::where("plan_product_id",$success['organization']->plan_id)->first()->name ?? "";
 
         $success['user_id'] = auth()->user()->id ?? "";

@@ -14,7 +14,7 @@ class AddColumnStatusInTodoMarkersTable extends Migration
     public function up()
     {
         Schema::table('marker_todo', function (Blueprint $table) {
-            $table->string('status')->nullable();
+            $table->string('status')->nullable()->default(0)->after('name');;
         });
     }
 

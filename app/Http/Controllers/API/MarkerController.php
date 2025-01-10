@@ -216,7 +216,7 @@ class MarkerController extends BaseController
         $markerTodo = MarkerTodo::create([
             'user_id' =>$input['user_id'],
             'name' => $hazardId,
-            'status' => $status[$key],
+            // 'status' => $status[$key],
             'marker_id'=> $input['marker_id']
         ]);
     }

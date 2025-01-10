@@ -334,7 +334,7 @@ class MarkerController extends BaseController
     {
         $validator = Validator::make($input,[
            // 'marker_id' => 'required|integer',
-            'todo_id' => 'required|integer',
+            'todo_id' => 'required|string',
             'status' => 'required|string',
         ]);
         if($validator->fails()){

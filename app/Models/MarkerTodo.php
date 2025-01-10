@@ -10,7 +10,7 @@ class MarkerTodo extends Model
 {
     use HasFactory, SoftDeletes;
     protected $table = "marker_todo";
-    protected $fillable = ['marker_id', 'user_id', 'name'];
+    protected $fillable = ['marker_id', 'user_id','status', 'name'];
 
     public function marker()
     {

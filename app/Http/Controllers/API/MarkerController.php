@@ -18,7 +18,9 @@ use App\Models\MarkerTodo;
 use App\Models\MarkerNote;
 use App\Models\MarkerLink;
 use App\Helpers\Helper;
-
+use App\Imports\MarkersImport;
+use Maatwebsite\Excel\Facades\Excel;
+use Maatwebsite\Excel\Validators\ValidationException;
 
 
 
@@ -207,12 +209,14 @@ class MarkerController extends BaseController
         }
        // $marker = Marker::findOrFail($markerId);
        $hazardIds = explode(',', $input['name']);
+       $status = explode(',', $input['status']);
 
        // Create a new Hazard for each hazard_id
-       foreach ($hazardIds as $hazardId) {
+       foreach ($hazardIds as $key => $hazardId) {
         $markerTodo = MarkerTodo::create([
             'user_id' =>$input['user_id'],
             'name' => $hazardId,
+            'status' => $status[$key],
             'marker_id'=> $input['marker_id']
         ]);
     }
@@ -339,17 +343,17 @@ class MarkerController extends BaseController
        // $marker = Marker::findOrFail($markerId);
      //  $hazardIds = explode(',', $input['name']);
 
+     $todo_ids = explode(',', $input['todo_id']);
+     $status = explode(',', $input['status']);
        // Create a new Hazard for each hazard_id
-       //foreach ($hazardIds as $hazardId) {
-        $markerTodo = MarkerTodo::where('id',$input['id'])
-            ->where('user_id',$input['user_id'])
-            ->where('marker_id',$input['marker_id'])
+       foreach ($todo_ids as  $key => $todo_id) {
+        $markerTodo = MarkerTodo::where('id',$todo_id)
            ->update([
-            'name'=> $input['name']
+            'status'=> $status[$key]
         ]);
-   // }
+   }
 
-        return $this->sendResponse('','Marker  Todo updated');
+        return $this->sendResponse($markerTodo,'Marker  Todo updated');
 
     }
 
@@ -474,5 +478,29 @@ class MarkerController extends BaseController
             return $this->sendResponse($markers,'MarkerLink retrieved successfully');
         }
     }
+    public function importPost()
+	{
+
+		$validator = Validator::make(request()->only('file'),
+			[
+				'file' => 'required | mimes:csv, xls,xlsx|max:20120'
+			]);
+		if ($validator->fails())
+		{
+			return $this->sendError('Validation Error.', $validator->errors());
+		}
+		try
+		{
+			Excel::queueImport(new MarkersImport(), request()->file('file'));
+		} catch (ValidationException $e)
+		{
+			$failures = $e->failures();
+
+            return $this->sendError('Validation Error.', $failures);
+		}
+        return $this->sendResponse($tempmarkers,'Temp Marker retrieved successfully');
+
+
+	}
 
 }

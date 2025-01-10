@@ -209,7 +209,7 @@ class MarkerController extends BaseController
         }
        // $marker = Marker::findOrFail($markerId);
        $hazardIds = explode(',', $input['name']);
-       $status = explode(',', $input['status']);
+    //    $status = explode(',', $input['status']);
 
        // Create a new Hazard for each hazard_id
        foreach ($hazardIds as $key => $hazardId) {

@@ -121,6 +121,7 @@ Route::middleware('auth:api')->group( function () {
 
 // Create a marker
 Route::post('markers', [MarkerController::class, 'store']);
+Route::post('import/markers/data', [MarkerController::class, 'importMarker']);
 
 // Retrieve all markers
 Route::get('markerslist', [MarkerController::class, 'index']);

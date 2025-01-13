@@ -17,11 +17,11 @@ use App\Models\GroupMember;
 use App\Models\MarkerTodo;
 use App\Models\MarkerNote;
 use App\Models\MarkerLink;
+use App\Models\TempData;
 use App\Helpers\Helper;
-use App\Imports\MarkersImport;
 use Maatwebsite\Excel\Facades\Excel;
 use Maatwebsite\Excel\Validators\ValidationException;
-
+use App\Imports\MarkersImport;
 
 
 class MarkerController extends BaseController
@@ -478,29 +478,30 @@ class MarkerController extends BaseController
             return $this->sendResponse($markers,'MarkerLink retrieved successfully');
         }
     }
-    public function importPost()
+    public function importMarker(Request $request)
 	{
-
-		$validator = Validator::make(request()->only('file'),
-			[
-				'file' => 'required | mimes:csv, xls,xlsx|max:20120'
-			]);
+        $validator = Validator::make(request()->only('file', 'organization_id'), [
+            'file' => 'required|mimes:csv,txt,xls,xlsx',
+            'organization_id' => 'required|exists:organizations,id',
+        ]);
 		if ($validator->fails())
 		{
 			return $this->sendError('Validation Error.', $validator->errors());
 		}
+        $fileMimeType = $request->file('file')->getMimeType();
+// dd($fileMimeType);
 		try
 		{
-			Excel::queueImport(new MarkersImport(), request()->file('file'));
+            $organizationId = request()->input('organization_id');
+            // Excel::queueImport(new MarkersImport($organizationId), request()->file('file'));
+            Excel::import(new MarkersImport($organizationId), request()->file('file'));
+            $tempmarkers = TempData::all();
 		} catch (ValidationException $e)
 		{
 			$failures = $e->failures();
-
             return $this->sendError('Validation Error.', $failures);
 		}
         return $this->sendResponse($tempmarkers,'Temp Marker retrieved successfully');
-
-
 	}
 
 }

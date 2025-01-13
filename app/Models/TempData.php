@@ -11,7 +11,9 @@ class TempData extends Model
     protected $fillable = [
         'marker_title',
         'hazard_id',
+        'hazard_name',
         'internal_id',
+        'organization_id',
         'color',
         'longitude',
         'latitude',
@@ -20,6 +22,10 @@ class TempData extends Model
         'group_id_1',
         'group_id_2',
         'group_id_3',
+        'group_name_1',
+        'group_name_2',
+        'group_name_3',
+        'status',
         'extra'
     ];// Relationships
 

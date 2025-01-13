@@ -55,20 +55,28 @@ WithValidation
 
             // Prepare marker data
             $markerData = [
+                'organization_id'=> $this->organizationId,
                 'marker_title' => $row['marker_name'],
-                'marker_title' => $row['marker_name'],
-                'hazard_id' => $hazardId,
+                'hazard_id' =>$hazardId,
+                'hazard_name' => $row['marker_type'],
                 'internal_id' => $row['internal_id'],
-                'color' => $row['color'], // Adjust column name if needed
+                'color' => $row['color'],
                 'longitude' => $row['longitude'],
                 'latitude' => $row['latitude'],
                 'proximity' => $row['proximity'],
                 'description' => $row['description'],
+                'group_name_1' => $row['1st_group'],
+                'group_name_2' => $row['2nd_group'],
+                'group_name_3' => $row['3rd_group'],
                 'group_id_1' => $groupId1,
                 'group_id_2' => $groupId2,
                 'group_id_3' => $groupId3,
-                'extra' => $this->organizationId,
+                'status' => 0,
+                'extra' => null,
             ];
+            if ($hazardId != null && $groupId1 != null && $groupId2 != null && $groupId3!= null) {
+                $markerData['status']= 1;
+            }
             // Save marker to the TempData table
             TempData::create($markerData);
         }
@@ -103,6 +111,9 @@ WithValidation
     protected function getGroupId($groupName)
     {
         if ($groupName && strtoupper($groupName) !== "NONE") {
+            if (strtoupper($groupName) !== "ALL") {
+                return '0';
+            }
             $group = Group::where('name', 'like', '%' . $groupName . '%')
                 ->where('organization_id', $this->organizationId)
                 ->select('id')
@@ -111,7 +122,7 @@ WithValidation
                 return $group ? $group->id : null;
         }
 
-        return null;
+        return "NONE";
     }
 
     /**

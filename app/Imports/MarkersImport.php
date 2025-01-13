@@ -111,7 +111,7 @@ WithValidation
     protected function getGroupId($groupName)
     {
         if ($groupName && strtoupper($groupName) !== "NONE") {
-            if (strtoupper($groupName) !== "ALL") {
+            if (strtoupper($groupName) === "ALL") {
                 return '0';
             }
             $group = Group::where('name', 'like', '%' . $groupName . '%')

@@ -22,7 +22,8 @@ use App\Helpers\Helper;
 use Maatwebsite\Excel\Facades\Excel;
 use Maatwebsite\Excel\Validators\ValidationException;
 use App\Imports\MarkersImport;
-
+use Intervention\Image\Facades\Image;
+use Intervention\Image\Facades\Image\ImageManager;
 
 class MarkerController extends BaseController
 {
@@ -54,30 +55,13 @@ class MarkerController extends BaseController
         if ($request->hasFile('icon')) {
             $image = $request->file('icon');
             $imageName = time() . '.' . $image->getClientOriginalExtension();
-            $destinationPath = public_path('images/' . $imageName);
-            // Get the file extension
-            $extension = strtolower($image->getClientOriginalExtension());
-            // Only process JPEG and PNG images
-            if (in_array($extension, ['jpeg', 'jpg', 'png'])) {
-                // Load the image
-                if ($extension === 'jpeg' || $extension === 'jpg') {
-                    $sourceImage = imagecreatefromjpeg($image->getPathname());
-                    // Compress and save the JPEG image
-                    imagejpeg($sourceImage, $destinationPath, 75); // Save JPEG with 75% quality
-                } elseif ($extension === 'png') {
-                    $sourceImage = imagecreatefrompng($image->getPathname());
-                    // Preserve transparency for PNG
-                    imagealphablending($sourceImage, false);
-                    imagesavealpha($sourceImage, true);
-                    // Compress and save the PNG image
-                    imagepng($sourceImage, $destinationPath, 6); // Save PNG with medium compression
-                }
-                // Free memory
-                imagedestroy($sourceImage);
-            } else {
-                // For unsupported formats, save as-is
-                $image->move(public_path('images'), $imageName);
-            }
+
+            // Create and compress the image
+            $img = Image::make($image->getRealPath())->encode('jpg', 75);  // Adjust quality as needed
+
+            // Save the image to the public/images folder
+            $img->save(public_path('images/' . $imageName));
+
             // Generate the full URL
             $imageUrl = url('images/' . $imageName);
             $input['icon'] = $imageUrl;

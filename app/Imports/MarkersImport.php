@@ -41,11 +41,18 @@ WithValidation
      */
     public function collection(Collection $rows)
     {
+
+         // Debugging: Log the rows instead of dd()
+    // \Log::info("Rows Data:", $rows->toArray()); // This will log the data for inspection
+
         foreach ($rows as $index => $row) {
             if ($this->isRowEmpty($row)) {
+                // \Log::info( $row);
                 continue;
             }
 
+            // \Log::info( "row");
+            // \Log::info( $row);
             // Validate and retrieve hazard and group IDs
             $hazardId = $this->getHazardId($row['marker_type']);
             $groupId1 = $this->getGroupId($row['1st_group']);

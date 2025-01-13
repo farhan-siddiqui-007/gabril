@@ -22,7 +22,6 @@ use App\Helpers\Helper;
 use Maatwebsite\Excel\Facades\Excel;
 use Maatwebsite\Excel\Validators\ValidationException;
 use App\Imports\MarkersImport;
-use Intervention\Image\Facades\Image;
 
 class MarkerController extends BaseController
 {
@@ -47,36 +46,26 @@ class MarkerController extends BaseController
             $image = $request->file('icon');
             $imageName = time() . '.' . $image->getClientOriginalExtension();
             $image->move(public_path('images'), $imageName);
-
             // Generate the full URL
             $imageUrl = url('images/' . $imageName);
             $input['icon'] = $imageUrl;
         }
-        // \Log::info( "1row",$input);
-        if ($request->hasFile('icon')) {
-            \Log::info( "1row");
-            try {
-                $image = $request->file('icon');
-                $imageName = time() . '.' . $image->getClientOriginalExtension();
+        // Controller Code
+        // if ($request->hasFile('icon')) {
+        //     $image = $request->file('icon');
+        //     $imageName = time() . '.' . $image->getClientOriginalExtension();
+        //     $destinationPath = public_path('images/' . $imageName);
 
-                // Create and compress the image
-                $img = Image::make($image->getRealPath())->encode('jpg', 75);  // Adjust quality as needed
+        //     // Move the uploaded file to a temporary location
+        //     $tempPath = $image->getRealPath();
 
-                // Save the image to the public/images folder
-                $img->save(public_path('images/' . $imageName));
+        //     // Compress the image
+        //     $this->compressImage($tempPath, $destinationPath, 75); // 75 is the quality level (adjust as needed)
 
-                // Generate the full URL
-                $imageUrl = url('images/' . $imageName);
-                $input['icon'] = $imageUrl;
-
-            } catch (\Exception $e) {
-                // Log the error for debugging
-                \Log::error('Image processing failed: ' . $e->getMessage());
-
-                // Return a user-friendly error message
-                return back()->withErrors(['icon' => 'Failed to process the image. Please try again.']);
-            }
-        }
+        //     // Generate the full URL
+        //     $imageUrl = url('images/' . $imageName);
+        //     $input['icon'] = $imageUrl;
+        // }
         // \Log::info( "row");
         // dd($input);
         $marker = Marker::create($input);
@@ -90,7 +79,32 @@ class MarkerController extends BaseController
     return $this->sendResponse($marker,'Marker Saved');
        // return response()->json($marker, 201);
     }
+    function compressImage($source, $destination, $quality) {
+        // Get image info
+        $imageInfo = getimagesize($source);
+        $mime = $imageInfo['mime'];
 
+        // Create a new image from file based on mime type
+        switch ($mime) {
+            case 'image/jpeg':
+                $image = imagecreatefromjpeg($source);
+                break;
+            case 'image/png':
+                $image = imagecreatefrompng($source);
+                break;
+            case 'image/gif':
+                $image = imagecreatefromgif($source);
+                break;
+            default:
+                throw new Exception('Unsupported image type.');
+        }
+
+        // Save the image with the specified quality
+        imagejpeg($image, $destination, $quality);
+
+        // Free memory
+        imagedestroy($image);
+    }
     // Retrieve all markers
     public function index(Request $request)
     {    $latitude=isset($request->lat) ? $request->lat:'';

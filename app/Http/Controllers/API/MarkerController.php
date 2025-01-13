@@ -42,30 +42,30 @@ class MarkerController extends BaseController
         if($validator->fails()){
             return $this->sendError('Validation Error.', $validator->errors());
         }
-        if ($request->hasFile('icon')) {
-            $image = $request->file('icon');
-            $imageName = time() . '.' . $image->getClientOriginalExtension();
-            $image->move(public_path('images'), $imageName);
-            // Generate the full URL
-            $imageUrl = url('images/' . $imageName);
-            $input['icon'] = $imageUrl;
-        }
-        // Controller Code
         // if ($request->hasFile('icon')) {
         //     $image = $request->file('icon');
         //     $imageName = time() . '.' . $image->getClientOriginalExtension();
-        //     $destinationPath = public_path('images/' . $imageName);
-
-        //     // Move the uploaded file to a temporary location
-        //     $tempPath = $image->getRealPath();
-
-        //     // Compress the image
-        //     $this->compressImage($tempPath, $destinationPath, 75); // 75 is the quality level (adjust as needed)
-
+        //     $image->move(public_path('images'), $imageName);
         //     // Generate the full URL
         //     $imageUrl = url('images/' . $imageName);
         //     $input['icon'] = $imageUrl;
         // }
+        // Controller Code
+        if ($request->hasFile('icon')) {
+            $image = $request->file('icon');
+            $imageName = time() . '.' . $image->getClientOriginalExtension();
+            $destinationPath = public_path('images/' . $imageName);
+
+            // Move the uploaded file to a temporary location
+            $tempPath = $image->getRealPath();
+
+            // Compress the image
+            $this->compressImage($tempPath, $destinationPath, 75); // 75 is the quality level (adjust as needed)
+
+            // Generate the full URL
+            $imageUrl = url('images/' . $imageName);
+            $input['icon'] = $imageUrl;
+        }
         // \Log::info( "row");
         // dd($input);
         $marker = Marker::create($input);

@@ -41,11 +41,10 @@ WithValidation
      */
     public function collection(Collection $rows)
     {
-         // Debugging: Log the rows instead of dd()
-    // \Log::info("Rows Data:", $rows->toArray()); // This will log the data for inspection
-
         foreach ($rows as $index => $row) {
-            // \Log::info("Processing Row {$index}", $row->toArray());
+            if ($this->isRowEmpty($row)) {
+                continue;
+            }
 
             // Validate and retrieve hazard and group IDs
             $hazardId = $this->getHazardId($row['marker_type']);
@@ -125,6 +124,12 @@ WithValidation
         return "NONE";
     }
 
+    protected function isRowEmpty($row)
+    {
+        return empty(array_filter($row->toArray(), function ($value) {
+            return !is_null($value) && $value !== '';
+        }));
+    }
     /**
      * Define the validation rules for the rows.
      *

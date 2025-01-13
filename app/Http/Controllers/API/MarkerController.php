@@ -23,7 +23,6 @@ use Maatwebsite\Excel\Facades\Excel;
 use Maatwebsite\Excel\Validators\ValidationException;
 use App\Imports\MarkersImport;
 use Intervention\Image\Facades\Image;
-use Intervention\Image\Facades\Image\ImageManager;
 
 class MarkerController extends BaseController
 {
@@ -35,6 +34,7 @@ class MarkerController extends BaseController
             'user_id'   => 'required|exists:users,id', // Ensure user_id exists in the users table
             'lat'       => 'required',
             'long'      => 'required',
+            // 'icon' => 'nullable|file|image|mimes:jpeg,png,jpg,gif|max:2048',
        //     'flag_lat'  => 'required|boolean',
        //     'flag_long' => 'required|boolean',
             'color'     => 'required|string',
@@ -43,29 +43,42 @@ class MarkerController extends BaseController
         if($validator->fails()){
             return $this->sendError('Validation Error.', $validator->errors());
         }
-        // if ($request->hasFile('icon')) {
-        //     $image = $request->file('icon');
-        //     $imageName = time() . '.' . $image->getClientOriginalExtension();
-        //     $image->move(public_path('images'), $imageName);
-
-        //     // Generate the full URL
-        //     $imageUrl = url('images/' . $imageName);
-        //     $input['icon'] = $imageUrl;
-        // }
         if ($request->hasFile('icon')) {
             $image = $request->file('icon');
             $imageName = time() . '.' . $image->getClientOriginalExtension();
-
-            // Create and compress the image
-            $img = Image::make($image->getRealPath())->encode('jpg', 75);  // Adjust quality as needed
-
-            // Save the image to the public/images folder
-            $img->save(public_path('images/' . $imageName));
+            $image->move(public_path('images'), $imageName);
 
             // Generate the full URL
             $imageUrl = url('images/' . $imageName);
             $input['icon'] = $imageUrl;
         }
+        // \Log::info( "1row",$input);
+        if ($request->hasFile('icon')) {
+            \Log::info( "1row");
+            try {
+                $image = $request->file('icon');
+                $imageName = time() . '.' . $image->getClientOriginalExtension();
+
+                // Create and compress the image
+                $img = Image::make($image->getRealPath())->encode('jpg', 75);  // Adjust quality as needed
+
+                // Save the image to the public/images folder
+                $img->save(public_path('images/' . $imageName));
+
+                // Generate the full URL
+                $imageUrl = url('images/' . $imageName);
+                $input['icon'] = $imageUrl;
+
+            } catch (\Exception $e) {
+                // Log the error for debugging
+                \Log::error('Image processing failed: ' . $e->getMessage());
+
+                // Return a user-friendly error message
+                return back()->withErrors(['icon' => 'Failed to process the image. Please try again.']);
+            }
+        }
+        // \Log::info( "row");
+        // dd($input);
         $marker = Marker::create($input);
         if (isset($request->group_id) && $request->group_id != 0) {
             $userIds = GroupMember::where('group_id', $request->group_id)->pluck('user_id')->toArray();

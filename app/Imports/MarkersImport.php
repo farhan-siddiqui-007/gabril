@@ -31,7 +31,6 @@ WithValidation
     public function __construct($organizationId)
     {
         $this->organizationId = $organizationId;
-        // \Log::info("Processing Row");
     }
 
     /**
@@ -41,18 +40,10 @@ WithValidation
      */
     public function collection(Collection $rows)
     {
-
-         // Debugging: Log the rows instead of dd()
-    // \Log::info("Rows Data:", $rows->toArray()); // This will log the data for inspection
-
         foreach ($rows as $index => $row) {
             if ($this->isRowEmpty($row)) {
-                // \Log::info( $row);
                 continue;
             }
-
-            // \Log::info( "row");
-            // \Log::info( $row);
             // Validate and retrieve hazard and group IDs
             $hazardId = $this->getHazardId($row['marker_type']);
             $groupId1 = $this->getGroupId($row['1st_group']);
@@ -97,8 +88,8 @@ WithValidation
     protected function getHazardId($hazardName)
     {
         if ($hazardName) {
-            $hazard = Hazard::where('name', 'like', '%' . $hazardName . '%')
-                // ->where('organization_id', $this->organizationId)
+            $value = str_replace(['_', '-'], ' ', $hazardName);
+            $hazard = Hazard::where('name', 'like', '%' . $value . '%')
                 ->select('id')
                 ->first();
                 return $hazard ? $hazard->id : null; // Use a standard null check
@@ -133,9 +124,15 @@ WithValidation
 
     protected function isRowEmpty($row)
     {
-        return empty(array_filter($row->toArray(), function ($value) {
-            return !is_null($value) && $value !== '';
-        }));
+        // Columns to check for emptiness
+    // $columnsToCheck = ['marker_type', '1st_group', '2nd_group', '3rd_group'];
+    $columnsToCheck = ['marker_name','marker_type','internal_id','color','longitude','latitude','proximity','description','1st_group','2nd_group','3rd_group',];
+    return empty(array_filter($columnsToCheck, function ($key) use ($row) {
+        return isset($row[$key]) && !is_null($row[$key]) && $row[$key] !== '';
+    }));
+        // return empty(array_filter($row->toArray(), function ($value) {
+        //     return !is_null($value) && $value !== '';
+        // }));
     }
     /**
      * Define the validation rules for the rows.

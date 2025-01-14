@@ -208,7 +208,6 @@ class AuthController extends Controller
          if ($validator->fails()) {
              return response()->json(['errors' => $validator->errors()], 422);
          }
-
          // Attempt to log the user in with credentials
          $credentials = $request->only('email', 'password');  // Extract email and password
          if (!auth()->attempt($credentials)) {
@@ -224,6 +223,12 @@ class AuthController extends Controller
                  'errors' => ["As an individual account holder, web access is currently unavailable. Please use our mobile application for all services."]
              ], 422);
          }
+          // If it's a web login and web access is restricted
+          if (auth()->user()->status == 0) {
+            return response()->json([
+                'errors' => ["You don't have access for login, your organization head."]
+            ], 422);
+        }
         // Update last login time and IP address
         auth()->user()->last_login_date = now()->toDateTimeString();
         auth()->user()->last_device  = $request->device_name ?? $request->ip();

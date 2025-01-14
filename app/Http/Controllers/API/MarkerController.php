@@ -531,7 +531,6 @@ class MarkerController extends BaseController
 			return $this->sendError('Validation Error.', $validator->errors());
 		}
         $fileMimeType = $request->file('file')->getMimeType();
-// dd($fileMimeType);
 		try
 		{
             $organizationId = request()->input('organization_id');
@@ -545,5 +544,24 @@ class MarkerController extends BaseController
 		}
         return $this->sendResponse($tempmarkers,'Temp Marker retrieved successfully');
 	}
-
+    public function tempDataUpdate(Request $request)
+	{
+        $validator = Validator::make(request()->only('status', 'organization_id'), [
+            'status' => 'required',
+            'organization_id' => 'required|exists:organizations,id',
+        ]);
+		if ($validator->fails())
+		{
+			return $this->sendError('Validation Error.', $validator->errors());
+		}
+        $organizationId = request()->input('organization_id');
+        $status = request()->input('status');
+        $tempmarkers = TempData::where('organization_id',$organizationId);
+        if ($status == 1) {
+            $tempmarkers = $tempmarkers->get();
+            return $this->sendResponse($tempmarkers,'Temp Marker deleted successfully');
+        }
+        $tempmarkers = $tempmarkers->delete();
+        return $this->sendResponse($tempmarkers,'Temp Marker deleted successfully');
+	}
 }

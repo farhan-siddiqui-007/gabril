@@ -44,12 +44,14 @@ WithValidation
             if ($this->isRowEmpty($row)) {
                 continue;
             }
-            // Validate and retrieve hazard and group IDs
-            $hazardId = $this->getHazardId($row['marker_type']);
-            $groupId1 = $this->getGroupId($row['1st_group']);
-            $groupId2 = $this->getGroupId($row['2nd_group']);
-            $groupId3 = $this->getGroupId($row['3rd_group']);
+            $error = [];
 
+            $hazardId = $this->getHazardId($row['marker_type'], $error);
+            $groupId1 = $this->getGroupId($row['1st_group'], $error);
+            $groupId2 = $this->getGroupId($row['2nd_group'], $error);
+            $groupId3 = $this->getGroupId($row['3rd_group'], $error);
+            // Convert error array to JSON string
+            $errorJson = !empty($error) ? json_encode($error) : null;
             // Prepare marker data
             $markerData = [
                 'organization_id'=> $this->organizationId,
@@ -69,9 +71,9 @@ WithValidation
                 'group_id_2' => $groupId2,
                 'group_id_3' => $groupId3,
                 'status' => 0,
-                'extra' => null,
+                'extra' => $errorJson,
             ];
-            if ($hazardId != null && $groupId1 != null && $groupId2 != null && $groupId3!= null) {
+            if (count($error) == 0) {
                 $markerData['status']= 1;
             }
             // Save marker to the TempData table
@@ -85,15 +87,22 @@ WithValidation
      * @param string|null $hazardName
      * @return int|null
      */
-    protected function getHazardId($hazardName)
+    protected function getHazardId($hazardName, &$error = [])
     {
         if ($hazardName) {
-            $value = str_replace(['_', '-'], ' ', strtolower($hazardName)); // Convert input to lowercase
-            $hazard = Hazard::whereRaw('LOWER(name) LIKE ?', ['%' . $value . '%']) // Use LOWER for database comparison
-                ->select('id')->first();
-            return $hazard ? $hazard->id : null; // Use a standard null check
+            $value = str_replace([' ',], '-', strtolower($hazardName)); // Convert to lowercase
+            $hazard = Hazard::whereRaw('LOWER(name) LIKE ?', ['%' . $value . '%'])
+                ->select('id')
+                ->first();
+
+            if (!$hazard) {
+                $error[] = "Hazard ID not found for marker type: " . $hazardName;
+            }
+
+            return $hazard ? $hazard->id : null;
         }
 
+        $error[] = "Hazard name is empty or null.";
         return null;
     }
 
@@ -103,32 +112,37 @@ WithValidation
      * @param string|null $groupName
      * @return int|null
      */
-    protected function getGroupId($groupName)
+    protected function getGroupId($groupName, &$error = [])
     {
-        if ($groupName && strtoupper($groupName) !== "NONE") {
-            if (strtoupper($groupName) === "ALL") {
-                return '0';
+        if ($groupName) {
+            $groupName = strtolower($groupName);
+            if ($groupName === "none") {
+                return null; // "None" groups are ignored
             }
-            $group = Group::whereRaw('LOWER(name) LIKE ?', ['%' . strtolower($groupName) . '%']) // Convert input to lowercase
+            if ($groupName === "all") {
+                return 0; // "All" groups are represented by ID 0
+            }
+            $group = Group::whereRaw('LOWER(name) LIKE ?', ['%' . $groupName . '%'])
                 ->where('organization_id', $this->organizationId)
                 ->select('id')
                 ->first();
+
+            if (!$group) {
+                $error[] = "Group ID not found for group: " . $groupName;
+            }
             return $group ? $group->id : null;
         }
-        return "NONE";
+        $error[] = "Group name is empty or null.";
+        return null;
     }
 
     protected function isRowEmpty($row)
     {
-        // Columns to check for emptiness
-    // $columnsToCheck = ['marker_type', '1st_group', '2nd_group', '3rd_group'];
+    // Columns to check for emptiness
     $columnsToCheck = ['marker_name','marker_type','internal_id','color','longitude','latitude','proximity','description','1st_group','2nd_group','3rd_group',];
     return empty(array_filter($columnsToCheck, function ($key) use ($row) {
         return isset($row[$key]) && !is_null($row[$key]) && $row[$key] !== '';
     }));
-        // return empty(array_filter($row->toArray(), function ($value) {
-        //     return !is_null($value) && $value !== '';
-        // }));
     }
     /**
      * Define the validation rules for the rows.

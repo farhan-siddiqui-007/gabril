@@ -546,20 +546,110 @@ class MarkerController extends BaseController
 	}
     public function tempDataUpdate(Request $request)
 	{
-        $validator = Validator::make(request()->only('status', 'organization_id'), [
+        $validator = Validator::make(request()->only('status', 'user_id', 'organization_id'), [
             'status' => 'required',
             'organization_id' => 'required|exists:organizations,id',
+            'user_id' => 'required|exists:users,id',
         ]);
 		if ($validator->fails())
 		{
 			return $this->sendError('Validation Error.', $validator->errors());
 		}
         $organizationId = request()->input('organization_id');
+        $userId = request()->input('user_id');
         $status = request()->input('status');
         $tempmarkers = TempData::where('organization_id',$organizationId);
         if ($status == 1) {
             $tempmarkers = $tempmarkers->get();
-            return $this->sendResponse($tempmarkers,'Temp Marker deleted successfully');
+            foreach ($tempmarkers as $tempmarker) {
+                if ($tempmarker->status ==0) {
+                    $tempmarker->delete();
+                    continue;
+                }
+                if ($tempmarker->group_id_1 ==0) {
+                    $groups = Group::where('organization_id', $this->organizationId)
+                    ->select('id')->get();
+                    foreach ($groups as $group) {
+                        $markerData = [
+                            'user_id' => $userId,
+                            'group_id' => $group->id,
+                            'internal_id' => $tempmarker->internal_id,
+                            'color' => $tempmarker->color,
+                            'long' => $tempmarker->longitude,
+                            'lat' => $tempmarker->latitude,
+                            'marker_title' => $tempmarker->marker_title,
+                            'status' => $tempmarker->status,
+                        ];
+                        $marker = Marker::create($markerData);
+
+                        // Create MarkerHazard (assuming it's related to markers)
+                        MarkerHazard::create([
+                            'marker_id' => $marker->id,
+                            'hazards_id' => $tempmarker->hazard_id,
+                            'user_id' => $userId,
+                        ]);
+                    }
+                }else {
+                    $markerData = [
+                        'user_id' => $userId,
+                        'group_id' => $tempmarker->group_id_1,
+                        'internal_id' => $tempmarker->internal_id,
+                        'color' => $tempmarker->color,
+                        'long' => $tempmarker->longitude,
+                        'lat' => $tempmarker->latitude,
+                        'marker_title' => $tempmarker->marker_title,
+                        'status' => $tempmarker->status,
+                    ];
+                    $marker = Marker::create($markerData);
+                    // Create MarkerHazard (assuming it's related to markers)
+                    MarkerHazard::create([
+                            'marker_id' => $marker->id,
+                            'hazards_id' => $tempmarker->hazard_id,
+                            'user_id' => $userId,
+                    ]);
+                    if ($tempmarker->group_id_2 !=null) {
+                        $markerData = [
+                            'user_id' => $userId,
+                            'group_id' => $tempmarker->group_id_2,
+                            'internal_id' => $tempmarker->internal_id,
+                            'color' => $tempmarker->color,
+                            'long' => $tempmarker->longitude,
+                            'lat' => $tempmarker->latitude,
+                            'marker_title' => $tempmarker->marker_title,
+                            'status' => $tempmarker->status,
+                        ];
+                        $marker = Marker::create($markerData);
+                        // Create MarkerHazard (assuming it's related to markers)
+                    MarkerHazard::create([
+                        'marker_id' => $marker->id,
+                        'hazards_id' => $tempmarker->hazard_id,
+                        'user_id' => $userId,
+                    ]);
+                    }
+                    if ($tempmarker->group_id_3 !=null) {
+                        $markerData = [
+                            'user_id' => $userId,
+                            'group_id' => $tempmarker->group_id_3,
+                            'internal_id' => $tempmarker->internal_id,
+                            'color' => $tempmarker->color,
+                            'long' => $tempmarker->longitude,
+                            'lat' => $tempmarker->latitude,
+                            'marker_title' => $tempmarker->marker_title,
+                            'status' => $tempmarker->status,
+                        ];
+                        $marker = Marker::create($markerData);
+                        // Create MarkerHazard (assuming it's related to markers)
+                    MarkerHazard::create([
+                        'marker_id' => $marker->id,
+                        'hazards_id' => $tempmarker->hazard_id,
+                        'user_id' => $userId,
+                    ]);
+                    }
+                }
+                    // Delete the temp marker
+                    $tempmarker->delete();
+            }
+            return $this->sendResponse($tempmarkers,'Markers have been imported successfully');
         }
         $tempmarkers = $tempmarkers->delete();
         return $this->sendResponse($tempmarkers,'Temp Marker deleted successfully');

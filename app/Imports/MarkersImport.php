@@ -88,12 +88,10 @@ WithValidation
     protected function getHazardId($hazardName)
     {
         if ($hazardName) {
-            $value = str_replace(['_', '-'], ' ', $hazardName);
-            $hazard = Hazard::where('name', 'like', '%' . $value . '%')
-                ->select('id')
-                ->first();
-                return $hazard ? $hazard->id : null; // Use a standard null check
-
+            $value = str_replace(['_', '-'], ' ', strtolower($hazardName)); // Convert input to lowercase
+            $hazard = Hazard::whereRaw('LOWER(name) LIKE ?', ['%' . $value . '%']) // Use LOWER for database comparison
+                ->select('id')->first();
+            return $hazard ? $hazard->id : null; // Use a standard null check
         }
 
         return null;
@@ -111,14 +109,12 @@ WithValidation
             if (strtoupper($groupName) === "ALL") {
                 return '0';
             }
-            $group = Group::where('name', 'like', '%' . $groupName . '%')
+            $group = Group::whereRaw('LOWER(name) LIKE ?', ['%' . strtolower($groupName) . '%']) // Convert input to lowercase
                 ->where('organization_id', $this->organizationId)
                 ->select('id')
                 ->first();
-
-                return $group ? $group->id : null;
+            return $group ? $group->id : null;
         }
-
         return "NONE";
     }
 

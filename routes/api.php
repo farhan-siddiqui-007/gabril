@@ -123,6 +123,7 @@ Route::middleware('auth:api')->group( function () {
 Route::post('markers', [MarkerController::class, 'store']);
 Route::post('import/markers/data', [MarkerController::class, 'importMarker']);
 Route::post('import/markers/update', [MarkerController::class, 'tempDataUpdate']);
+Route::post('import/markers/show', [MarkerController::class, 'importMarkerShow']);
 
 // Retrieve all markers
 Route::get('markerslist', [MarkerController::class, 'index']);

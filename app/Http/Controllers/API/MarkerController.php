@@ -536,12 +536,25 @@ class MarkerController extends BaseController
             $organizationId = request()->input('organization_id');
             // Excel::queueImport(new MarkersImport($organizationId), request()->file('file'));
             Excel::import(new MarkersImport($organizationId), request()->file('file'));
-            $tempmarkers = TempData::all();
+            $tempmarkers = TempData::where('organization_id',$organizationId)->get();
 		} catch (ValidationException $e)
 		{
 			$failures = $e->failures();
             return $this->sendError('Validation Error.', $failures);
 		}
+        return $this->sendResponse($tempmarkers,'Temp Marker retrieved successfully');
+	}
+    public function importMarkerShow(Request $request)
+	{
+        $validator = Validator::make(request()->only('organization_id'), [
+            'organization_id' => 'required|exists:organizations,id',
+        ]);
+		if ($validator->fails())
+		{
+			return $this->sendError('Validation Error.', $validator->errors());
+		}
+        $organizationId = request()->input('organization_id');
+        $tempmarkers = TempData::where('organization_id',$organizationId)->get();
         return $this->sendResponse($tempmarkers,'Temp Marker retrieved successfully');
 	}
     public function tempDataUpdate(Request $request)

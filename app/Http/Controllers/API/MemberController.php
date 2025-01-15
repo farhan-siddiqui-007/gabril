@@ -10,6 +10,8 @@ use App\Helpers\Helper;
 use App\Models\GroupMember;
 use App\Models\Group;
 
+use App\Mail\MemberMail;
+use Illuminate\Support\Facades\Mail;
 use Spatie\Permission\Models\Role;
 
 class MemberController extends BaseController
@@ -76,6 +78,8 @@ public function getMemberGroup(Request $request)
             $member->assignRole($role->name); // Assign the role by its name
             // dd($role);
         }
+        $organization =Organizations::find($request->organization_id)->name;
+        Mail::to($request->email)->send(new MemberMail($request->name,$request->email,$request->password,$organization));
         // Check if group_code is set and not empty
         if (isset($request->group_code) && $request->group_code != "") {
             // Find the group based on group_code

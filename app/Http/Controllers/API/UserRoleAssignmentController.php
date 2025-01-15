@@ -31,7 +31,7 @@ class UserRoleAssignmentController extends BaseController
             return $this->sendError('Role not found.');
         }
 
-        $user->assignRole($role);
+        $user->assignRole($role->name);
 
         return $this->sendResponse(null, 'Role assigned successfully.');
     }

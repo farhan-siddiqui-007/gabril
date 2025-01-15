@@ -7,83 +7,34 @@
     <style>
         body {
             font-family: 'Helvetica Neue', Arial, sans-serif;
-            background-color: #f4f4f4;
             margin: 0;
             padding: 0;
-        }
-        .container {
-            max-width: 600px;
-            margin: 50px auto;
-            padding: 30px;
-            background-color: #ffffff;
-            border-radius: 10px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            text-align: center;
-        }
-        h1 {
-            font-size: 26px;
-            color: #2c3e50;
-            margin-bottom: 20px;
         }
         p {
             font-size: 16px;
             color: #7f8c8d;
-            margin-bottom: 20px;
+            margin-bottom: 10px;
             line-height: 1.6;
         }
-        .cta {
-            display: inline-block;
-            background-color: #3498db;
-            color: #ffffff;
-            font-size: 18px;
-            font-weight: bold;
-            padding: 12px 25px;
-            border-radius: 5px;
-            margin-top: 20px;
-            text-decoration: none;
-        }
-        .cta:hover {
-            background-color: #2980b9;
-        }
-        .verification-code {
-            display: block;
-            background-color: #ecf0f1;
-            color: #34495e;
-            font-size: 20px;
-            font-weight: bold;
-            padding: 10px;
-            margin: 20px 0;
-            border-radius: 5px;
-            word-wrap: break-word;
-            border: 1px solid #bdc3c7;
-        }
-        .footer {
-            margin-top: 30px;
-            font-size: 12px;
-            color: #95a5a6;
-        }
-        .footer p {
-            margin: 0;
-        }
-        .footer a {
-            color: #3498db;
-            text-decoration: none;
+
+        h1 {
+            font-size: 24px;
+            color: #2c3e50;
+            margin-bottom: 20px;
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>You’re Invited to Join the Work Around Group!</h1>
-        <p>Hello,</p>
-        <p>You have been invited to join the <strong>{{ $groupName }}</strong> group on Work Around!</p>
-        {{-- <a href="{{ $code }}" class="cta">Join Group</a> --}}
-
-        <p>Group Code for join request:</p>
-        <div class="verification-code">{{ $code }}</div>
-
-        <div class="footer">
-            <p>Thank you for choosing Work Around!</p>
+    <div style="max-width: 700px;margin: 0 auto;padding: 20px;text-align:center;font-size:14px">
+        <div style="width: 100px;margin:0 auto">
+            <img src="https://stage523.yourdesigndemo.net/assets/media/logo-icon.png" alt="" style="width: 100%;height: 100%;">
         </div>
+        <p><strong> are invited to join the Work Around group!</strong> </p>
+        <p>You have been invited to join the <strong>{{ $group }}</strong> group on Work Around!</p>
+        <p>Group Code for join request:</p>
+        <div style="width:fit-content;margin:20px auto;background-color: #000;color: #fff;padding: 5px 15px;font-size:20px; text-align: center;border-radius: 5px;">{{ $code }}</div>
+        <hr>
+        <p>&copy; copyright 2025 | <a href="{{ env('APP_FRONT_URL',"#") }}" style="color:inherit;text-decoration:none">Workaround</a></p>
     </div>
 </body>
 </html>

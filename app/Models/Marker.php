@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Marker extends Model
 {
     use SoftDeletes;
-    protected $fillable = ['rotation','altitude','user_id', 'group_id','marker_title','lat', 'long', 'icon','flag_lat', 'flag_long', 'color', 'status'];
+    protected $fillable = ['rotation','altitude','user_id', 'group_id','internal_id','proximity','description','marker_title','lat', 'long', 'icon','flag_lat', 'flag_long', 'color', 'status'];
 
     public function group()
     {

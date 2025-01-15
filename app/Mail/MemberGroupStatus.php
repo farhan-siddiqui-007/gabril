@@ -28,7 +28,7 @@ class MemberGroupStatus extends Mailable
 
     public function build()
     {
-        return $this->subject("Your request for joinning " . $this->group. " group  to " . $this->status)
+        return $this->subject("Your request for joinning " . $this->group. " group  has been " . $this->status)
                     ->view('emails.email-member-status'); // You need to create this view
     }
 }

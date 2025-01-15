@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Validator;
 use App\Helpers\Helper;
 use App\Models\GroupMember;
 use App\Models\Group;
+use App\Models\Organization;
 
 use App\Mail\MemberMail;
 use Illuminate\Support\Facades\Mail;
@@ -78,7 +79,7 @@ public function getMemberGroup(Request $request)
             $member->assignRole($role->name); // Assign the role by its name
             // dd($role);
         }
-        $organization =Organizations::find($request->organization_id)->name;
+        $organization =Organization::find($request->organization_id)->name;
         Mail::to($request->email)->send(new MemberMail($request->name,$request->email,$request->password,$organization));
         // Check if group_code is set and not empty
         if (isset($request->group_code) && $request->group_code != "") {

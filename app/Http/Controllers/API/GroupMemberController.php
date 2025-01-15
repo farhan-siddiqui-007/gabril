@@ -14,6 +14,7 @@ use App\Mail\GroupInviteMail;
 use App\Jobs\SendGroupInviteEmail;
 use App\Jobs\SendGroupCodeEmail;
 use Illuminate\Support\Facades\Mail;
+use App\Mail\MemberGroupStatus;
 
 class GroupMemberController extends BaseController
 {
@@ -96,6 +97,7 @@ class GroupMemberController extends BaseController
 
         $groupMember->update(['status' => 1]); // Approve and make the user active
 
+        Mail::to($groupMember->user->email)->send(new MemberGroupStatus('approved',$groupMember->group->name,$groupMember->organization->name));
         return $this->sendResponse($groupMember, 'Join request approved and user is now active.');
     }
     /**
@@ -120,6 +122,7 @@ class GroupMemberController extends BaseController
 
         // Loop through each group member to update their status
         foreach ($groupMembersData as $member) {
+            $status = 'rejected';
             // Find the group member by their ID
             $groupMember = GroupMember::find($member['id']);
 
@@ -131,6 +134,11 @@ class GroupMemberController extends BaseController
             // Update the status of the group member
             $groupMember->status = $member['status'];
             $groupMember->save();
+            if ($member['status'] == 1) {
+                $status = 'approved';
+            }
+            Mail::to($groupMember->user->email)->send(new MemberGroupStatus($status,$groupMember->group->name,$groupMember->organization->name));
+
         }
 
         // Return success message
@@ -152,6 +160,7 @@ class GroupMemberController extends BaseController
         }
 
         $groupMember->update(['status' => 2]);  // Deny the request by deleting the record
+        Mail::to($groupMember->user->email)->send(new MemberGroupStatus('rejected',$groupMember->group->name,$groupMember->organization->name));
 
         return $this->sendResponse([], 'Join request denied successfully.');
     }

@@ -25,15 +25,15 @@ class UserRoleAssignmentController extends BaseController
             return $this->sendError('User not found.');
         }
 
-        $role = Role::find($request->role_id);
+        $data[] = $role = Role::find($request->role_id);
 
         if (!$role) {
             return $this->sendError('Role not found.');
         }
 
-        $user->assignRole($role->name);
+        $data[] = $user->assignRole($role->name);
 
-        return $this->sendResponse(null , 'Role assigned successfully.');
+        return $this->sendResponse($data , 'Role assigned successfully.');
     }
 
     // Update role permissions

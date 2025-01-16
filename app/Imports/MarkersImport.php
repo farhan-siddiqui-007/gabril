@@ -51,6 +51,7 @@ WithValidation
             $groupId2 = $this->getGroupId($row['2nd_group'], $error);
             $groupId3 = $this->getGroupId($row['3rd_group'], $error);
             // Convert error array to JSON string
+            $ids=array_filter([$groupId1,$groupId2,$groupId3]);
             $errorJson = !empty($error) ? json_encode($error) : null;
             // Prepare marker data
             $markerData = [
@@ -73,9 +74,35 @@ WithValidation
                 'status' => 0,
                 'extra' => $errorJson,
             ];
-            if (count($error) == 0) {
+            if(count($error) == 0) {
                 $markerData['status']= 1;
             }
+            // Check for duplication in TempData and Marker models
+            $existsInTempData = TempData::where('organization_id', $this->organizationId)
+            ->where('marker_title', $row['marker_name'])
+            ->where('longitude', $row['longitude'])
+            ->where('latitude', $row['latitude'])
+            ->exists();
+        $existsInMarker = Marker::where('marker_title', $row['marker_name'])
+            ->where('lat', $row['latitude'])
+            ->where('long', $row['longitude']);
+            if (count($ids)>0 && $ids[0]!=0) {
+                $existsInMarker = $existsInMarker->whereIn('group_id',$ids);
+            }
+            // else{
+
+            //     $markerData['status'] = 0; // Explicitly set to 0 if duplicate
+            //     $error[] = 'Duplicate entry found in Marker';
+            // }
+        $existsInMarker = $existsInMarker->exists();
+        if ($existsInTempData) {
+            $markerData['status'] = 0; // Explicitly set to 0 if duplicate
+            $error[] = 'Duplicate entry found in TempData';
+        }
+        if ($existsInMarker ) {
+            $markerData['status'] = 0; // Explicitly set to 0 if duplicate
+            $error[] = 'Duplicate entry found in Marker';
+        }
             // Save marker to the TempData table
             TempData::create($markerData);
         }

@@ -33,6 +33,9 @@ class UserRoleAssignmentController extends BaseController
 
         $data[] = $user->assignRole($role->name);
 
+        // Get the roles associated with the user
+        $data[] = $user->roles->pluck('name');
+
         return $this->sendResponse($data , 'Role assigned successfully.');
     }
 

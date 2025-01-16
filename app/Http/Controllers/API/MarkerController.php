@@ -1,8 +1,6 @@
 <?php
-
-// app/Http/Controllers/MarkerController.php
-
 namespace App\Http\Controllers\API;
+
 use App\Http\Controllers\API\BaseController as BaseController;
 use App\Models\Marker;
 use Illuminate\Http\Request;
@@ -33,9 +31,7 @@ class MarkerController extends BaseController
             'user_id'   => 'required|exists:users,id', // Ensure user_id exists in the users table
             'lat'       => 'required',
             'long'      => 'required',
-            // 'icon' => 'nullable|file|image|mimes:jpeg,png,jpg,gif|max:2048',
-       //     'flag_lat'  => 'required|boolean',
-       //     'flag_long' => 'required|boolean',
+            'icon' => 'nullable|file|image|mimes:jpeg,png,jpg,gif|max:2048',
             'color'     => 'required|string',
             'group_id'     => 'nullable',
         ]);
@@ -46,28 +42,9 @@ class MarkerController extends BaseController
             $image = $request->file('icon');
             $imageName = time() . '.' . $image->getClientOriginalExtension();
             $image->move(public_path('images'), $imageName);
-            // Generate the full URL
             $imageUrl = url('images/' . $imageName);
             $input['icon'] = $imageUrl;
         }
-        // Controller Code
-        // if ($request->hasFile('icon')) {
-        //     $image = $request->file('icon');
-        //     $imageName = time() . '.' . $image->getClientOriginalExtension();
-        //     $destinationPath = public_path('images/' . $imageName);
-
-        //     // Move the uploaded file to a temporary location
-        //     $tempPath = $image->getRealPath();
-
-        //     // Compress the image
-        //     $this->compressImage($tempPath, $destinationPath, 75); // 75 is the quality level (adjust as needed)
-
-        //     // Generate the full URL
-        //     $imageUrl = url('images/' . $imageName);
-        //     $input['icon'] = $imageUrl;
-        // }
-        // \Log::info( "row");
-        // dd($input);
         $marker = Marker::create($input);
         if (isset($request->group_id) && $request->group_id != 0) {
             $userIds = GroupMember::where('group_id', $request->group_id)->pluck('user_id')->toArray();
@@ -75,35 +52,7 @@ class MarkerController extends BaseController
             $userIds[] =User::with('organization')->where('id', $request->user_id)->first()->organization->admin_id;
             Helper::sendFcmNotification($userIds, "demo test", "demo test", $icon = "demo test");
         }
-       // $marker = Marker::create($request->all());
-    return $this->sendResponse($marker,'Marker Saved');
-       // return response()->json($marker, 201);
-    }
-    function compressImage($source, $destination, $quality) {
-        // Get image info
-        $imageInfo = getimagesize($source);
-        $mime = $imageInfo['mime'];
-
-        // Create a new image from file based on mime type
-        switch ($mime) {
-            case 'image/jpeg':
-                $image = imagecreatefromjpeg($source);
-                break;
-            case 'image/png':
-                $image = imagecreatefrompng($source);
-                break;
-            case 'image/gif':
-                $image = imagecreatefromgif($source);
-                break;
-            default:
-                throw new Exception('Unsupported image type.');
-        }
-
-        // Save the image with the specified quality
-        imagejpeg($image, $destination, $quality);
-
-        // Free memory
-        imagedestroy($image);
+        return $this->sendResponse($marker,'Marker Saved');
     }
     // Retrieve all markers
     public function index(Request $request)

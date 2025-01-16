@@ -31,7 +31,7 @@ class UserRoleAssignmentController extends BaseController
             return $this->sendError('Role not found.');
         }
 
-        $data[] = $user->assignRole($role->name);
+        $data[] = $user->syncRoles($role->name);
 
         // Get the roles associated with the user
         $data[] = $user->roles->pluck('name');

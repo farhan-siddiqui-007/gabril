@@ -33,6 +33,6 @@ class SendGroupCodeEmail implements ShouldQueue
     public function handle()
     {
         // Send the email
-        Mail::to($this->email)->send(new GroupcodeMail($this->email,$this->code, $this->groupName));
+        Mail::to($this->email)->send(new GroupcodeMail($this->code, $this->groupName));
     }
 }

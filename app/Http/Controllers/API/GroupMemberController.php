@@ -234,17 +234,15 @@ class GroupMemberController extends BaseController
         if (!$group) {
             return $this->sendError('Group not found', [], 404);
         }
-
-        // Generate the invite link using the group code
-        $inviteLink = config('app.front_url') . "register/individual?group_code=" . $group->code;
-
-        // Get the validated emails from the request
         $emails = $validatedData->validated()['emails'];
-
-        // Dispatch a job to send invite emails for each recipient
         foreach ($emails as $email) {
-            // Queue the email sending
-            // Mail::to($email)->send(new GroupInviteMail($inviteLink, $group->name));
+            $data = [
+                'group_code' => $group->code,
+                'email' => $email,
+            ];
+            $jsonData = json_encode($data);
+            $encodedData = base64_encode($jsonData);
+            $inviteLink = config('app.front_url') . "register/individual?query=" . $encodedData;
             SendGroupInviteEmail::dispatch($email, $inviteLink, $group->name);
 
         }

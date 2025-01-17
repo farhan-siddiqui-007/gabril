@@ -30,8 +30,8 @@
             <img src="https://stage523.yourdesigndemo.net/assets/media/logo-icon.png" alt="" style="width: 100%;height: 100%;">
         </div>
         <p><strong>You are invited to join the Work Around group!</strong> </p>
-        <p>Click the link below to join and register in group: {{ $groupName }}</p>
-        <a href="{{ $inviteLink }}" style="text-decoration:none;width:fit-content;margin:20px auto;background-color: #000;color: #fff;padding: 5px 15px;font-size:20px; text-align: center;border-radius: 5px;" >{{ $inviteLink }}</a>
+        <p>Click the Join button below to join and register in group: {{ $groupName }}</p>
+        <a href="{{ $inviteLink }}" style="text-decoration:none;width:fit-content;margin:20px auto;background-color: #000;color: #fff;padding: 5px 15px;font-size:20px; text-align: center;border-radius: 5px;" >Join</a>
         <hr>
         <p>&copy; copyright 2025 | <a href="{{ env('APP_FRONT_URL',"#") }}"style="color:inherit;text-decoration:none">Workaround</a></p>
     </div>

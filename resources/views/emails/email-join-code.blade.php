@@ -30,7 +30,7 @@
             <img src="https://stage523.yourdesigndemo.net/assets/media/logo-icon.png" alt="" style="width: 100%;height: 100%;">
         </div>
         <p><strong> are invited to join the Work Around group!</strong> </p>
-        <p>You have been invited to join the <strong>{{ $group }}</strong> group on Work Around!</p>
+        <p>You have been invited to join the <strong>{{ $groupName }}</strong> group on Work Around!</p>
         <p>Group Code for join request:</p>
         <div style="width:fit-content;margin:20px auto;background-color: #000;color: #fff;padding: 5px 15px;font-size:20px; text-align: center;border-radius: 5px;">{{ $code }}</div>
         <hr>

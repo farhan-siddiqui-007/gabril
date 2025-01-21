@@ -24,15 +24,15 @@ class User extends Authenticatable
     protected $fillable = [
         'name',
         'email',
-        'organization_id',
         'is_admin',
         'phone',
         'last_device',
         'last_login_date',
-        'status',
         'password',
         'image',
         'device_token',
+        'organization_id',
+        'status',
         'email_verified_at'
     ];
 

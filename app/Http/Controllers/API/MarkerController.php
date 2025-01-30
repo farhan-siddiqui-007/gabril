@@ -50,7 +50,7 @@ class MarkerController extends BaseController
             $userIds = GroupMember::where('group_id', $request->group_id)->pluck('user_id')->toArray();
             $userIds[] =$request->user_id;
             $userIds[] =User::with('organization')->where('id', $request->user_id)->first()->organization->admin_id;
-            Helper::sendFcmNotification($userIds, "demo test", "demo test", $icon = "demo test");
+            Helper::sendFcmNotification($userIds,  $request->marker_title,  $request->description, $icon = "demo test");
         }
         return $this->sendResponse($marker,'Marker Saved');
     }

@@ -19,6 +19,7 @@ class TicketController extends BaseController
 
     public function store(Request $request, Helper $helper)
     {
+        dd($request->all());
         // Validate the request data
         $validatedData = Validator::make($request->all(), [
             'user_id' => 'required|required|exists:users,id',

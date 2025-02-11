@@ -13,7 +13,7 @@ class Helper
 {
     public static function removeTokensFromTopic($fcmTokens, $topic)
     {
-        $projectId = config('services.fcm.project_id');
+        $projectId = config('0');
         $credentialsFilePath = config('services.fcm.file');
         if (!file_exists($credentialsFilePath)) {
             return ['success' => false, 'message' => 'FCM credentials file not found'];
@@ -347,25 +347,18 @@ class Helper
     {
         ini_set('post_max_size', '20000M');
         ini_set('upload_max_filesize', '20000M');
-        ini_set('max_execution_time', 20000); // in seconds
+        ini_set('max_execution_time', 20000);
+        $uploadDirectory = public_path($folder);
+        if (!file_exists($uploadDirectory)) {
+            mkdir($uploadDirectory, 0755, true);
+        }
         if ($request->hasFile($fieldName)) {
             $uploaded = $request->file($fieldName);
-
-            // Get the original filename
             $originalName = $uploaded->getClientOriginalName();
-
-            // Remove spaces from the original filename
-            $originalName = str_replace(' ', '_', $originalName); // Replace spaces with underscores
-
-
-            // Get the file extension
+            $originalName = str_replace(' ', '_', $originalName);
             $extension = $uploaded->getClientOriginalExtension();
-
-            // Create a new filename with a timestamp
-            $timestamp = now()->format('YmdHis'); // Format: YYYYMMDDHHMMSS
+            $timestamp = now()->format('YmdHis');
             $newFileName = pathinfo($originalName, PATHINFO_FILENAME) . "_{$timestamp}." . $extension;
-
-            // Store the uploaded in the public storage under the specified folder
             return $uploaded->storeAs($folder, $newFileName, 'public');
         }
         return null;

@@ -349,9 +349,9 @@ class Helper
         ini_set('upload_max_filesize', '20000M');
         ini_set('max_execution_time', 20000);
         $uploadDirectory = public_path($folder);
-        if (!file_exists($uploadDirectory)) {
-            mkdir($uploadDirectory, 0755, true);
-        }
+        // if (!file_exists($uploadDirectory)) {
+        //     mkdir($uploadDirectory, 0755, true);
+        // }
         if ($request->hasFile($fieldName)) {
             $uploaded = $request->file($fieldName);
             $originalName = $uploaded->getClientOriginalName();

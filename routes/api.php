@@ -67,7 +67,7 @@ Route::prefix('organization')->group(function ()
 });
 Route::middleware('auth:api')->group( function () {
 
-    Route::post('support/ticket/', [TicketController::class, 'store']);
+    Route::post('support/ticket/', [TicketController::class, 'storedata']);
     Route::post('Apilogout', [AuthController::class, 'logout']);
     Route::post('posts/{post}/comments', [CommentController::class,'store'])->name('comments.store');
     Route::get('posts/{post}/comments/{comment}/edit', [CommentController::class,'edit'])->name('comments.edit');

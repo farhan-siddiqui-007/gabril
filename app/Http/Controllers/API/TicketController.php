@@ -17,7 +17,7 @@ class TicketController extends BaseController
      * Fetch all groups
      */
 
-    public function store(Request $request, Helper $helper)
+    public function storedata(Request $request, Helper $helper)
     {
         dd($request->all());
         // Validate the request data

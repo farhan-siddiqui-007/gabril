@@ -24,7 +24,7 @@ class PurchasedMail extends Mailable
     public $expairy;
     public $invoice;
 
-    public function __construct($username,$organization_name,$invoice,$plan_name,$expairy,$currency,$amount)
+    public function __construct($username,$organization_name,$invoice,$expairy,$plan_name,$currency,$amount)
     {
         $this->organization_name = $organization_name;
         $this->username = $username;

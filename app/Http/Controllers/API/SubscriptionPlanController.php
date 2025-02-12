@@ -100,31 +100,31 @@ private $stripe;
             'expaiy_at' => $expairy, // Expiry date from Stripe
         ]);
         $organization = Organization::findOrFail($request->organization_id);
-$organization->update([
-    'cid_stripe' => $customer->id,
-    'expires_at' => $expairy,
-    'plan_id' => $request->plan_id
-]);
-$admin = $organization->admin;
-$subscribedPlans = $organization->subscribedPlans;
-$data = SubscriptionPlan::where("plan_product_id",$organization->plan_id)->first() ?? "";
-$amount = $data->amount;
-$currency = $data->currency;
-$plan_name = $data->name;
-Mail::to($admin->email)->send(new PurchasedMail($admin->name,$organization->name,$subscription->latest_invoice->number,$expairy,$plan_name,$currency,$amount));
+        $organization->update([
+            'cid_stripe' => $customer->id,
+            'expires_at' => $expairy,
+            'plan_id' => $request->plan_id
+        ]);
+        $admin = $organization->admin;
+        $subscribedPlans = $organization->subscribedPlans;
+        $data = SubscriptionPlan::where("plan_product_id",$organization->plan_id)->first() ?? "";
+        $amount = $data->amount;
+        $currency = $data->currency;
+        $plan_name = $data->name;
+        Mail::to($admin->email)->send(new PurchasedMail($admin->name,$organization->name,$subscription->latest_invoice->number,$expairy,$plan_name,$currency,$amount));
 
-return response()->json([
-    'success' => true,
-    'organization' => $organization,
-    'user' => $admin,
-    'subscribed_plans' => $subscribedPlans,
-], 200);
-       } catch (\Exception $e) {
-           // Handle and return any errors from Stripe
-           return response()->json([
-               'error' => $e->getMessage(),
-           ], 400);
-       }
+        return response()->json([
+            'success' => true,
+            'organization' => $organization,
+            'user' => $admin,
+            'subscribed_plans' => $subscribedPlans,
+        ], 200);
+        } catch (\Exception $e) {
+            // Handle and return any errors from Stripe
+            return response()->json([
+                'error' => $e->getMessage(),
+            ], 400);
+        }
    }
    public function plan() {
 

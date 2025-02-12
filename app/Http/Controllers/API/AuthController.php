@@ -15,7 +15,9 @@ use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use DB;
 use App\Helpers\Helper;
-use App\Http\Resources\Product as ProductResource;
+use App\Mail\WelcomeMail;
+use Illuminate\Support\Facades\Mail;
+
 class AuthController extends Controller
 {
         /**
@@ -128,8 +130,10 @@ class AuthController extends Controller
                     return response()->json(['errors' => "Invalid group code."], 404);
                 }
             }
+            DB::commit();
 
-            DB::commit();  // Commit the transaction
+            $subject = 'Welcome to WorkAround! '.$user->name;
+            Mail::to($user->email)->send(new WelcomeMail($subject,$user->name));
 
             return response()->json(['success' => $success]);
 

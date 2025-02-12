@@ -16,6 +16,8 @@ use DB;
 use Illuminate\Support\Facades\Validator;
 use App\Helpers\Helper;
 use Spatie\Permission\Models\Role;
+use App\Mail\WelcomeMail;
+use Illuminate\Support\Facades\Mail;
 
 class OrganizationController extends BaseController
 {
@@ -104,7 +106,9 @@ class OrganizationController extends BaseController
             $data['token'] =  $user->createToken('MyApp')->accessToken;
             $data['organization'] = $organization;
             // $data['user'] =$organization->admin();
-            // Send response
+            $subject = 'Welcome to WorkAround! '.$user->name.', '.$organization->name;
+            Mail::to($user->email)->send(new WelcomeMail($subject,$user->name));
+
             return $this->sendResponse($data, 'Admin and organization created successfully. Kindly select a plan for your organization to continue.');
 
         } catch (\Exception $e) {

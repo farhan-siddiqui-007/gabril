@@ -13,6 +13,8 @@ use App\Models\Order;
 use App\Models\Organization;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Log;
+use App\Mail\PurchasedMail;
+use Illuminate\Support\Facades\Mail;
 
 class SubscriptionPlanController extends BaseController
 {
@@ -88,18 +90,19 @@ private $stripe;
             ]);
         }
 
+        $expairy= Carbon::parse($subscription->current_period_end)->format('Y-m-d');
         // Save the subscription plan to the subscribed_plans table
         SubscribedPlan::create([
             'user_id' => $request->user_id,
             'organization_id' => $request->organization_id,
             'subscription_plan_id' => $request->plan_id,  // Main plan ID
             'extra' => json_encode($request->addon), // Store addon plans as JSON (optional)
-            'expaiy_at' => Carbon::parse($subscription->current_period_end)->format('Y-m-d'), // Expiry date from Stripe
+            'expaiy_at' => $expairy, // Expiry date from Stripe
         ]);
         $organization = Organization::findOrFail($request->organization_id);
 $organization->update([
     'cid_stripe' => $customer->id,
-    'expires_at' => Carbon::parse($subscription->current_period_end)->toDateString(),
+    'expires_at' => $expairy,
     'plan_id' => $request->plan_id
 ]);
         //    return response()->json([
@@ -109,7 +112,11 @@ $organization->update([
         //     'subcribed_plans' => $organization->missingLoad('subscribedPlans') ?? [],
         // ], 200);
 $admin = $organization->admin;
-$subscribedPlans = $organization->subscribedPlans;  // Get the subscribed plans related to the organization
+$subscribedPlans = $organization->subscribedPlans;
+$amount = $organization->subscribedPlans->subscriptionPlan->amount;
+$currency = $organization->subscribedPlans->subscriptionPlan->currency;
+$plan_name = $organization->subscribedPlans->subscriptionPlan->name;
+Mail::to($user->email)->send(new WelcomeMail($admin->name,$organization->name,$subscription->latest_invoice->number,$expairy,$plan_name,$currency,$amount));
 
 return response()->json([
     'success' => true,

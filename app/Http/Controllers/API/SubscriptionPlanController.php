@@ -32,7 +32,7 @@ private $stripe;
    }
    public function createPaymentIntent(Request $request)
    {
-       try {
+    //    try {
            // Step 1: Create a customer
            $customer = $this->stripe->customers->create([
                'email' => $request->email,  // User's email
@@ -111,7 +111,7 @@ $data = SubscriptionPlan::where("plan_product_id",$organization->plan_id)->first
 $amount = $data->amount;
 $currency = $data->currency;
 $plan_name = $data->name;
-Mail::to($user->email)->send(new PurchasedMail($admin->name,$organization->name,$subscription->latest_invoice->number,$expairy,$plan_name,$currency,$amount));
+Mail::to($admin->email)->send(new PurchasedMail($admin->name,$organization->name,$subscription->latest_invoice->number,$expairy,$plan_name,$currency,$amount));
 
 return response()->json([
     'success' => true,
@@ -119,12 +119,12 @@ return response()->json([
     'user' => $admin,
     'subscribed_plans' => $subscribedPlans,
 ], 200);
-       } catch (\Exception $e) {
-           // Handle and return any errors from Stripe
-           return response()->json([
-               'error' => $e->getMessage(),
-           ], 400);
-       }
+    //    } catch (\Exception $e) {
+    //        // Handle and return any errors from Stripe
+    //        return response()->json([
+    //            'error' => $e->getMessage(),
+    //        ], 400);
+    //    }
    }
    public function plan() {
 

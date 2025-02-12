@@ -107,9 +107,10 @@ $organization->update([
 ]);
 $admin = $organization->admin;
 $subscribedPlans = $organization->subscribedPlans;
-$amount = $organization->subscribedPlans->subscriptionPlan->amount;
-$currency = $organization->subscribedPlans->subscriptionPlan->currency;
-$plan_name = $organization->subscribedPlans->subscriptionPlan->name;
+$data = SubscriptionPlan::where("plan_product_id",$organization->plan_id)->first() ?? "";
+$amount = $data->amount;
+$currency = $data->currency;
+$plan_name = $data->name;
 Mail::to($user->email)->send(new PurchasedMail($admin->name,$organization->name,$subscription->latest_invoice->number,$expairy,$plan_name,$currency,$amount));
 
 return response()->json([

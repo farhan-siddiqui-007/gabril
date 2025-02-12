@@ -105,18 +105,12 @@ $organization->update([
     'expires_at' => $expairy,
     'plan_id' => $request->plan_id
 ]);
-        //    return response()->json([
-        //     'success' => true,
-        //     'organization' => $organization,
-        //     'user' => $organization->missingLoad('admin') ?? [],
-        //     'subcribed_plans' => $organization->missingLoad('subscribedPlans') ?? [],
-        // ], 200);
 $admin = $organization->admin;
 $subscribedPlans = $organization->subscribedPlans;
 $amount = $organization->subscribedPlans->subscriptionPlan->amount;
 $currency = $organization->subscribedPlans->subscriptionPlan->currency;
 $plan_name = $organization->subscribedPlans->subscriptionPlan->name;
-Mail::to($user->email)->send(new WelcomeMail($admin->name,$organization->name,$subscription->latest_invoice->number,$expairy,$plan_name,$currency,$amount));
+Mail::to($user->email)->send(new PurchasedMail($admin->name,$organization->name,$subscription->latest_invoice->number,$expairy,$plan_name,$currency,$amount));
 
 return response()->json([
     'success' => true,

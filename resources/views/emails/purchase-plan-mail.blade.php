@@ -4,13 +4,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Subscription Purchase Confirmation</title>
+    <title>Subscription Invoice</title>
     <style>
         body {
             font-family: 'Helvetica Neue', Arial, sans-serif;
             margin: 0;
             padding: 0;
-            background-color: #f4f4f4;
+            background-color: #F4F4F4;
         }
 
         .container {
@@ -18,64 +18,47 @@
             margin: 20px auto;
             padding: 20px;
             background-color: #fff;
-            text-align: center;
             border-radius: 8px;
             box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
         }
 
         .logo {
-            width: 100px;
-            margin: 0 auto;
+            text-align: center;
+            margin-bottom: 20px;
         }
 
         .logo img {
-            width: 100%;
-            height: auto;
+            width: 100px;
         }
 
         h1 {
+            text-align: center;
             font-size: 26px;
-            color: #2c3e50;
-            margin-bottom: 10px;
+            color: #2C3E50;
         }
 
-        p {
-            font-size: 16px;
-            color: #7f8c8d;
-            margin-bottom: 10px;
-            line-height: 1.6;
-        }
-
-        .details {
-            text-align: left;
-            margin: 20px auto;
-            background-color: #f9f9f9;
-            padding: 15px;
-            border-radius: 5px;
-            max-width: 500px;
-        }
-
-        .details p {
-            margin: 5px 0;
-            font-size: 16px;
-            color: #2c3e50;
-        }
-
-        .btn {
-            display: inline-block;
-            padding: 10px 20px;
-            background-color: #27ae60;
-            color: #fff;
-            font-size: 18px;
-            text-decoration: none;
-            border-radius: 5px;
+        .invoice-table {
+            width: 100%;
+            border-collapse: collapse;
             margin-top: 20px;
+        }
+
+        .invoice-table th,
+        .invoice-table td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+
+        .invoice-table th {
+            background-color: #F8F8F8;
         }
 
         .footer {
+            text-align: center;
             margin-top: 20px;
             font-size: 14px;
-            color: #95a5a6;
+            color: #95A5A6;
         }
 
         .footer a {
@@ -90,20 +73,36 @@
         <div class="logo">
             <img src="https://stage523.yourdesigndemo.net/assets/media/logo-icon.png" alt="Work Around">
         </div>
-        <h1>Thank You for Your Purchase, {{ $username }}!</h1>
-        <p>Your subscription has been successfully activated. Below are the details of your transaction:</p>
-
-        <div class="details">
-            <p><strong>Oganization Name:</strong> {{ $organization_name }}</p>
-            <p><strong>Subscription Plan:</strong> {{ $plan_name }}</p>
-            <p><strong>Transaction ID:</strong> {{ $invoice }}</p>
-            <p><strong>Amount Paid:</strong> {{ $amount }} {{ $currency }}</p>
-            <p><strong>Expairy and Next Billing Date:</strong> {{ $expairy }}</p>
-        </div>
-
-        <p>If you have any questions regarding your subscription, feel free to contact our support team.</p>
-
-        {{-- <a href="{{ env('APP_FRONT_URL', '#') }}/support" class="btn">Contact Support</a> --}}
+        <h1>Subscription Invoice</h1>
+        <p style="text-align:center;">Thank You for Your Purchase, Your subscription has been successfully activated.</p>
+        <table class="invoice-table">
+            <tr>
+                <th>Customer Name</th>
+                <td>{{ $username }}</td>
+            </tr>
+            <tr>
+                <th>Organization Name</th>
+                <td>{{ $organization_name }}</td>
+            </tr>
+            <tr>
+                <th>Subscription Plan</th>
+                <td>{{ $plan_name }}</td>
+            </tr>
+            <tr>
+                <th>Transaction ID</th>
+                <td>{{ $invoice }}</td>
+            </tr>
+            <tr>
+                <th>Amount Paid</th>
+                <td>{{ $amount }} {{ $currency }}</td>
+            </tr>
+            <tr>
+                <th>Expiry & Next Billing Date</th>
+                <td>{{ $expairy }}</td>
+            </tr>
+        </table>
+        <p style="text-align:center; margin-top:20px;">If you have any questions regarding your subscription, feel free
+            to contact our support team.</p>
         <hr>
         <p class="footer">&copy; 2025 | <a href="{{ env('APP_FRONT_URL', '#') }}">Work Around</a></p>
     </div>

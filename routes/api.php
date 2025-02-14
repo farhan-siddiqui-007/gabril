@@ -65,6 +65,7 @@ Route::prefix('organization')->group(function ()
 {
     Route::post('registration', [OrganizationController::class, 'registration']);
 });
+Route::post('contact/sales', [TicketController::class, 'storesalecontact']);
 Route::middleware('auth:api')->group( function () {
 
     Route::post('support/ticket', [TicketController::class, 'storedata']);

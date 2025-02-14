@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\TicketMail;
+use App\Models\ContactSales;
 
 class TicketController extends BaseController
 {
@@ -44,5 +45,19 @@ class TicketController extends BaseController
 
         return $this->sendResponse(null, 'Your request has been submited successfully.', 200); // HTTP 201 for Created
     }
+    public function storesalecontact(Request $request)
+    {
+        $validatedData = Validator::make($request->all(), [
+            'name' => 'required|string|max:255',
+            'email' => 'required|email',
+            'message' => 'nullable|string',
+        ]);
 
+        if ($validatedData->fails()) {
+            return $this->sendError('Validation Error', $validatedData->errors(), 422);
+        }
+
+        ContactSales::create($validatedData->validated());
+        return $this->sendResponse(null, 'User data has been saved successfully.', 200);
+    }
 }

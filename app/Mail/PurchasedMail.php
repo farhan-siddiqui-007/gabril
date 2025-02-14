@@ -49,7 +49,7 @@ class PurchasedMail extends Mailable
                 ->with([
                     'organization' => $this->organization,
                     'user' => $this->user,
-                    'plan' => $this->plan,
+                    'plan' => $this->plan_name,
                     'amount' => $this->amount,
                     'currency' => $this->currency,
                     'date' => $this->date,

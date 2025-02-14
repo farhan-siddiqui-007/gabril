@@ -111,6 +111,17 @@ private $stripe;
         $amount = $data->amount;
         $currency = $data->currency;
         $plan_name = $data->name;
+        $folder = "uploaded/invoices/";
+        // Step 7: Generate PDF Invoice
+        $uploadDirectory = public_path($folder);
+        if (!file_exists($uploadDirectory)) {
+            mkdir($uploadDirectory, 0755, true);
+        }
+        $pdf = Pdf::loadView('invoices.invoice_template', ['admin' => $admin,'organization'=> $organization,'invoice'=> $subscription->latest_invoice->number,'expairy'=> $expairy,'date'=> $order->created_at,'plan_name'=> $plan_name,'currency'=> $currency,'amount'=> $amount]);
+        $pdfPath = $folder."{$subscription->latest_invoice->number}.pdf";
+        $pdf->save($pdfPath);
+        // Step 8: Save invoice URL in the order
+        $order->update(['invoice_url' => $invoiceUrl]);
         Mail::to($admin->email)->send(new PurchasedMail($admin,$organization,$subscription->latest_invoice->number,$expairy,$order->created_at,$plan_name,$currency,$amount));
 
         return response()->json([

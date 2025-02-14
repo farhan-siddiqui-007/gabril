@@ -17,6 +17,7 @@ class Order extends Model
         'invoice_no',
         'total_amount',
         'payment_type',
+        'invoice_url',
     ];
 
     // Relationships
@@ -37,5 +38,13 @@ class Order extends Model
     public function organization()
     {
         return $this->belongsTo(Organization::class);
+    }
+    // An order belongs to an organization
+    public function getInvoiceUrlAttribute()
+    {
+        if ($value) {
+            return url($value); // or any custom path logic
+        }
+        return null;
     }
 }

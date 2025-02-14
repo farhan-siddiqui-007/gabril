@@ -40,7 +40,7 @@ class Order extends Model
         return $this->belongsTo(Organization::class);
     }
     // An order belongs to an organization
-    public function getInvoiceUrlAttribute()
+    public function getInvoiceUrlAttribute($value)
     {
         if ($value) {
             return url($value); // or any custom path logic

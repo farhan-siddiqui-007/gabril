@@ -122,7 +122,7 @@ private $stripe;
         $pdfPath = $folder."{$subscription->latest_invoice->number}.pdf";
         $pdf->save($pdfPath);
         // Step 8: Save invoice URL in the order
-        $order->update(['invoice_url' => $invoiceUrl]);
+        $order->update(['invoice_url' => $pdfPath]);
         Mail::to($admin->email)->send(new PurchasedMail($admin,$organization,$subscription->latest_invoice->number,$expairy,$order->created_at,$plan_name,$currency,$amount));
 
         return response()->json([

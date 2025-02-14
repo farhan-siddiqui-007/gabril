@@ -15,6 +15,7 @@ use App\Jobs\SendGroupInviteEmail;
 use App\Jobs\SendGroupCodeEmail;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\MemberGroupStatus;
+use App\Helpers\Helper;
 
 class GroupMemberController extends BaseController
 {
@@ -77,7 +78,13 @@ class GroupMemberController extends BaseController
             'user_id' => $data['user_id'],
             'status' => $data['status'],
         ]);
-
+        if ($groupMember) {
+            $user =User::with('organization')->where('id', $request->user_id)->first();
+            $user->group =  $group;
+            $userIds[] =$user->organization->admin_id;
+            $title = $user->name." wants to join a ".$group->name. ' group';
+            Helper::sendFcmNotification($userIds,  $title,  "", "",$user);
+        }
         return $this->sendResponse($groupMember, 'Join request sent successfully.');
     }
     /**

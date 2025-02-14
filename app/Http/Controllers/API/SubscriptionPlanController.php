@@ -111,7 +111,7 @@ private $stripe;
         $amount = $data->amount;
         $currency = $data->currency;
         $plan_name = $data->name;
-        Mail::to($admin->email)->send(new PurchasedMail($admin->name,$organization->name,$subscription->latest_invoice->number,$expairy,$plan_name,$currency,$amount));
+        Mail::to($admin->email)->send(new PurchasedMail($admin,$organization,$subscription->latest_invoice->number,$expairy,$order->created_at,$plan_name,$currency,$amount));
 
         return response()->json([
             'success' => true,

@@ -14,6 +14,7 @@ class DynamicNotification extends Notification
     private $title;
     private $description;
     private $icon;
+    private $data;
 
     /**
      * Create a new notification instance.
@@ -21,11 +22,12 @@ class DynamicNotification extends Notification
      * @return void
      */
 
-     public function __construct($title, $description, $icon = null)
+     public function __construct($title, $description, $icon = null, $data = [])
      {
          $this->title = $title;
          $this->description = $description;
-         $this->icon = $icon; // Store icon
+         $this->icon = $icon;
+         $this->data = $data;
      }
 
 
@@ -67,7 +69,7 @@ class DynamicNotification extends Notification
            'title' => $this->title,
             'description' => $this->description,
             'icon' => $this->icon,
-            // 'link' => route('announcements.index'),
+            'data' => $this->data ?? null,
         ];
     }
 }

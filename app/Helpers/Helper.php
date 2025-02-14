@@ -355,10 +355,9 @@ class Helper
         if ($request->hasFile($fieldName)) {
             $uploaded = $request->file($fieldName);
             $originalName = $uploaded->getClientOriginalName();
-            $originalName = str_replace(' ', '_', $originalName);
             $extension = $uploaded->getClientOriginalExtension();
             $timestamp = now()->format('YmdHis');
-            $newFileName = pathinfo($originalName, PATHINFO_FILENAME) . "_{$timestamp}." . $extension;
+            $newFileName = sprintf('%s_%s.%s',str_replace([' ', '-'], '_', strtolower(pathinfo($originalName, PATHINFO_FILENAME))),$timestamp,$extension);
             return $uploaded->storeAs($folder, $newFileName, 'public');
         }
         return null;

@@ -16,22 +16,24 @@ class PurchasedMail extends Mailable
      *
      * @return void
      */
-    public $organization_name;
-    public $username;
+    public $organization;
+    public $user;
     public $plan_name;
     public $amount;
     public $currency;
     public $expairy;
+    public $date;
     public $invoice;
 
-    public function __construct($username,$organization_name,$invoice,$expairy,$plan_name,$currency,$amount)
+    public function __construct($user,$organization,$invoice,$expairy,$date,$plan_name,$currency,$amount)
     {
-        $this->organization_name = $organization_name;
-        $this->username = $username;
+        $this->organization = $organization;
+        $this->user = $user;
         $this->plan_name = $plan_name;
         $this->amount = $amount;
         $this->currency = $currency;
         $this->expairy = $expairy;
+        $this->date = $date;
         $this->invoice = $invoice;
     }
 
@@ -45,11 +47,12 @@ class PurchasedMail extends Mailable
         return $this->subject("Thank you for Staying with WorkAround")
                 ->view('emails.purchase-plan-mail')  // The view for your email content
                 ->with([
-                    'organization_name' => $this->organization_name,
-                    'username' => $this->username,
-                    'plan_name' => $this->plan_name,
+                    'organization' => $this->organization,
+                    'user' => $this->user,
+                    'plan' => $this->plan,
                     'amount' => $this->amount,
                     'currency' => $this->currency,
+                    'date' => $this->date,
                     'expairy' => $this->expairy,
                     'invoice' => $this->invoice
                 ]);

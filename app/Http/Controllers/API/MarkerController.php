@@ -47,10 +47,13 @@ class MarkerController extends BaseController
         }
         $marker = Marker::create($input);
         if (isset($request->group_id) && $request->group_id != 0) {
-            $userIds = GroupMember::where('group_id', $request->group_id)->pluck('user_id')->toArray();
-            $userIds[] =$request->user_id;
-            $userIds[] =User::with('organization')->where('id', $request->user_id)->first()->organization->admin_id;
-            Helper::sendFcmNotification($userIds,  $request->marker_title,  $request->description, $icon = "demo test");
+            $userIds = GroupMember::where('group_id', $request->group_id)->where('user_id',"!=",$request->user_id)->pluck('user_id')->toArray();
+            $user =User::with('organization')->where('id', $request->user_id)->first();
+            $group =Group::where('id', $request->group_id)->first();
+            $user->group =  $group;
+            $userIds[] =$user->organization->admin_id;
+            $title = $user->name." has added a new marker ".$request->title." in ".$group->name. ' group';
+            Helper::sendFcmNotification($userIds,  $title,  $request->description, "",$user);
         }
         return $this->sendResponse($marker,'Marker Saved');
     }

@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\TicketMail;
+use App\Mail\SaleContactMail;
 use App\Models\ContactSales;
 
 class TicketController extends BaseController
@@ -58,6 +59,9 @@ class TicketController extends BaseController
         }
 
         ContactSales::create($validatedData->validated());
+        $subject = $request->name." want to buy custom plan";
+        Mail::to('couierin1@gmail.com')->send(new SaleContactMail($subject,$request->name,$request->email,$request->message));
+
         return $this->sendResponse(null, 'User data has been saved successfully.', 200);
     }
 }

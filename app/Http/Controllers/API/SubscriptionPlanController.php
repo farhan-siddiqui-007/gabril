@@ -118,7 +118,7 @@ private $stripe;
         if (!file_exists($uploadDirectory)) {
             mkdir($uploadDirectory, 0755, true);
         }
-        $pdf = Pdf::loadView('invoice', ['user' => $admin,'organization'=> $organization,'invoice'=> $subscription->latest_invoice->number,'expairy'=> $expairy,'date'=> $order->created_at,'plan_name'=> $plan_name,'currency'=> $currency,'amount'=> $amount]);
+        $pdf = Pdf::loadView('invoice', ['user' => $admin,'organization'=> $organization,'invoice'=> $subscription->latest_invoice->number,'expairy'=> $expairy,'date'=> $order->created_at,'plan'=> $plan_name,'currency'=> $currency,'amount'=> $amount]);
         $pdfPath = $folder."{$subscription->latest_invoice->number}.pdf";
         $pdf->save($pdfPath);
         // Step 8: Save invoice URL in the order

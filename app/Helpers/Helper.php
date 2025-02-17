@@ -169,14 +169,14 @@ class Helper
 
         return ['success' => true, 'message' => 'Notification sent successfully', 'response' => json_decode($response, true)];
     }
-    public static function sendFcmNotification($userIds, $title, $description, $icon = null)
+    public static function sendFcmNotification($userIds, $title, $description, $icon = null,$userData = null)
     {
         // Fetch users with valid FCM tokens
         $users = User::whereIn('id', $userIds)->get();
         if ($users->isEmpty()) {
             return ['success' => false, 'message' => 'No users with valid FCM tokens'];
         }
-        Notification::send($users, new DynamicNotification($title, $description, $icon));
+        Notification::send($users, new DynamicNotification($title, $description, $icon,$userData));
         $desktop_fcm = $users->pluck('desktop_fcm')->toArray();
         $mobile_fcm = $users->pluck('mobile_fcm')->toArray();
         $fcmTokens = array_merge($desktop_fcm, $mobile_fcm);

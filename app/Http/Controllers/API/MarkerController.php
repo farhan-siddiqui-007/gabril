@@ -26,6 +26,22 @@ class MarkerController extends BaseController
     // Create a new marker
     public function store(Request $request)
     {
+        if (isset($request->group_id) && $request->group_id != 0) {
+            $user =User::with('organization')->where('id', $request->user_id)->first();
+            $organizationId = $user->organization->organization_id;
+            $markers_limit = $user->organization->markers_limit;
+            $totalMarkers = Marker::whereHas('group', function ($query) use ($organizationId) {
+                $query->where('organization_id', $organizationId);
+            })->orWhereHas('user', function ($query) use ($organizationId) {
+                $query->where('organization_id', $organizationId);
+            })->count();
+            if ($totalMarkers >= $markers_limit) {
+                return $this->sendError('You have reached your maximum marker limit.', [], 403);
+            }
+            if ($totalMarkers >= $markers_limit) {
+                return $this->sendError('You have reached your maximum marker limit.', [], 403);
+            }
+        }
         $input = $request->all();
         $validator = Validator::make($input, [
             'user_id'   => 'required|exists:users,id', // Ensure user_id exists in the users table

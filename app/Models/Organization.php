@@ -25,6 +25,10 @@ class Organization extends Model
         'admin_id',
         'plan_id',
         'expires_at',
+        'markers_limit',
+        'groups_limit',
+        'storage_limit',
+        'members_limt',
         'banner',
         'logo',
         'zipcode'

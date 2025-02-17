@@ -32,6 +32,10 @@ class User extends Authenticatable
         'image',
         'device_token',
         'organization_id',
+        'plan_id',
+        'expires_at',
+        'markers_limit',
+        'storage_limit',
         'status',
         'email_verified_at'
     ];

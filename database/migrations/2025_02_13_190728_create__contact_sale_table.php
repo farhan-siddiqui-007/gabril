@@ -29,6 +29,6 @@ class CreateContactSaleTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('_contact_sale');
+        Schema::dropIfExists('contact_sales');
     }
 }

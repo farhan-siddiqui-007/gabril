@@ -10,7 +10,7 @@ develop:
     - eval `ssh-agent -s`
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
-    - bash -c "ssh-add <(echo '$SSH_PRIVATE_KEY')"
+    - bash -c "ssh-add <(echo '$SSH_PRIVATE_KEY2')"
     - '[[ -f /.dockerenv ]] && echo -e "Host *\n\tStrictHostKeyChecking no\n\n" > ~/.ssh/config'
     - ssh root@3.137.70.129 'cd /var/www/stage541.yourdesigndemo.net/gabriel && git pull'
   only:

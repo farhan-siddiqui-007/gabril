@@ -223,8 +223,9 @@ class AdminSeeder extends Seeder
                 "icon" => "https://stage541.yourdesigndemo.net/images/1713458835.png"
             ]
         ];
-        $viewerRole = Hazard::createMany($data);
-
+        foreach ($data as $item) {
+            Hazard::create($item);
+        }
         // Create roles
         $adminRole = Role::create(['name' => 'admin']);
         $editorRole = Role::create(['name' => 'member']);

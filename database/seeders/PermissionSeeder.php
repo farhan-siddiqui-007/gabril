@@ -55,6 +55,7 @@ class PermissionSeeder extends Seeder
             ['name' => 'remove_group_member_admin'],
             ['name' => 'remove_member_from_group'],
             ['name' => 'leave_group'],
+            ['name' => 'archive'],
         ];
 
 

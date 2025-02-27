@@ -178,7 +178,7 @@ Route::post('/updateoption', [MarkerController::class, 'updateoption']);
 // MemberController routes
 Route::prefix('members')->group(function () {
     Route::post('/', [MemberController::class, 'index']);
-    Route::post('/deleted', [MemberController::class, 'index']);
+    Route::post('/deleted', [MemberController::class, 'deleted_index']);
     Route::post('/status/update', [MemberController::class, 'updateUserStatus']);        // Fetch all members
     Route::post('show/{id}', [MemberController::class, 'show']);      // Fetch a specific member by ID
     Route::post('group/get', [MemberController::class, 'getMemberGroup']);

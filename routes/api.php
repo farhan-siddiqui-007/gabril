@@ -173,9 +173,9 @@ Route::post('/saveoption', [MarkerController::class, 'saveoption']);
 Route::post('/getalloption', [MarkerController::class, 'getalloption']);
 
 Route::post('/updateoption', [MarkerController::class, 'updateoption']);
-Route::post('marker/deleted', [MemberController::class, 'deleted_index']);
-Route::post('marker/restore/{id}', [MemberController::class, 'restore']); // Delete a member by ID
-Route::post('marker/hard/delete/{id}', [MemberController::class, 'hard_destroy']); // Delete a member by ID
+Route::post('marker/deleted', [MarkerController::class, 'deleted_index']);
+Route::post('marker/restore/{id}', [MarkerController::class, 'restore']); // Delete a member by ID
+Route::post('marker/hard/delete/{id}', [MarkerController::class, 'hard_destroy']); // Delete a member by ID
 
 
 // MemberController routes

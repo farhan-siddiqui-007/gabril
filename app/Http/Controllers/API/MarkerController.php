@@ -95,7 +95,7 @@ class MarkerController extends BaseController
     public function deleted_index(Request $request)
     {
         $groups = Group::where('organization_id', $request->organization_id)->pluck('id')->toArray();
-        $markers = Marker::onlyTrashed()->with('groups','user')->whereIn('group_id',$groups)->get();
+        $markers = Marker::onlyTrashed()->with('group','user')->whereIn('group_id',$groups)->get();
         return $this->sendResponse($markers, 'Markers retrieved successfully.');
     }
     public function restore($id)

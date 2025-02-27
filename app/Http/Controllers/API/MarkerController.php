@@ -100,7 +100,11 @@ class MarkerController extends BaseController
     }
     public function restore($id)
     {
-        $marker = Marker::withTrashed()->find($id)->restore();
+        $marker = Marker::find($id);
+        if (!$marker) {
+            return $this->sendError('Marker not found', [], 404);
+        }
+        $marker->restore();
         return $this->sendResponse($marker, 'Marker restored successfully.');
     }
     /**

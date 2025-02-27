@@ -27,6 +27,34 @@ class MemberController extends BaseController
     }
 
     /**
+     * Fetch all members
+     */
+    public function deleted_index(Request $request)
+    {
+        $members = User::onlyTrashed()->with('groups','group_admin')->where("organization_id", $request->organization_id)->get();
+        return $this->sendResponse($members, 'Members retrieved successfully.');
+    }
+
+    public function restore($id)
+    {
+        $member = User::withTrashed()->find($id)->restore();
+        return $this->sendResponse($member, 'Member restored successfully.');
+    }
+    /**
+     * Delete a member
+     */
+    public function hard_destroy($id)
+    {
+        $member = User::find($id);
+
+        if (!$member) {
+            return $this->sendError('Member not found', [], 404);
+        }
+
+        $member->forceDelete();
+        return $this->sendResponse($member, 'Member deleted successfully.');
+    }
+    /**
      * Fetch a specific member
      */
     public function show($id)
@@ -155,20 +183,6 @@ public function getMemberGroup(Request $request)
         $member->delete();
 
         return $this->sendResponse([], 'Member deleted successfully.'); // HTTP 200 for OK
-    }
-    /**
-     * Delete a member
-     */
-    public function hard_destroy($id)
-    {
-        $member = User::find($id);
-
-        if (!$member) {
-            return $this->sendError('Member not found', [], 404);
-        }
-
-        $member->forceDelete();
-
     }
     /**
      * Update the status of a user.

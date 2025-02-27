@@ -79,13 +79,41 @@ class MarkerController extends BaseController
             }])
             ->get();
     }else{
+        $groups = Group::where('organization_id', $request->organization_id)->pluck('id')->toArray();
 
         $markers = Marker::with(['user', 'hazards' => function($query) {
             $query->with('hazards'); // Eager load related hazard details
-        }])->get();
+        }])->whereIn('group_id',$groups)->get();
     }
         return $this->sendResponse($markers,'Marker retrieved successfully');
 
+    }
+
+    /**
+     * Fetch all members
+     */
+    public function deleted_index(Request $request)
+    {
+        $groups = Group::where('organization_id', $request->organization_id)->pluck('id')->toArray();
+        $markers = Marker::onlyTrashed()->with('groups','user')->whereIn('group_id',$groups)->get();
+        return $this->sendResponse($markers, 'Markers retrieved successfully.');
+    }
+    public function restore($id)
+    {
+        $marker = Marker::withTrashed()->find($id)->restore();
+        return $this->sendResponse($marker, 'Marker restored successfully.');
+    }
+    /**
+     * Delete a member
+     */
+    public function hard_destroy($id)
+    {
+        $marker = Marker::find($id);
+        if (!$marker) {
+            return $this->sendError('Marker not found', [], 404);
+        }
+        $marker->forceDelete();
+        return $this->sendResponse($marker, 'Marker deleted successfully.');
     }
     // Retrieve group all markers
     public function group_markers(Request $request)

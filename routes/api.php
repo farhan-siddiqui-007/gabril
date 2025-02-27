@@ -173,12 +173,14 @@ Route::post('/saveoption', [MarkerController::class, 'saveoption']);
 Route::post('/getalloption', [MarkerController::class, 'getalloption']);
 
 Route::post('/updateoption', [MarkerController::class, 'updateoption']);
+Route::post('marker/deleted', [MemberController::class, 'deleted_index']);
+Route::post('marker/restore/{id}', [MemberController::class, 'restore']); // Delete a member by ID
+Route::post('marker/hard/delete/{id}', [MemberController::class, 'hard_destroy']); // Delete a member by ID
 
 
 // MemberController routes
 Route::prefix('members')->group(function () {
     Route::post('/', [MemberController::class, 'index']);
-    Route::post('/deleted', [MemberController::class, 'deleted_index']);
     Route::post('/status/update', [MemberController::class, 'updateUserStatus']);        // Fetch all members
     Route::post('show/{id}', [MemberController::class, 'show']);      // Fetch a specific member by ID
     Route::post('group/get', [MemberController::class, 'getMemberGroup']);
@@ -186,6 +188,7 @@ Route::prefix('members')->group(function () {
     Route::post('store', [MemberController::class, 'store']);
     Route::post('update/{id}', [MemberController::class, 'update']);    // Update a member by ID
     Route::post('delete/{id}', [MemberController::class, 'destroy']); // Delete a member by ID
+    Route::post('/deleted', [MemberController::class, 'deleted_index']);
     Route::post('restore/{id}', [MemberController::class, 'restore']); // Delete a member by ID
     Route::post('hard/delete/{id}', [MemberController::class, 'hard_destroy']); // Delete a member by ID
 });

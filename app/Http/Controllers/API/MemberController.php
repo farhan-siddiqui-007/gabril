@@ -37,7 +37,13 @@ class MemberController extends BaseController
 
     public function restore($id)
     {
-        $member = User::withTrashed()->find($id)->restore();
+        $member = User::onlyTrashed()->find($id);
+
+        if (!$member) {
+            return $this->sendError('Member not found', [], 404);
+        }
+
+        $member->restore();
         return $this->sendResponse($member, 'Member restored successfully.');
     }
     /**
@@ -45,7 +51,7 @@ class MemberController extends BaseController
      */
     public function hard_destroy($id)
     {
-        $member = User::find($id);
+        $member = User::onlyTrashed()->find($id);
 
         if (!$member) {
             return $this->sendError('Member not found', [], 404);

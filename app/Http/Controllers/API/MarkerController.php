@@ -100,7 +100,7 @@ class MarkerController extends BaseController
     }
     public function restore($id)
     {
-        $marker = Marker::find($id);
+        $marker = Marker::onlyTrashed()->find($id);
         if (!$marker) {
             return $this->sendError('Marker not found', [], 404);
         }
@@ -112,7 +112,7 @@ class MarkerController extends BaseController
      */
     public function hard_destroy($id)
     {
-        $marker = Marker::find($id);
+        $marker = Marker::onlyTrashed()->find($id);
         if (!$marker) {
             return $this->sendError('Marker not found', [], 404);
         }

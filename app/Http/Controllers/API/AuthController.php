@@ -109,9 +109,8 @@ class AuthController extends Controller
             $user = User::create($data);
             $role = Role::find(2);
             if ($role) {
-                $member->syncRoles($role->name);
+                $user->syncRoles($role->name);
             }
-            // Generate the token
             $success['token'] =  $user->createToken('authToken')->accessToken;
             $success['user'] =  $user;
             if (isset($request->group_code) && $request->group_code != "") {

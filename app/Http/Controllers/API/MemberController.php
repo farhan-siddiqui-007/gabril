@@ -106,12 +106,9 @@ public function getMemberGroup(Request $request)
 
         if ($request->hasFile('image')) {
             $data['image'] = Helper::uploader($request, 'image', 'uploaded/profile_image');
-        }
-        $role = Role::find(2); // Find the role with ID 2
+        } 
         $member = User::create($data);
-        if ($role) {
-             $member->syncRoles($role->name);
-        }
+        $member->assignRole('member');
         $organization =Organization::find($request->organization_id)->name;
         Mail::to($request->email)->send(new MemberMail($request->name,$request->email,$request->password,$organization));
         // Check if group_code is set and not empty

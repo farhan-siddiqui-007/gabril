@@ -103,14 +103,11 @@ class AuthController extends Controller
             $data = $request->all();
             $data['password'] = Hash::make($data['password']);
             $data['last_device'] = $request->last_device ?? $request->ip();
-            $data['status'] = 1;
+            // $data['status'] = 1;
             $data['last_login_date'] = now()->toDateTimeString();
             // Create the user
             $user = User::create($data);
-            $role = Role::find(2);
-            if ($role) {
-                $user->syncRoles($role->name);
-            }
+            $user->assignRole('member');
             $success['token'] =  $user->createToken('authToken')->accessToken;
             $success['user'] =  $user;
             if (isset($request->group_code) && $request->group_code != "") {

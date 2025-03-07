@@ -107,11 +107,10 @@ public function getMemberGroup(Request $request)
         if ($request->hasFile('image')) {
             $data['image'] = Helper::uploader($request, 'image', 'uploaded/profile_image');
         }
-        $role = Role::find(3); // Find the role with ID 2
+        $role = Role::find(2); // Find the role with ID 2
         $member = User::create($data);
         if ($role) {
-            $member->assignRole($role->name); // Assign the role by its name
-            // dd($role);
+             $member->syncRoles($role->name);
         }
         $organization =Organization::find($request->organization_id)->name;
         Mail::to($request->email)->send(new MemberMail($request->name,$request->email,$request->password,$organization));
@@ -119,6 +118,7 @@ public function getMemberGroup(Request $request)
         if (isset($request->group_code) && $request->group_code != "") {
             // Find the group based on group_code
             $group = Group::where('code', $request->group_code)->first();
+            $member->group =$group;
             // Check if the group exists
             if ($group) {
                 // Create a new GroupMember entry
@@ -128,9 +128,9 @@ public function getMemberGroup(Request $request)
                     'user_id' => $member->id,
                     'status' => 1,  // Active status
                 ]);
-                // return response()->json(['message' => 'Group member added successfully.'], 201);
-            // } else {
-                // return response()->json(['error' => 'Group not found.'], 404);
+                return response()->json(['message' => 'Group member added successfully.'], 200);
+            } else {
+                return response()->json(['error' => 'Group not found.'], 404);
             }
         }
 

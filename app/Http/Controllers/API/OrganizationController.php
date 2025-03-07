@@ -53,7 +53,7 @@ class OrganizationController extends BaseController
             'organization_name' => 'required|string|max:255',
             'organization_type' => 'required|integer',
             'address' => 'nullable|string|max:255',
-            'contact_phone' => 'required|string|max:255',
+            'contact_phone' => 'nullable|string|max:255',
             'contact_email' => 'nullable|string|email|max:255',
             'state' => 'nullable|string|max:255',
             'city' => 'nullable|string|max:255',

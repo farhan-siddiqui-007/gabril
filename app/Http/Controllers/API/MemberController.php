@@ -92,7 +92,7 @@ public function getMemberGroup(Request $request)
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users',
             'status' => 'nullable|integer',
-            'phone' => 'nullable|string',
+            'phone' => 'required|string',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 

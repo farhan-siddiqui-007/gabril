@@ -153,7 +153,7 @@ public function getMemberGroup(Request $request)
             'organization_id' => 'required|exists:organizations,id',
             'name' => 'sometimes|required|string|max:255',
             'status' => 'nullable|integer',
-            'phone' => 'nullable|string',
+            'phone' => 'required|string',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 

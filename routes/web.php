@@ -12,6 +12,13 @@ use App\Http\Controllers\API\SubscriptionPlanController;
 | contains the "web" middleware group. Now create something great!
 |
 */
+use Illuminate\Support\Facades\Http;
+Route::get('/proxy-image', function () {
+    $imageUrl = request('url');
+    $response = Http::get($imageUrl);
+    return response($response->body(), 200)
+    ->header('Content-Type', 'image/png')
+    ->header('Access-Control-Allow-Origin', '*'); });
 
 Route::get('/clear-cache', function () {
 	Artisan::call('view:clear');

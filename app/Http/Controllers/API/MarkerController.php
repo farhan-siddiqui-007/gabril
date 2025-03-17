@@ -16,6 +16,7 @@ use App\Models\Group;
 use App\Models\MarkerTodo;
 use App\Models\MarkerNote;
 use App\Models\MarkerLink;
+use App\Models\MarkerImg;
 use App\Models\TempData;
 use App\Helpers\Helper;
 use Maatwebsite\Excel\Facades\Excel;
@@ -124,6 +125,8 @@ class MarkerController extends BaseController
     {
         $markers = Marker::with(['user','note','links','todo','comments' => function($query) {
             $query->with('user'); // Eager load related hazard details
+        },'images' => function($query) {
+            $query->with('user'); // Eager load related hazard details
         }, 'hazards' => function($query) {
             $query->with('hazards'); // Eager load related hazard details
         }])->where("group_id",$request->group_id)->get();
@@ -133,6 +136,8 @@ class MarkerController extends BaseController
     public function user_markers(Request $request)
     {
         $markers = Marker::with(['user','note','links','todo','comments' => function($query) {
+            $query->with('user'); // Eager load related hazard details
+        }, 'images' => function($query) {
             $query->with('user'); // Eager load related hazard details
         }, 'hazards' => function($query) {
             $query->with('hazards'); // Eager load related hazard details
@@ -145,7 +150,9 @@ class MarkerController extends BaseController
     {
         $marker = Marker::with(['user','note','links','todo','comments' => function($query) {
             $query->with('user'); // Eager load related hazard details
-        }, 'hazards' => function($query) {
+        }, 'images' => function($query) {
+            $query->with('user'); // Eager load related hazard details
+        },'hazards' => function($query) {
             $query->with('hazards'); // Eager load related hazard details
         }])->where('id',$id)->first();
         // $marker = Marker::create($request->all());
@@ -660,5 +667,36 @@ class MarkerController extends BaseController
         }
         $tempmarkers = $tempmarkers->delete();
         return $this->sendResponse($tempmarkers,'Temp Marker deleted successfully');
+	}
+
+
+    public function upload_marker_imgs(Request $request, Helper $helper)
+	{
+        $validator = Validator::make(request()->only('img'), [
+            // 'img.*' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048', // Validation for image upload
+            'img.*' => 'required', // Validation for image upload
+        ]);
+		if ($validator->fails())
+		{
+			return $this->sendError('Validation Error.', $validator->errors());
+		}
+// dd($request->all());
+        // if ($request->hasFile('img')) {
+            foreach ($request->file('img') as $key => $image) {
+                $uploadedImages = '';
+                $uploadedImages = $helper->uploader($request, "img",  $key,'uploads/markers/img');
+                MarkerImg::create([
+                    'marker_id' => $request->marker_id,
+                    'img' => $uploadedImages,
+                    'user_id' => $request->user_id,
+                ]);
+            }
+        // }
+        return $this->sendResponse([],'Marker images Uploaded successfully');
+	}
+    public function marker_imgs($id)
+	{
+        $marker_img = MarkerImg::where('marker_id',$id)->get();
+        return $this->sendResponse($marker_img,'Marker Images retrieved successfully');
 	}
 }

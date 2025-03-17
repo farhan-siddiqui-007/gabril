@@ -343,24 +343,40 @@ class Helper
 
         // return ['success' => true, 'message' => 'Notifications sent successfully', 'response' => $responseDecoded];
     }
-    function uploader($request,$fieldName, $folder = 'uploaded/files')
-    {
-        ini_set('post_max_size', '20000M');
-        ini_set('upload_max_filesize', '20000M');
-        ini_set('max_execution_time', 20000);
-        $uploadDirectory = public_path($folder);
-        if (!file_exists($uploadDirectory)) {
-            mkdir($uploadDirectory, 0755, true);
-        }
-        if ($request->hasFile($fieldName)) {
-            $uploaded = $request->file($fieldName);
-            $originalName = $uploaded->getClientOriginalName();
-            $extension = $uploaded->getClientOriginalExtension();
-            $timestamp = now()->format('YmdHis');
-            $newFileName = sprintf('%s_%s.%s',str_replace([' ', '-'], '_', strtolower(pathinfo($originalName, PATHINFO_FILENAME))),$timestamp,$extension);
-            return $uploaded->storeAs($folder, $newFileName, 'public');
-        }
-        return null;
+    function uploader($request, $fieldName, $index = null, $folder = 'uploaded/files')
+{
+    ini_set('post_max_size', '20000M');
+    ini_set('upload_max_filesize', '20000M');
+    ini_set('max_execution_time', 20000);
+
+    $uploadDirectory = public_path($folder);
+    if (!file_exists($uploadDirectory)) {
+        mkdir($uploadDirectory, 0755, true);
     }
+
+    // Check if it's an array upload (multiple files)
+    if ($index !== null) {
+        $file = $request->file($fieldName)[$index] ?? null;
+    } else {
+        $file = $request->file($fieldName);
+    }
+
+    if ($file) {
+        $originalName = $file->getClientOriginalName();
+        $extension = $file->getClientOriginalExtension();
+        $timestamp = now()->format('YmdHis');
+
+        // Generate a unique file name
+        $newFileName = sprintf('%s_%s.%s',
+            str_replace([' ', '-'], '_', strtolower(pathinfo($originalName, PATHINFO_FILENAME))),
+            $timestamp,
+            $extension
+        );
+
+        return $file->storeAs($folder, $newFileName, 'public');
+    }
+
+    return null;
+}
 
 }

@@ -24,6 +24,10 @@ class Marker extends Model
     {
         return $this->hasMany(MarkerComment::class);
     }
+    public function images()
+    {
+        return $this->hasMany(MarkerImg::class);
+    }
 
     public function todo()
     {

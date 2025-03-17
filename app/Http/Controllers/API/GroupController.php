@@ -67,12 +67,12 @@ class GroupController extends BaseController
         $data['code'] = $this->generateUniqueCode();
         // Handle file uploads for banner
         if ($request->hasFile('banner')) {
-            $data['banner'] = $helper->uploader($request, 'banner', 'uploads/organization/groups/banners');
+            $data['banner'] = $helper->uploader($request, 'banner', 'uploaded/organization/groups/banners');
         }
 
         // Handle file uploads for avatar
         if ($request->hasFile('avatar')) {
-            $data['avatar'] = $helper->uploader($request, 'avatar', 'uploads/organization/groups/avatars');
+            $data['avatar'] = $helper->uploader($request, 'avatar', 'uploaded/organization/groups/avatars');
         }
 
         // Create a new group using the validated data and file paths
@@ -120,12 +120,12 @@ class GroupController extends BaseController
 
         // Handle file uploads for banner
         if ($request->hasFile('banner')) {
-            $data['banner'] = $helper->uploader($request, 'banner', 'uploads/organization/groups/banners');
+            $data['banner'] = $helper->uploader($request, 'banner', 'uploaded/organization/groups/banners');
         }
 
         // Handle file uploads for avatar
         if ($request->hasFile('avatar')) {
-            $data['avatar'] = $helper->uploader($request, 'avatar', 'uploads/organization/groups/avatars');
+            $data['avatar'] = $helper->uploader($request, 'avatar', 'uploaded/organization/groups/avatars');
         }
 
         // Update the group with validated data

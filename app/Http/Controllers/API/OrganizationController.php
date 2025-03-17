@@ -146,10 +146,10 @@ class OrganizationController extends BaseController
         }
         $data = $validator->validated();
         if ($request->hasFile('banner')) {
-            $data['banner'] = $helper->uploader($request, 'banner', 'uploads/organization/banners');
+            $data['banner'] = $helper->uploader($request, 'banner', 'uploaded/organization/banners');
         }
         if ($request->hasFile('logo')) {
-            $data['logo'] = $helper->uploader($request, 'logo', 'uploads/organization/logo');
+            $data['logo'] = $helper->uploader($request, 'logo', 'uploaded/organization/logo');
         }
         $organization->update($data);
         return $this->sendResponse($organization, 'Organization updated successfully.');

@@ -343,7 +343,7 @@ class Helper
 
         // return ['success' => true, 'message' => 'Notifications sent successfully', 'response' => $responseDecoded];
     }
-    function uploader($request, $fieldName, $index = null, $folder = 'uploaded/files')
+    function uploader($request, $fieldName,  $folder = 'uploaded/files',$index = null)
 {
     ini_set('post_max_size', '20000M');
     ini_set('upload_max_filesize', '20000M');
@@ -353,7 +353,6 @@ class Helper
     if (!file_exists($uploadDirectory)) {
         mkdir($uploadDirectory, 0755, true);
     }
-
     // Check if it's an array upload (multiple files)
     if ($index !== null) {
         $file = $request->file($fieldName)[$index] ?? null;
@@ -361,6 +360,7 @@ class Helper
         $file = $request->file($fieldName);
     }
 
+// dd($file,$index != null,$index,$request->file($fieldName)[$index]);
     if ($file) {
         $originalName = $file->getClientOriginalName();
         $extension = $file->getClientOriginalExtension();
@@ -372,7 +372,7 @@ class Helper
             $timestamp,
             $extension
         );
-
+        // return $uploaded->storeAs($folder, $newFileName, 'public');
         return $file->storeAs($folder, $newFileName, 'public');
     }
 

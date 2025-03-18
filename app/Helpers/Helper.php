@@ -372,8 +372,13 @@ class Helper
             $timestamp,
             $extension
         );
-        // return $uploaded->storeAs($folder, $newFileName, 'public');
-        return $file->storeAs($folder, $newFileName, 'public');
+        $filePath = $folder . '/' . $newFileName;
+        $saved = $file->move(public_path($folder), $newFileName);
+
+        if (!$saved) {
+            dd("File upload failed!", $filePath);
+        }
+        return $filePath;
     }
 
     return null;

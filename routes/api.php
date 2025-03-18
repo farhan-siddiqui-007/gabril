@@ -176,6 +176,7 @@ Route::post('/updateoption', [MarkerController::class, 'updateoption']);
 Route::post('/marker/deleted', [MarkerController::class, 'deleted_index']);
 Route::get('marker/img/{id}', [MarkerController::class, 'marker_imgs']);
 Route::post('upload/marker/img', [MarkerController::class, 'upload_marker_imgs']);
+Route::delete('delete/marker/img/{id}', [MarkerController::class, 'delete_marker_img']);
 Route::post('/marker/restore/{id}', [MarkerController::class, 'restore']); // Delete a member by ID
 Route::post('/marker/hard/delete/{id}', [MarkerController::class, 'hard_destroy']); // Delete a member by ID
 

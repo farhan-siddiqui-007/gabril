@@ -702,4 +702,23 @@ class MarkerController extends BaseController
         $marker_img = MarkerImg::where('marker_id',$id)->get();
         return $this->sendResponse($marker_img,'Marker Images retrieved successfully');
 	}
+    public function delete_marker_img($id)
+{
+    $markerImg = MarkerImg::find($id);
+
+    if (!$markerImg) {
+        return $this->sendError('Image not found.');
+    }
+
+    // Delete the image file from storage
+    if ($markerImg->img) {
+        $imagePath = public_path($markerImg->img); // Assuming `img` field stores file path
+        if (file_exists($imagePath)) {
+            unlink($imagePath);
+        }
+    }
+    // Delete the database record
+    $markerImg->delete();
+    return $this->sendResponse([], 'Deleted successfully');
+}
 }

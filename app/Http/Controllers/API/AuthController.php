@@ -8,12 +8,12 @@ use Hash;
 use App\Models\User;
 use App\Models\GroupMember;
 use App\Models\Group;
-use App\Models\Product;
 use App\Models\SubscriptionPlan;
 use Validator;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use DB;
+use Auth;
 use App\Helpers\Helper;
 use App\Mail\WelcomeMail;
 use Illuminate\Support\Facades\Mail;
@@ -242,21 +242,82 @@ class AuthController extends Controller
         $success['user'] = auth()->user() ?? [];
         if (auth()->user()->organization_id!= null)
         {
-        $success['organization'] = auth()->user()->organization ?? [];
-        $success['organization']['plan_name'] = SubscriptionPlan::where("plan_product_id",$success['organization']->plan_id)->first()->name ?? "";
+            $success['organization'] = auth()->user()->organization ?? [];
+            $success['organization']['plan_name'] = SubscriptionPlan::where("plan_product_id",$success['organization']->plan_id)->first()->name ?? "";
 
-        $success['user_id'] = auth()->user()->id ?? "";
-        $user = auth()->user();
-        $roleId = $user->roles->pluck('id')->first();
-        if ($roleId !=null) {
-            $role = Role::find($roleId)->first();
-            $success['permissions']  = $role->permissions()->pluck('name')->toArray() ?? [];
-        }else{
-            $success['permissions']  = [];
+            $success['user_id'] = auth()->user()->id ?? "";
+            $user = auth()->user();
+            $roleId = $user->roles->pluck('id')->first();
+            if ($roleId !=null) {
+                $role = Role::find($roleId)->first();
+                $success['permissions']  = $role->permissions()->pluck('name')->toArray() ?? [];
+            }else{
+                $success['permissions']  = [];
+            }
         }
-}
         //  dd($roleId, $success,$role);
         // Return success response
+        return response()->json(['success' => $success], 200);
+     }
+
+
+     public function social_login(Request $request)
+     {
+         // Validate the request inputs
+         $validator = Validator::make($request->all(), [
+             'email' => 'required|email|exists:users,email', // Proper email validation
+            //  'password' => 'required',
+         ], ['email.exists' => "Email is not registered!"]);
+
+         // If validation fails, return error response
+         if ($validator->fails()) {
+             return response()->json(['errors' => $validator->errors()], 422);
+         }
+         // Attempt to log the user in with credentials
+         $email = $request->email;  // Extract email and password
+         $user = User::where('email', $email)->first();
+         Auth::loginUsingId($user->id);
+         if (!Auth::check()) {
+             return response()->json([
+                 'success' => false,
+                 'errors' => 'Please SignUp first.',
+             ], 422);  // Return Unauthorized status
+         }
+
+         // If it's a web login and web access is restricted
+         if (isset($request->is_web) && $request->is_web == 1 && auth()->user()->organization_id == null) {
+             return response()->json([
+                 'errors' => ["As an individual account holder, web access is currently unavailable. Please use our mobile application for all services."]
+             ], 422);
+         }
+          // If it's a web login and web access is restricted
+          if (auth()->user()->status == 0) {
+            return response()->json([
+                'errors' => ["You don't have access for login, your organization head."]
+            ], 422);
+        }
+        // Update last login time and IP address
+        auth()->user()->last_login_date = now()->toDateTimeString();
+        auth()->user()->last_device  = $request->device_name ?? $request->ip();
+        auth()->user()->update();
+         // Generate access token upon successful login
+        $success['token'] = auth()->user()->createToken('authToken')->accessToken;
+        $success['user'] = auth()->user() ?? [];
+        if (auth()->user()->organization_id!= null)
+        {
+            $success['organization'] = auth()->user()->organization ?? [];
+            $success['organization']['plan_name'] = SubscriptionPlan::where("plan_product_id",$success['organization']->plan_id)->first()->name ?? "";
+
+            $success['user_id'] = auth()->user()->id ?? "";
+            $user = auth()->user();
+            $roleId = $user->roles->pluck('id')->first();
+            if ($roleId !=null) {
+                $role = Role::find($roleId)->first();
+                $success['permissions']  = $role->permissions()->pluck('name')->toArray() ?? [];
+            }else{
+                $success['permissions']  = [];
+            }
+        }
         return response()->json(['success' => $success], 200);
      }
       public function logout(Request $request)

@@ -164,7 +164,7 @@ public function getMemberGroup(Request $request)
         }
 
         if ($request->hasFile('image')) {
-            $data['image'] = Helper::uploader($request, 'image', 'uploads/profile_image');
+            $data['image'] = Helper::uploader($request, 'image', 'uploaded/profile_image');
         }
 
         $member->update($data);

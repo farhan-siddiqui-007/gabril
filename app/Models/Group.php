@@ -51,7 +51,7 @@ class Group extends Model
     public function getAvatarAttribute($value)
     {
         if ($value) {
-            return asset('storage/' . $value); // or any custom path logic
+            return asset($value); // or any custom path logic
         }
         return null;
     }

@@ -43,7 +43,7 @@ class Group extends Model
     public function getBannerAttribute($value)
     {
         if ($value) {
-            return asset('storage/' . $value); // or any custom path logic
+            return asset($value); // or any custom path logic
         }
         return null;
     }

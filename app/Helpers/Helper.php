@@ -343,7 +343,7 @@ class Helper
 
         // return ['success' => true, 'message' => 'Notifications sent successfully', 'response' => $responseDecoded];
     }
-      function uploader($request, $fieldName,  $folder = 'uploads/files',$index = null)
+      function uploader($request, $fieldName,  $folder = 'uploaded/files',$index = null)
 {
     ini_set('post_max_size', '20000M');
     ini_set('upload_max_filesize', '20000M');

@@ -360,6 +360,7 @@ class AuthController extends Controller
             Log::error('Image upload error: '.$e->getMessage());
             return response()->json(['errorddd' => $e->getMessage()], 500);
         }
+        exit;
         if ($request->hasFile('image')) {
             return response()->json(['hghjg'=>'kjhkjh']);
         }

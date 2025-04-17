@@ -350,11 +350,12 @@ class AuthController extends Controller
             $user->email_verified_at=null;
             }
         }
-        if ($request->hasFile('image')) {
-            return response()->json(['hghjg'=>'kjhkjh']);
-        }
+
         if ($request->hasFile('image')) {
             $users->image = Helper::uploader($request,'image', 'uploaded/profile_image');
+        }
+        if ($request->hasFile('image')) {
+            return response()->json(['hghjg'=>'kjhkjh']);
         }
         $users->name = $request->name;
         $users->email = $request->email;

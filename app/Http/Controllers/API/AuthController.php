@@ -336,7 +336,7 @@ class AuthController extends Controller
         $user = auth()->user();
         $users = User::find($user->id);
 
-        return response()->json(['hghjg'=>$users->image]);
+       // return response()->json(['hghjg'=>$users->image]);
         // If the email has changed, check if it already exists in the database
         if ($request->email != $users->email) {
             $emailExists = User::where('email', $request->email)
@@ -352,9 +352,13 @@ class AuthController extends Controller
             $user->email_verified_at=null;
             }
         }
-
-        if ($request->hasFile('image')) {
-            $users->image = $helper->uploader($request,'image', 'uploaded/profile_image');
+        try {
+            if ($request->hasFile('image')) {
+                $users->image = $helper->uploader($request,'image', 'uploaded/profile_image');
+            }
+        } catch (\Exception $e) {
+            Log::error('Image upload error: '.$e->getMessage());
+            return response()->json(['errorddd' => $e->getMessage()], 500);
         }
         if ($request->hasFile('image')) {
             return response()->json(['hghjg'=>'kjhkjh']);

@@ -358,7 +358,7 @@ class AuthController extends Controller
             }
         } catch (\Exception $e) {
             Log::error('Image upload error: '.$e->getMessage());
-            return response()->json(['errorddd' => $e->getMessage()], 500);
+            return response()->json(['dafsdafda' => $e->getMessage()], 500);
         }
         $users->name = $request->name;
         $users->email = $request->email;

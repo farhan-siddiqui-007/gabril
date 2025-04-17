@@ -354,7 +354,7 @@ class AuthController extends Controller
         }
 
         if ($request->hasFile('image')) {
-            $users->image = $helper->uploader($request,'image', 'uploaded/profile_image');
+            $helper->uploader($request,'image', 'uploaded/profile_image');
         }
         if ($request->hasFile('image')) {
             return response()->json(['hghjg'=>'kjhkjh']);

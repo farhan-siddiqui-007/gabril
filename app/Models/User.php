@@ -86,7 +86,7 @@ class User extends Authenticatable
     public function getImageAttribute($value)
     {
         if ($value) {
-            return asset('storage/' . $value); // or any custom path logic
+            return asset($value); // or any custom path logic
         }
         return null;
     }

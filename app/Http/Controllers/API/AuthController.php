@@ -329,9 +329,11 @@ class AuthController extends Controller
          ]);
      }
       public function profileedit(Request $request){
+
+        if ($request->hasFile('image')) {
+            return response()->json(['hghjg'=>'kjhkjh']);
+        }
         return response()->json($request->all());
-
-
         //validator place
         $user = auth()->user();
         $users = User::find($user->id);

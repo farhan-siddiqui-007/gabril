@@ -328,13 +328,15 @@ class AuthController extends Controller
              'message' => 'Logged out successfully'
          ]);
      }
-      public function profileedit(Request $request){
+      public function profileedit(Request $request,Helper $helper){
 
 
 
         //validator place
         $user = auth()->user();
         $users = User::find($user->id);
+
+        dd($users);
         // If the email has changed, check if it already exists in the database
         if ($request->email != $users->email) {
             $emailExists = User::where('email', $request->email)
@@ -352,7 +354,7 @@ class AuthController extends Controller
         }
 
         if ($request->hasFile('image')) {
-            $users->image = Helper::uploader($request,'image', 'uploaded/profile_image');
+            $users->image = $helper->uploader($request,'image', 'uploaded/profile_image');
         }
         if ($request->hasFile('image')) {
             return response()->json(['hghjg'=>'kjhkjh']);

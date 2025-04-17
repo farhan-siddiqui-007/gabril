@@ -330,10 +330,8 @@ class AuthController extends Controller
      }
       public function profileedit(Request $request){
 
-        if ($request->hasFile('image')) {
-            return response()->json(['hghjg'=>'kjhkjh']);
-        }
-        return response()->json($request->all());
+
+
         //validator place
         $user = auth()->user();
         $users = User::find($user->id);
@@ -351,6 +349,9 @@ class AuthController extends Controller
             $user->status =0;
             $user->email_verified_at=null;
             }
+        }
+        if ($request->hasFile('image')) {
+            return response()->json(['hghjg'=>'kjhkjh']);
         }
         if ($request->hasFile('image')) {
             $users->image = Helper::uploader($request,'image', 'uploaded/profile_image');

@@ -336,7 +336,7 @@ class AuthController extends Controller
         $user = auth()->user();
         $users = User::find($user->id);
 
-
+        return response()->json(['hghjg'=>$users->image]);
         // If the email has changed, check if it already exists in the database
         if ($request->email != $users->email) {
             $emailExists = User::where('email', $request->email)
@@ -354,7 +354,7 @@ class AuthController extends Controller
         }
 
         if ($request->hasFile('image')) {
-            $helper->uploader($request,'image', 'uploaded/profile_image');
+            $users->image = $helper->uploader($request,'image', 'uploaded/profile_image');
         }
         if ($request->hasFile('image')) {
             return response()->json(['hghjg'=>'kjhkjh']);

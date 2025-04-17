@@ -17,6 +17,7 @@ use Auth;
 use App\Helpers\Helper;
 use App\Mail\WelcomeMail;
 use Illuminate\Support\Facades\Mail;
+use Log;
 
 class AuthController extends Controller
 {

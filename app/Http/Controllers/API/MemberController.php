@@ -84,7 +84,7 @@ public function getMemberGroup(Request $request)
     /**
      * Create a new member
      */
-    public function store(Request $request)
+    public function store(Request $request,Helper $helper)
     {
         // Validate input
         $validatedData = Validator::make($request->all(), [
@@ -105,7 +105,7 @@ public function getMemberGroup(Request $request)
         $data['password'] = bcrypt($request->password); // Hash the password
 
         if ($request->hasFile('image')) {
-            $data['image'] = Helper::uploader($request, 'image', 'uploaded/profile_image');
+            $data['image'] = $helper->uploader($request, 'image', 'uploaded/profile_image');
         }
         $member = User::create($data);
         $member->assignRole('member');
@@ -137,7 +137,7 @@ public function getMemberGroup(Request $request)
     /**
      * Update an existing member
      */
-    public function update(Request $request, $id)
+    public function update(Request $request, $id,Helper $helper)
     {
         $member = User::find($id);
 
@@ -164,7 +164,7 @@ public function getMemberGroup(Request $request)
         }
 
         if ($request->hasFile('image')) {
-            $data['image'] = Helper::uploader($request, 'image', 'uploaded/profile_image');
+            $data['image'] = $helper->uploader($request, 'image', 'uploaded/profile_image');
         }
 
         $member->update($data);

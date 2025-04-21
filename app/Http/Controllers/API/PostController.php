@@ -19,12 +19,20 @@ class PostController extends BaseController
 
         $authUserId =$request->user_id ?$request->user_id : null;
 
+        $status =$request->status ?$request->status : null;
+
         $limit = $request->input('limit', 10);  // Default limit 10
         $offset = $request->input('offset', 0); // Default offset 0
 
         $post = Post::withCount(['likes', 'comments'])
-            ->with('user')
-            ->skip($offset)
+            ->with('user');
+            if ($authUserId!="" && $status=="") {
+            $post =$post->where('user_id', '!=', $authUserId); // <-- Exclude specific user's posts
+             }
+            if(isset($status) && $status!="") {
+                $post =$post->where('user_id', '=', $authUserId); // <-- Exclude specific user's posts
+             }
+            $post =$post->skip($offset)
             ->take($limit)
             ->latest()
             ->get()

@@ -197,6 +197,20 @@ class AuthController extends Controller
 
 
       }
+      public function updateDevicetoken(Request $request)
+      {
+          $request->validate([
+              'mobile_fcm' => 'required|string',
+              'user_id'    =>'required'
+          ]);
 
+          $user = User::find($request->user_id);
+          $user->device_token = $request->mobile_fcm;
+          $user->save();
+
+          return response()->json([
+              'message' => 'FCM token updated successfully',
+          ]);
+      }
 
 }

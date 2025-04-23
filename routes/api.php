@@ -34,6 +34,7 @@ use App\Http\Controllers\API\HazardController;
 
 Route::post('register', [AuthController::class, 'register']);
 Route::post('login', [AuthController::class, 'login']);
+Route::post('updateDevicetoken', [AuthController::class, 'updateDevicetoken']);
 
 Route::get('/posts/{post}', [PostController::class, 'show']);
 Route::get('/posts/reload/data', [PostController::class, 'reload_data']);

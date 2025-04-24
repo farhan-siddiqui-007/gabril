@@ -18,6 +18,7 @@ use App\Http\Controllers\API\MarkerTodoController;
 use App\Http\Controllers\API\MarkerNoteController;
 use App\Http\Controllers\API\MarkerLinkController;
 use App\Http\Controllers\API\HazardController;
+use App\Http\Controllers\API\NotificationController;
 
 
 
@@ -35,6 +36,10 @@ use App\Http\Controllers\API\HazardController;
 Route::post('register', [AuthController::class, 'register']);
 Route::post('login', [AuthController::class, 'login']);
 Route::post('updateDevicetoken', [AuthController::class, 'updateDevicetoken']);
+
+
+Route::post('/send-notification', [NotificationController::class, 'sendNotification']);
+
 
 Route::get('/posts/{post}', [PostController::class, 'show']);
 Route::get('/posts/reload/data', [PostController::class, 'reload_data']);

@@ -14,7 +14,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        
+        $this->app->singleton(Messaging::class, function ($app) {
+            $factory = (new Factory)->withServiceAccount(config('firebase.credentials'));
+
+            return $factory->createMessaging();
+        });
     }
 
     /**

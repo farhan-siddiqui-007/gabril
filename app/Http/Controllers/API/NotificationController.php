@@ -30,9 +30,9 @@ class NotificationController extends BaseController
        $token = User::where('id', $request->user_id)->value('device_token');
       //  $token="esljj9Gr3U9Nu41Y9381dh:APA91bGOtxH_MAIBJ3jqUpTwSc6EOAN17zLV3UMfO8UcCllTB21ydUJtyFZ6EqNhK7_G57yu3v8Y_TROZa_9k8kILaKnxugJUoJAoJUeY31EyKrKv_EceI0";
 
-        if (empty($token)) {
-            return response()->json(['error' => 'No FCM token found for this user'], 404);
-        }
+        if (!empty($token)) {
+          //  return response()->json(['error' => 'No FCM token found for this user'], 404);
+
 
         try {
               // Firebase Factory setup
@@ -51,5 +51,6 @@ class NotificationController extends BaseController
                 'details' => $e->getMessage()
             ], 500);
         }
+      }
     }
 }

@@ -44,6 +44,10 @@ class PostController extends BaseController
     }
     public function reload_data(Request $request)
     {
+        $authUserId =$request->user_id ?$request->user_id : null;
+
+        $status =$request->status ?$request->status : null;
+
 
         // $authUserId =$request->user_id ?$request->user_id : null;
 
@@ -53,8 +57,14 @@ class PostController extends BaseController
                 'likes' => function ($query) {
                     $query->with('user');
                 }
-            ])
-            ->where('id', ">", $request->post_id)
+            ]);
+            if ($authUserId!="" && $status=="") {
+                $post =$post->where('user_id', '!=', $authUserId); // <-- Exclude specific user's posts
+                 }
+            if(isset($status) && $status!="") {
+                    $post =$post->where('user_id', '=', $authUserId); // <-- Exclude specific user's posts
+              }
+             $post=$post->where('id', ">", $request->post_id)
             ->latest()
             ->get();
         //  $post=Post::withCount(['likes', 'comments'])->with('user')->get();

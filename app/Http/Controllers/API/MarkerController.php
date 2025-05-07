@@ -686,6 +686,7 @@ class MarkerController extends BaseController
 		}
 
         // if ($request->hasFile('img')) {
+            try {
             foreach ($request->file('img') as $key => $image) {
                 $uploadedImages = '';
                 $img_name = $image->getClientOriginalName();
@@ -699,6 +700,11 @@ class MarkerController extends BaseController
                 ]);
             }
             return response()->json($request->all());
+
+            } catch (\Exception $e) {
+                Log::error('Image upload error: '.$e->getMessage());
+                return response()->json(['dafsdafda' => $e->getMessage()], 500);
+            }
         // }
         return $this->sendResponse([],'Marker images Uploaded successfully');
 

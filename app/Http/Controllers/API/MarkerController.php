@@ -673,11 +673,11 @@ class MarkerController extends BaseController
     public function upload_marker_imgs(Request $request, Helper $helper)
 	{
 
-        ini_set('upload_max_filesize', '200M');
-        ini_set('post_max_size', '200M');
-        ini_set('memory_limit', '512M');
-        ini_set('max_execution_time', '60000');
-        ini_set('max_input_time', '600');
+        // ini_set('upload_max_filesize', '200M');
+        // ini_set('post_max_size', '200M');
+        // ini_set('memory_limit', '512M');
+        // ini_set('max_execution_time', '60000');
+        // ini_set('max_input_time', '600');
 
         dd($request->all());
         $validator = Validator::make(request()->only('img'), [

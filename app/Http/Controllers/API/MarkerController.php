@@ -673,7 +673,7 @@ class MarkerController extends BaseController
     public function upload_marker_imgs(Request $request,Helper $helper)
 	{
 
-        return response()->json($request->all());
+
         try {
 
         $validator = Validator::make(request()->only('img'), [
@@ -684,7 +684,7 @@ class MarkerController extends BaseController
 		{
 			return $this->sendError('Validation Error.', $validator->errors());
 		}
-
+        return response()->json($request->all());
         // if ($request->hasFile('img')) {
             foreach ($request->file('img') as $key => $image) {
                 $uploadedImages = '';

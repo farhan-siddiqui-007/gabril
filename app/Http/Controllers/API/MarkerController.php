@@ -670,7 +670,7 @@ class MarkerController extends BaseController
 	}
 
 
-    public function upload_marker_imgs(Request $request,Helper $helper)
+    public function upload_marker_imgs(Request $request)
 	{
 
 

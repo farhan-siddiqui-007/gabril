@@ -674,7 +674,8 @@ class MarkerController extends BaseController
 	{
 
 
-        dd($request->all());
+        try {
+
         $validator = Validator::make(request()->only('img'), [
             // 'img.*' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048', // Validation for image upload
             'img.*' => 'required', // Validation for image upload
@@ -699,6 +700,11 @@ class MarkerController extends BaseController
             }
         // }
         return $this->sendResponse([],'Marker images Uploaded successfully');
+
+    } catch (\Exception $e) {
+        Log::error('Image upload error: '.$e->getMessage());
+        return response()->json(['dafsdafda' => $e->getMessage()], 500);
+    }
 	}
     public function marker_imgs($id)
 	{

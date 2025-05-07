@@ -686,7 +686,7 @@ class MarkerController extends BaseController
 		}
 
         // if ($request->hasFile('img')) {
-            return response()->json($request->file('img'));
+            return response()->json($request->file);
             foreach ($request->file('img') as $key => $image) {
                 $uploadedImages = '';
                 $img_name = $image->getClientOriginalName();

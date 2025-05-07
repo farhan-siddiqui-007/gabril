@@ -679,7 +679,7 @@ class MarkerController extends BaseController
         ini_set('max_execution_time', '60000');
         ini_set('max_input_time', '600');
 
-
+        dd($request->all());
         $validator = Validator::make(request()->only('img'), [
             // 'img.*' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048', // Validation for image upload
             'img.*' => 'required', // Validation for image upload
@@ -688,7 +688,7 @@ class MarkerController extends BaseController
 		{
 			return $this->sendError('Validation Error.', $validator->errors());
 		}
-dd($request->all());
+
         // if ($request->hasFile('img')) {
             foreach ($request->file('img') as $key => $image) {
                 $uploadedImages = '';

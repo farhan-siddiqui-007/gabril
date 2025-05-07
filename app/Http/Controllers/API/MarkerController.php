@@ -673,7 +673,7 @@ class MarkerController extends BaseController
     public function upload_marker_imgs(Request $request,Helper $helper)
 	{
 
-return ($request->all());
+        return response()->json($request->all());
         try {
 
         $validator = Validator::make(request()->only('img'), [

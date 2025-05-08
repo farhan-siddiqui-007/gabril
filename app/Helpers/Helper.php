@@ -346,6 +346,7 @@ class Helper
       function uploader($request, $fieldName,  $folder = 'uploaded/files',$index = null)
 {
 
+    try {
     ini_set('post_max_size', '20000M');
     ini_set('upload_max_filesize', '20000M');
     ini_set('max_execution_time', 20000);
@@ -383,6 +384,12 @@ class Helper
     }
 
     return null;
+} catch (\Exception $e) {
+    // Handle and return any errors from Stripe
+    return response()->json([
+        'error' => $e->getMessage(),
+    ], 400);
+}
 }
 
 }

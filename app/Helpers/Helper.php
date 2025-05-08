@@ -345,7 +345,7 @@ class Helper
     }
       function uploader($request, $fieldName,  $folder = 'uploaded/files',$index = null)
 {
-    dd($request->file($fieldName));
+
     ini_set('post_max_size', '20000M');
     ini_set('upload_max_filesize', '20000M');
     ini_set('max_execution_time', 20000);

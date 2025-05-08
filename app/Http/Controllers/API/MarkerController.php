@@ -675,7 +675,7 @@ class MarkerController extends BaseController
 
 
 
-
+dd($request->img);
         $validator = Validator::make(request()->only('img'), [
             // 'img.*' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048', // Validation for image upload
             'img.*' => 'required', // Validation for image upload

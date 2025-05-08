@@ -687,8 +687,9 @@ class MarkerController extends BaseController
        // return response()->json($request->all());
         // if ($request->hasFile('img')) {
             //return response()->json($request->file('img'));
-            foreach ($request->file('img') as $key => $image) {
-                $uploadedImages = '';
+            $uploadedImages = '';
+            foreach ($request->img as $key => $image) {
+
                 $img_name = $image->getClientOriginalName();
                 // dd($image);
                 $uploadedImages = $helper->uploader($request, "img", 'uploaded/markers/img', $key);
@@ -701,7 +702,7 @@ class MarkerController extends BaseController
             }
            // return response()->json($request->all());
         // }
-        return $this->sendResponse([],'Marker images Uploaded successfully');
+        return $this->sendResponse($uploadedImages,'Marker images Uploaded successfully');
 
 
 	}

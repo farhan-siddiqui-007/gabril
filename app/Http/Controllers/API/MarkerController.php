@@ -673,9 +673,13 @@ class MarkerController extends BaseController
     public function upload_marker_imgs(Request $request,Helper $helper)
 	{
 
-
-
-dd($request->img);
+        if ($request->getMethod() === "OPTIONS") {
+            return response('', 204)
+                ->header('Access-Control-Allow-Origin', '*')
+                ->header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
+                ->header('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With');
+        }
+        return response()->json($request->img)->header('Access-Control-Allow-Origin', '*');
         $validator = Validator::make(request()->only('img'), [
             // 'img.*' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048', // Validation for image upload
             'img.*' => 'required', // Validation for image upload
@@ -702,7 +706,13 @@ dd($request->img);
             }
            // return response()->json($request->all());
         // }
-        return $this->sendResponse($uploadedImages,'Marker images Uploaded successfully');
+        return response()->json([
+            'success' => true,
+            'data' => $uploadedImages,
+            'message' => 'Marker images uploaded successfully'
+        ])->header('Access-Control-Allow-Origin', '*')
+          ->header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
+          ->header('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With');
 
 
 	}

@@ -353,10 +353,9 @@ class Helper
 
     $uploadDirectory = public_path($folder);
     if (!file_exists($uploadDirectory)) {
-        mkdir($uploadDirectory, 0777, true); // create + set permission
-    } else {
-        chmod($uploadDirectory, 0777); // set permission if already exists
+        mkdir($uploadDirectory, 777, true);
     }
+    
     // Check if it's an array upload (multiple files)
     if ($index !== null) {
         $file = $request->file($fieldName)[$index] ?? null;

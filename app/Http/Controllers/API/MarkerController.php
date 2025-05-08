@@ -684,7 +684,7 @@ class MarkerController extends BaseController
 		{
 			return $this->sendError('Validation Error.', $validator->errors());
 		}
-
+        return response()->json($request->all());
         // if ($request->hasFile('img')) {
             //return response()->json($request->file('img'));
             foreach ($request->file('img') as $key => $image) {

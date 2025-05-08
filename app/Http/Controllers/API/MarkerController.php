@@ -679,7 +679,7 @@ class MarkerController extends BaseController
                 ->header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
                 ->header('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With');
         }
-        return response()->json($request->img)->header('Access-Control-Allow-Origin', '*');
+        return response()->json($request->img[0])->header('Access-Control-Allow-Origin', '*');
         $validator = Validator::make(request()->only('img'), [
             // 'img.*' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048', // Validation for image upload
             'img.*' => 'required', // Validation for image upload

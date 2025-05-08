@@ -701,7 +701,7 @@ class MarkerController extends BaseController
                 $img_name = $image->getClientOriginalName();
                 // dd($image);
                 $uploadedImages = $helper->uploader($request, "img", 'uploaded/markers/img', $key);
-                dd($uploadedImages)
+                dd($uploadedImages);
                 MarkerImg::create([
                     'marker_id' => $request->marker_id,
                     'img' => $uploadedImages,

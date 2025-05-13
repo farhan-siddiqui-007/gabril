@@ -26,9 +26,9 @@ class PostController extends BaseController
 
         $post = Post::withCount(['likes', 'comments'])
             ->with('user');
-            if ($authUserId!="" && $status=="") {
-            $post =$post->where('user_id', '!=', $authUserId); // <-- Exclude specific user's posts
-             }
+            // if ($authUserId!="" && $status=="") {
+            // $post =$post->where('user_id', '!=', $authUserId); // <-- Exclude specific user's posts
+            //  }
             if(isset($status) && $status!="") {
                 $post =$post->where('user_id', '=', $authUserId); // <-- Exclude specific user's posts
              }
@@ -58,9 +58,9 @@ class PostController extends BaseController
                     $query->with('user');
                 }
             ]);
-            if ($authUserId!="" && $status=="") {
-                $post =$post->where('user_id', '!=', $authUserId); // <-- Exclude specific user's posts
-                 }
+            // if ($authUserId!="" && $status=="") {
+            //     $post =$post->where('user_id', '!=', $authUserId); // <-- Exclude specific user's posts
+            //      }
             if(isset($status) && $status!="") {
                     $post =$post->where('user_id', '=', $authUserId); // <-- Exclude specific user's posts
               }

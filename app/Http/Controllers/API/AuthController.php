@@ -175,8 +175,6 @@ class AuthController extends Controller
         //validator place
         $user = auth()->user();
 
-        $token = $request->bearerToken();
-
         $users = user::find($user->id);
         if ($request->hasFile('image')) {
             $image = $request->file('image');
@@ -191,7 +189,6 @@ class AuthController extends Controller
         $users->save();
         $responseData['success'] =
                 [
-                'token' => $token,
                 "user" => $users
                 ];
 

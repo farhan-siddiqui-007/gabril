@@ -147,3 +147,5 @@ Route::middleware('auth:api')->get('/user', function (Request $request) {
     $success['user'] =$request->user();;
     return response()->json(['success' => $success])->setStatusCode(200);
 });
+
+Route::middleware('auth:api')->post('/logout', [AuthController::class, 'logout']);

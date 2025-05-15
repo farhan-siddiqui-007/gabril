@@ -213,4 +213,19 @@ class AuthController extends Controller
           ]);
       }
 
+
+    public function logout(Request $request)
+    {
+        $user = $request->user();
+        $user->token()->revoke();
+
+        $user->device_token = null;
+        $user->save();
+
+        // Step 3: Return response
+        return response()->json([
+            'message' => 'Logout successful. Token revoked and FCM token removed.'
+        ], 200);
+    }
+
 }

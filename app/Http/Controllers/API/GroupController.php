@@ -8,6 +8,7 @@ use App\Models\Group;
 use App\Helpers\Helper;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class GroupController extends BaseController
 {
@@ -48,14 +49,32 @@ class GroupController extends BaseController
     public function store(Request $request, Helper $helper)
     {
         // Validate the request data
-        $validatedData = Validator::make($request->all(), [
+//        $validatedData = Validator::make($request->all(), [
+//            'organization_id' => 'sometimes|required|exists:organizations,id',
+//            'name' => 'required|string',
+//            'description' => 'nullable|string',
+//            'status' => 'required|integer',
+//            'created_by' => 'required|exists:users,id', // Assuming 'created_by' references a user
+//            'banner' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048', // Validation for image upload
+//            'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048', // Validation for image upload
+//        ]);
+
+
+	$validatedData = Validator::make($request->all(), [
             'organization_id' => 'sometimes|required|exists:organizations,id',
-            'name' => 'required|string',
+            'name' => [
+                'required',
+                'string',
+                Rule::unique('groups') 
+                    ->where(function ($query) use ($request) {
+                        return $query->where('organization_id', $request->organization_id);
+                    })
+            ],
             'description' => 'nullable|string',
             'status' => 'required|integer',
-            'created_by' => 'required|exists:users,id', // Assuming 'created_by' references a user
-            'banner' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048', // Validation for image upload
-            'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048', // Validation for image upload
+            'created_by' => 'required|exists:users,id',
+            'banner' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 
         if ($validatedData->fails()) {

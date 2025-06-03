@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 
 use App\Models\Comment;
 use App\Models\Reply;
+use App\Notifications\CommentRepliedNotification;
 use Validator;
 class ReplyController extends BaseController
 {
@@ -28,7 +29,7 @@ class ReplyController extends BaseController
         if($validator->fails()){
             return $this->sendError('Validation Error.', $validator->errors());
         }
-        $user = auth()->user(); // Assuming you're using authentication
+        $user = auth()->user();
         $comment = Comment::find($comment_id);
 
         if (!$comment) {
@@ -38,9 +39,13 @@ class ReplyController extends BaseController
         $reply = Reply::create([
             'comment_id' => $comment_id,
             'body' => $request->body,
-            'user_id' => $user->id // Assign the authenticated user's id
+            'user_id' => $user->id
         ]);
-      //  return response()->json(['reply' => $reply], 201);
+
+        if ($comment && $comment->user_id !== auth()->id()) {
+            $comment->user->notify(new CommentRepliedNotification(auth()->user(), $comment));
+        }
+
         return $this->sendResponse($reply, 'Reply created successfully.');
     }
 

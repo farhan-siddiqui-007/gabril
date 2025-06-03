@@ -4,6 +4,8 @@ namespace App\Http\Controllers\API;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\Comment;
+use App\Models\Post;
+use App\Notifications\PostCommentedNotification;
 use Validator;
 class CommentController extends BaseController
 {
@@ -15,7 +17,7 @@ class CommentController extends BaseController
     }
 
     // Create a new comment for a post
-    public function store(Request $request, $post_id)
+    public function store(Request $request, Post $post)
     {
         $input = $request->all();
         $validator = Validator::make($input, [
@@ -26,10 +28,14 @@ class CommentController extends BaseController
         }
         $user = auth()->user(); // Assuming you're using authentication
         $comment = Comment::create([
-            'post_id' => $post_id,
+            'post_id' => $post->id,
             'body' => $request->body,
             'user_id' => $user->id // Assign the authenticated user's id
         ]);
+
+        if ($post->user_id !== auth()->id()) {
+            $post->user->notify(new PostCommentedNotification(auth()->user(), $post));
+        }
         return $this->sendResponse($comment, 'Comment created successfully.');
     }
 

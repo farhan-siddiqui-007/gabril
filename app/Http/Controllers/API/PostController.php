@@ -10,6 +10,8 @@ use App\Models\Post;
 use Validator;
 use App\Models\Like;
 use App\Models\Comment;
+use App\Notifications\PostRepostedNotification;
+
 class PostController extends BaseController
 {
 
@@ -25,7 +27,7 @@ class PostController extends BaseController
         $offset = $request->input('offset', 0); // Default offset 0
 
         $post = Post::withCount(['likes', 'comments'])
-            ->with('user');
+            ->with(['user','repostedFrom.user']);
             // if ($authUserId!="" && $status=="") {
             // $post =$post->where('user_id', '!=', $authUserId); // <-- Exclude specific user's posts
             //  }
@@ -54,6 +56,7 @@ class PostController extends BaseController
         $post = Post::withCount(['likes', 'comments'])
             ->with([
                 'user',
+                'repostedFrom.user',
                 'likes' => function ($query) {
                     $query->with('user');
                 }
@@ -190,6 +193,7 @@ class PostController extends BaseController
         $post = Post::withCount(['likes', 'comments'])
         ->with([
             'user',
+            'repostedFrom.user',
             'likes' => function ($query) {
                 $query->with('user');
             }
@@ -242,7 +246,7 @@ class PostController extends BaseController
     {
         $authUserId =$request->user_id ?$request->user_id : null;
         $Post = Post::withCount(['likes', 'comments'])
-            ->with('user')
+            ->with(['user','repostedFrom.user'])
             ->find($id);
 
         $Post['liked'] = $authUserId && $Post ? $Post->likes->contains('user_id', $authUserId) : false;
@@ -395,6 +399,40 @@ class PostController extends BaseController
         $post->delete();
 
         return $this->sendResponse([], 'Post deleted successfully.');
+    }
+
+
+    public function repost(Request $request, Post $post)
+    {
+        $user = auth()->user();
+
+        // Prevent reposting own post
+        if ($post->user_id == $user->id) {
+            return $this->sendError('You cannot repost your own post',[],403);
+        }
+
+        // Prevent duplicate repost
+        $alreadyReposted = Post::where('user_id', $user->id)
+            ->where('repost_post_id', $post->id)
+            ->exists();
+
+        if ($alreadyReposted) {
+            return $this->sendError('You already reposted this post',[],409);
+        }
+
+        $repost = Post::create([
+            'user_id' => $user->id,
+            'repost_post_id' => $post->id,
+            'title' => $post->title,
+            'content' => $request->input('content', null),
+        ]);
+
+        // Notify original poster
+        if ($post->user_id !== $user->id) {
+            $post->user->notify(new PostRepostedNotification($user, $post));
+        }
+        $repost->load(['user', 'repostedFrom.user']);
+        return $this->sendResponse($repost, 'Post reposted successfully.');
     }
 
 }

@@ -9,7 +9,7 @@ class Post extends Model
 {
     use HasFactory;
     protected $fillable = [
-        'title', 'content','user_id','image','video_url','post_type'
+        'repost_post_id','title', 'content','user_id','image','video_url','post_type'
     ];
     public function likes()
     {
@@ -20,7 +20,17 @@ class Post extends Model
         return $this->hasMany('App\Models\Comment');
     }
     public function user()
-        {
-            return $this->belongsTo(User::class);
-        }
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function repostedFrom()
+    {
+        return $this->belongsTo(Post::class, 'repost_post_id');
+    }
+
+    public function reposts()
+    {
+        return $this->hasMany(Post::class, 'repost_post_id');
+    }
 }

@@ -13,12 +13,35 @@ class UserController extends BaseController
 {
     public function showProfile(Request $request, User $user)
     {
-        $connectionCount = Connection::where(function ($q) use ($user) {
-                $q->where('sender_id', $user->id)
-                ->orWhere('receiver_id', $user->id);
-            })
-            ->where('status', 'accepted')
-            ->count();
+        $authId = auth()->id();
+
+        $baseQuery = Connection::where(function ($q) use ($user) {
+            $q->where('sender_id', $user->id)
+            ->orWhere('receiver_id', $user->id);
+        });
+
+        $connectionCount = (clone $baseQuery)->where('status', 'accepted')->count();
+        $connections = $baseQuery->get();
+
+        $amIConnected = false;
+        $isPendingConnection = false;
+        $connectionRequestedBy = null;
+
+        if ($authId !== $user->id) {
+            $amIConnected = $connections->contains(function ($conn) use ($authId) {
+                return ($conn->sender_id === $authId || $conn->receiver_id === $authId) && $conn->status == 'accepted';
+            });
+
+           $pendingConnection = $connections->first(function ($conn) use ($authId) {
+                return ($conn->sender_id === $authId || $conn->receiver_id === $authId) && $conn->status === 'pending';
+            });
+
+            if ($pendingConnection) {
+                $isPendingConnection = true;
+                $connectionRequestedBy = $pendingConnection->sender_id;
+            }
+
+        }
 
         $limit = $request->input('limit', 10);
         $offset = $request->input('offset', 0);
@@ -42,6 +65,9 @@ class UserController extends BaseController
                 'image' => $user->image,
                 'device_token' => $user->device_token
             ],
+            'am_i_connected' => $amIConnected,
+            'is_requested_for_connection' => $isPendingConnection,
+            'am_i_connection_request_sender' => (!empty($connectionRequestedBy) && $connectionRequestedBy === $authId) ? true : false,
             'connection_count' => $connectionCount,
             'latest_posts' => $latestPosts,
         ];

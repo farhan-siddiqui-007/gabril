@@ -144,6 +144,7 @@ Route::middleware('auth:api')->group( function () {
     Route::prefix('connections')->group(function () {
         Route::post('/send/{receiver}', [ConnectionController::class, 'sendRequest']);
         Route::post('/accept/{id}', [ConnectionController::class, 'acceptRequest']);
+        Route::delete('/cancel/{id}', [ConnectionController::class, 'cancelRequest']);
         Route::post('/reject/{id}', [ConnectionController::class, 'rejectRequest']);
         Route::get('/list', [ConnectionController::class, 'myConnections']);
         Route::get('/requests', [ConnectionController::class, 'connectionRequests']);

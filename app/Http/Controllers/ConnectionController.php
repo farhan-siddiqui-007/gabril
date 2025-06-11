@@ -77,6 +77,23 @@ class ConnectionController extends BaseController
         return $this->sendResponse([], 'Connection accepted.');
     }
 
+    public function cancelRequest($connectionId)
+    {
+        $connection = Connection::findOrFail($connectionId);
+
+        if ($connection->status !== 'pending') {
+            return $this->sendError('Only pending requests can be cancelled.', [], 422);
+        }
+
+        if ($connection->sender_id !== auth()->id()) {
+            return $this->sendError('Unauthorized. Only the sender can cancel the request.', [], 403);
+        }
+
+        $connection->delete();
+
+        return $this->sendResponse([], 'Connection request cancelled successfully.');
+    }
+
 
     public function rejectRequest($connectionId)
     {
@@ -168,5 +185,8 @@ class ConnectionController extends BaseController
 
         return $this->sendResponse([], 'Connection disconnected.');
     }
+
+
+
 }
 

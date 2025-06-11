@@ -26,19 +26,27 @@ class UserController extends BaseController
         $amIConnected = false;
         $isPendingConnection = false;
         $connectionRequestedBy = null;
+        $connectionId = null;
 
         if ($authId !== $user->id) {
-            $amIConnected = $connections->contains(function ($conn) use ($authId) {
-                return ($conn->sender_id === $authId || $conn->receiver_id === $authId) && $conn->status == 'accepted';
+            $activeConnection = $connections->first(function ($conn) use ($authId) {
+                return ($conn->sender_id === $authId || $conn->receiver_id === $authId) && $conn->status === 'accepted';
             });
 
-           $pendingConnection = $connections->first(function ($conn) use ($authId) {
+            $pendingConnection = $connections->first(function ($conn) use ($authId) {
                 return ($conn->sender_id === $authId || $conn->receiver_id === $authId) && $conn->status === 'pending';
             });
+
+            if($activeConnection)
+            {
+                $amIConnected = true;
+                $connectionId = $activeConnection->id;
+            }
 
             if ($pendingConnection) {
                 $isPendingConnection = true;
                 $connectionRequestedBy = $pendingConnection->sender_id;
+                $connectionId = $pendingConnection->id;
             }
 
         }
@@ -65,6 +73,7 @@ class UserController extends BaseController
                 'image' => $user->image,
                 'device_token' => $user->device_token
             ],
+            'connectionId' => $connectionId,
             'am_i_connected' => $amIConnected,
             'is_requested_for_connection' => $isPendingConnection,
             'am_i_connection_request_sender' => (!empty($connectionRequestedBy) && $connectionRequestedBy === $authId) ? true : false,

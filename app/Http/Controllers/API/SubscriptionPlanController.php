@@ -138,13 +138,14 @@ private $stripe;
             ], 400);
         }
    }
-   public function plan() {
-
+   public function plan(Request $request) {
+        $planFor = $request->plan_for ?? 'organization';
         $plans = $this->stripe->plans->all();
         $response = [];
         foreach ($plans->data as $key => $planData) {
             $productDetails = $this->stripe->products->retrieve($planData->product, []);
             $planData['product_details'] = $productDetails;
+
             $plan = SubscriptionPlan::updateOrCreate(
                 [
                     'plan_product_id' => $planData->id,  // Directly using Stripe Plan ID
@@ -160,6 +161,7 @@ private $stripe;
                     'amount' => $planData->amount/100,  // Directly using Plan amount
                     'currency' => $planData->currency,  // Directly using Currency (e.g., USD)
                     'interval' => $planData->interval,  // Billing interval (e.g., 'month')
+                    'plan_for' => $productDetails->metadata->plan_for ?? null,
                 ]
             );
             $response[] = $plan;
@@ -171,9 +173,11 @@ private $stripe;
             //     'status' => $planData->active ? 'updated' : 'created',
             // ];
         }
+        $filteredResponse = collect($response)->where('plan_for', $planFor)->values();
+
         return response()->json([
             // 'message' => 'All Stripe plans have been processed successfully.',
-            'plans' => $response
+            'plans' => $filteredResponse
         ]);
     }
 

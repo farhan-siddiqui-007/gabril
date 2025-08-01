@@ -16,6 +16,7 @@ class SubscriptionPlan extends Model
         'product_product_id',
         'name',
         'plan_type',
+        'plan_for',
         'description',
         'details',
         'status',

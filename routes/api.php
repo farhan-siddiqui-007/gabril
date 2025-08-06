@@ -25,13 +25,14 @@ use App\Http\Controllers\API\ChangePasswordController;
 use App\Http\Controllers\API\GroupController;
 use App\Http\Controllers\API\MemberController;
 use App\Http\Controllers\API\GroupMemberController;
+use App\Http\Controllers\API\IndividualMemberController;
 use App\Http\Controllers\API\NotificationController;
 
 use App\Http\Controllers\API\RoleController;
 use App\Http\Controllers\API\PermissionController;
 use App\Http\Controllers\API\TicketController;
 use App\Http\Controllers\API\UserRoleAssignmentController;
-
+use App\Http\Controllers\API\IndividualUserController;
 
 /*
 |--------------------------------------------------------------------------
@@ -43,6 +44,7 @@ use App\Http\Controllers\API\UserRoleAssignmentController;
 | is assigned the "api" middleware group. Enjoy building your API!
 |
 */
+
 
 Route::post('register', [AuthController::class, 'register']);
 Route::post('login', [AuthController::class, 'login']);
@@ -69,7 +71,6 @@ Route::prefix('organization')->group(function ()
 });
 Route::post('contact/sales', [TicketController::class, 'storesalecontact']);
 Route::middleware('auth:api')->group( function () {
-
     Route::post('support/ticket', [TicketController::class, 'storedata']);
     Route::post('Apilogout', [AuthController::class, 'logout']);
     Route::post('posts/{post}/comments', [CommentController::class,'store'])->name('comments.store');
@@ -124,131 +125,148 @@ Route::middleware('auth:api')->group( function () {
     //Route::resource('posts.comments',CommentController::class)->except(['show','index']);
     //Route::resource('comments.replies', ReplyController::class)->except(['show']);;
 
-// Create a marker
-Route::post('markers', [MarkerController::class, 'store']);
-Route::post('import/markers/data', [MarkerController::class, 'importMarker']);
-Route::post('import/markers/update', [MarkerController::class, 'tempDataUpdate']);
-Route::post('import/markers/show', [MarkerController::class, 'importMarkerShow']);
+    // Create a marker
+    Route::post('markers', [MarkerController::class, 'store']);
+    Route::post('import/markers/data', [MarkerController::class, 'importMarker']);
+    Route::post('import/markers/update', [MarkerController::class, 'tempDataUpdate']);
+    Route::post('import/markers/show', [MarkerController::class, 'importMarkerShow']);
 
-// Retrieve all markers
-Route::get('markerslist', [MarkerController::class, 'index']);
-// Retrieve all markers
-Route::post('group/markers/list', [MarkerController::class, 'group_markers']);
-Route::post('user/markers/list', [MarkerController::class, 'user_markers']);
+    // Retrieve all markers
+    Route::get('markerslist', [MarkerController::class, 'index']);
+    // Retrieve all markers
+    Route::post('group/markers/list', [MarkerController::class, 'group_markers']);
+    Route::post('user/markers/list', [MarkerController::class, 'user_markers']);
 
-// Retrieve a specific marker
-Route::get('markers/{id}', [MarkerController::class, 'show']);
+    // Retrieve a specific marker
+    Route::get('markers/{id}', [MarkerController::class, 'show']);
 
-// Update a marker
-Route::put('markers/{marker}', [MarkerController::class, 'update']);
+    // Update a marker
+    Route::put('markers/{marker}', [MarkerController::class, 'update']);
 
-// Delete a marker
-Route::delete('markers/{marker}', [MarkerController::class, 'destroy']);
-
-
-//Marker Comments
-Route::post('markers/comments/{markerid}', [MarkerCommentController::class, 'store']);
-Route::get('markers/{marker}/comments', [MarkerCommentController::class, 'showComments']);
-Route::post('markers/{marker}/comments/{comment}', [MarkerCommentController::class, 'update']);
-Route::delete('markers/{marker}/comments/{comment}', [MarkerCommentController::class, 'destroy']);
+    // Delete a marker
+    Route::delete('markers/{marker}', [MarkerController::class, 'destroy']);
 
 
-//Marker Todo
-Route::post('/marker_todos', [MarkerTodoController::class, 'store']);
-//Marker Note
-Route::post('/marker_note', [MarkerNoteController::class, 'store']);
-//Marker Link
-Route::post('/marker_link', [MarkerLinkController::class, 'store']);
-
-//Marker hazards
-Route::post('/marker_hazards', [HazardController::class, 'saveHazard']);
-
-//hazards
-Route::post('/hazards', [HazardController::class, 'store']);
-
-Route::get('/hazards-list', [HazardController::class, 'index']);
-
-Route::post('hazards/{id}', [HazardController::class, 'update']);
-//Marker Todo
-Route::post('/saveoption', [MarkerController::class, 'saveoption']);
-
-Route::post('/getalloption', [MarkerController::class, 'getalloption']);
-
-Route::post('/updateoption', [MarkerController::class, 'updateoption']);
-Route::post('/marker/deleted', [MarkerController::class, 'deleted_index']);
-Route::get('marker/img/{id}', [MarkerController::class, 'marker_imgs']);
-Route::post('upload/marker/img', [MarkerController::class, 'upload_marker_imgs']);
-Route::delete('delete/marker/img/{id}', [MarkerController::class, 'delete_marker_img']);
-Route::post('/marker/restore/{id}', [MarkerController::class, 'restore']); // Delete a member by ID
-Route::post('/marker/hard/delete/{id}', [MarkerController::class, 'hard_destroy']); // Delete a member by ID
+    //Marker Comments
+    Route::post('markers/comments/{markerid}', [MarkerCommentController::class, 'store']);
+    Route::get('markers/{marker}/comments', [MarkerCommentController::class, 'showComments']);
+    Route::post('markers/{marker}/comments/{comment}', [MarkerCommentController::class, 'update']);
+    Route::delete('markers/{marker}/comments/{comment}', [MarkerCommentController::class, 'destroy']);
 
 
-// MemberController routes
-Route::prefix('members')->group(function () {
-    Route::post('/', [MemberController::class, 'index']);
-    Route::post('/status/update', [MemberController::class, 'updateUserStatus']);        // Fetch all members
-    Route::post('show/{id}', [MemberController::class, 'show']);      // Fetch a specific member by ID
-    Route::post('group/get', [MemberController::class, 'getMemberGroup']);
-    // Route::post('store', [MemberController::class, 'store']);
-    Route::post('store', [MemberController::class, 'store']);
-    Route::post('update/{id}', [MemberController::class, 'update']);    // Update a member by ID
-    Route::post('delete/{id}', [MemberController::class, 'destroy']); // Delete a member by ID
-    Route::post('/deleted', [MemberController::class, 'deleted_index']);
-    Route::post('restore/{id}', [MemberController::class, 'restore']); // Delete a member by ID
-    Route::post('hard/delete/{id}', [MemberController::class, 'hard_destroy']); // Delete a member by ID
-});
+    //Marker Todo
+    Route::post('/marker_todos', [MarkerTodoController::class, 'store']);
+    //Marker Note
+    Route::post('/marker_note', [MarkerNoteController::class, 'store']);
+    //Marker Link
+    Route::post('/marker_link', [MarkerLinkController::class, 'store']);
 
-// GroupController routes
-Route::prefix('groups')->group(function () {
-    Route::post('/',  [GroupController::class, 'index']);         // Fetch all groups
-    Route::post('show/{id}',[GroupController::class, 'show']);       // Fetch a specific group by ID
-    Route::post('store', [GroupController::class, 'store']);        // Create a new group
-    Route::post('update/{id}',  [GroupController::class, 'update']);     // Update a group by ID
-    Route::post('delete/{id}', [GroupController::class, 'destroy']); // Delete a group by ID
-    Route::post('{id}/reset-code', [GroupController ::class, 'resetCode']);
-    Route::get('{groupId}/members', [GroupMemberController::class, 'index']);
-    Route::post('join/request', [GroupMemberController::class, 'requestToJoin']);
-    Route::post('{groupId}/members/{userId}/approve', [GroupMemberController::class, 'approveJoinRequest']);
-    Route::post('{groupId}/members/{userId}/deny', [GroupMemberController::class, 'denyJoinRequest']);
-    Route::post('{groupId}/members/add', [GroupMemberController::class, 'addMembers']);
-    Route::post('{groupId}/invite', [GroupMemberController::class, 'generateInviteLink']);
-    Route::post('code/{groupId}/send', [GroupMemberController::class, 'generateInviteCode']);
-    Route::post('members/make-admin', [GroupMemberController::class, 'makeAdmin']);
-    Route::post('members/remove-admin', [GroupMemberController::class, 'removeAdmin']);
-    Route::post('remove/members/', [GroupMemberController::class, 'removeMember']);
-    Route::post('leave/members', [GroupMemberController::class, 'removeMember']);
-    Route::post('organization/members', [GroupMemberController::class, 'GetAllGroupMembers']);
-    Route::post('members/update/status', [GroupMemberController::class, 'updateJoinRequests']);
+    //Marker hazards
+    Route::post('/marker_hazards', [HazardController::class, 'saveHazard']);
 
-});
+    //hazards
+    Route::post('/hazards', [HazardController::class, 'store']);
 
-Route::post('organization/update/{id}', [OrganizationController::class, 'updateOrganization']);
-Route::post('organization/transaction/history', [OrganizationController::class, 'transaction_history']);
-Route::post('organization/dashboard', [OrganizationController::class, 'dashboard']);
+    Route::get('/hazards-list', [HazardController::class, 'index']);
 
-//User List
-Route::get('users', [MarkerCommentController::class, 'users']);
+    Route::post('hazards/{id}', [HazardController::class, 'update']);
+    //Marker Todo
+    Route::post('/saveoption', [MarkerController::class, 'saveoption']);
 
-Route::post('sync/plan', [SubscriptionPlanController::class, 'plan']);
-Route::post('customer/subscribe', [SubscriptionPlanController::class, 'subscribe']);
-Route::post('customer/subscribe/buy', [SubscriptionPlanController::class, 'buy_subscription']);
+    Route::post('/getalloption', [MarkerController::class, 'getalloption']);
 
-Route::prefix('notifications')->group(function () {
-    Route::post('/update-fcm-token-mobile',[NotificationController::class,'updateTokenMobile']);
-    Route::post('/update-fcm-token-desktop',[NotificationController::class,'updateTokenDesktop']);
-    Route::post('/single-mark-as-read',[NotificationController::class,'MarkNotificationAsRead']);
-    Route::post('/mark-as-read',[NotificationController::class,'NotificationAsRead']);
-    Route::post('/get-unread-notifications', [NotificationController::class,'getUnreadNotifications']);
-    Route::post('/get-read-notifications',[NotificationController::class,'getReadNotifications']);
-    Route::post('/delete-notification',[NotificationController::class,'destroy']);
-    Route::post('/all-clear-notification',[NotificationController::class,'clearAll']);
-});
+    Route::post('/updateoption', [MarkerController::class, 'updateoption']);
+    Route::post('/marker/deleted', [MarkerController::class, 'deleted_index']);
+    Route::get('marker/img/{id}', [MarkerController::class, 'marker_imgs']);
+    Route::post('upload/marker/img', [MarkerController::class, 'upload_marker_imgs']);
+    Route::delete('delete/marker/img/{id}', [MarkerController::class, 'delete_marker_img']);
+    Route::post('/marker/restore/{id}', [MarkerController::class, 'restore']); // Delete a member by ID
+    Route::post('/marker/hard/delete/{id}', [MarkerController::class, 'hard_destroy']); // Delete a member by ID
 
+
+    // MemberController routes
+    Route::prefix('members')->group(function () {
+        Route::post('/', [MemberController::class, 'index']);
+        Route::post('/status/update', [MemberController::class, 'updateUserStatus']);        // Fetch all members
+        Route::post('show/{id}', [MemberController::class, 'show']);      // Fetch a specific member by ID
+        Route::post('group/get', [MemberController::class, 'getMemberGroup']);
+        // Route::post('store', [MemberController::class, 'store']);
+        Route::post('store', [MemberController::class, 'store']);
+        Route::post('update/{id}', [MemberController::class, 'update']);    // Update a member by ID
+        Route::post('delete/{id}', [MemberController::class, 'destroy']); // Delete a member by ID
+        Route::post('/deleted', [MemberController::class, 'deleted_index']);
+        Route::post('restore/{id}', [MemberController::class, 'restore']); // Delete a member by ID
+        Route::post('hard/delete/{id}', [MemberController::class, 'hard_destroy']); // Delete a member by ID
+    });
+
+    // GroupController routes
+    Route::prefix('groups')->group(function () {
+        Route::post('/',  [GroupController::class, 'index']);         // Fetch all groups
+        Route::post('show/{id}',[GroupController::class, 'show']);       // Fetch a specific group by ID
+        Route::post('store', [GroupController::class, 'store']);        // Create a new group
+        Route::post('update/{id}',  [GroupController::class, 'update']);     // Update a group by ID
+        Route::post('delete/{id}', [GroupController::class, 'destroy']); // Delete a group by ID
+        Route::post('{id}/reset-code', [GroupController ::class, 'resetCode']);
+        Route::get('{groupId}/members', [GroupMemberController::class, 'index']);
+        Route::post('join/request', [GroupMemberController::class, 'requestToJoin']);
+        Route::post('{groupId}/members/{userId}/approve', [GroupMemberController::class, 'approveJoinRequest']);
+        Route::post('{groupId}/members/{userId}/deny', [GroupMemberController::class, 'denyJoinRequest']);
+        Route::post('{groupId}/members/add', [GroupMemberController::class, 'addMembers']);
+        Route::post('{groupId}/invite', [GroupMemberController::class, 'generateInviteLink']);
+        Route::post('code/{groupId}/send', [GroupMemberController::class, 'generateInviteCode']);
+        Route::post('members/make-admin', [GroupMemberController::class, 'makeAdmin']);
+        Route::post('members/remove-admin', [GroupMemberController::class, 'removeAdmin']);
+        Route::post('remove/members/', [GroupMemberController::class, 'removeMember']);
+        Route::post('leave/members', [GroupMemberController::class, 'removeMember']);
+        Route::post('organization/members', [GroupMemberController::class, 'GetAllGroupMembers']);
+        Route::post('members/update/status', [GroupMemberController::class, 'updateJoinRequests']);
+
+    });
+
+    Route::post('organization/update/{id}', [OrganizationController::class, 'updateOrganization']);
+    Route::post('organization/transaction/history', [OrganizationController::class, 'transaction_history']);
+    Route::post('organization/dashboard', [OrganizationController::class, 'dashboard']);
+
+    //User List
+    Route::get('users', [MarkerCommentController::class, 'users']);
+
+    Route::post('sync/plan', [SubscriptionPlanController::class, 'plan']);
+    Route::post('customer/subscribe', [SubscriptionPlanController::class, 'subscribe']);
+    Route::post('customer/subscribe/buy', [SubscriptionPlanController::class, 'buy_subscription']);
+
+    Route::prefix('notifications')->group(function () {
+        Route::post('/update-fcm-token-mobile',[NotificationController::class,'updateTokenMobile']);
+        Route::post('/update-fcm-token-desktop',[NotificationController::class,'updateTokenDesktop']);
+        Route::post('/single-mark-as-read',[NotificationController::class,'MarkNotificationAsRead']);
+        Route::post('/mark-as-read',[NotificationController::class,'NotificationAsRead']);
+        Route::post('/get-unread-notifications', [NotificationController::class,'getUnreadNotifications']);
+        Route::post('/get-read-notifications',[NotificationController::class,'getReadNotifications']);
+        Route::post('/delete-notification',[NotificationController::class,'destroy']);
+        Route::post('/all-clear-notification',[NotificationController::class,'clearAll']);
+    });
+
+
+    Route::prefix('individual')->group(function () {
+        Route::post('/subscribe-plan',[IndividualUserController::class,'subscribePlan']);
+
+         // Individual Member routes
+        Route::prefix('members')->group(function () {
+            Route::get('/', [IndividualMemberController::class, 'index']); // List all members
+            Route::post('/status/update', [IndividualMemberController::class, 'updateUserStatus']); // Update status
+            Route::get('show/{id}', [IndividualMemberController::class, 'show']); // Show member by ID
+            Route::post('store', [IndividualMemberController::class, 'store']); // Create member
+            Route::post('update/{id}', [IndividualMemberController::class, 'update']); // Update member
+            Route::delete('delete/{id}', [IndividualMemberController::class, 'destroy']); // Soft delete
+            Route::get('/deleted', [IndividualMemberController::class, 'deleted_index']); // List deleted members
+            Route::patch('restore/{id}', [IndividualMemberController::class, 'restore']); // Restore member
+            Route::delete('hard/delete/{id}', [IndividualMemberController::class, 'hard_destroy']); // Permanently delete
+        });
+    });
 });
 
 Route::middleware('auth:api')->get('/user', function (Request $request) {
    // return $request->user();
    // $success['token'] = auth()->user()->createToken('authToken')->accessToken;
-    $success['user'] =$request->user();;
+    $success['user'] =$request->user();
     return response()->json(['success' => $success])->setStatusCode(200);
 });

@@ -9,13 +9,14 @@ use App\Models\User;
 use App\Models\GroupMember;
 use App\Models\Group;
 use App\Models\SubscriptionPlan;
-use Validator;
+use Illuminate\Support\Facades\Validator;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use DB;
 use Auth;
 use App\Helpers\Helper;
 use App\Mail\WelcomeMail;
+use App\Models\Organization;
 use Illuminate\Support\Facades\Mail;
 use Log;
 
@@ -106,31 +107,46 @@ class AuthController extends Controller
             $data['last_device'] = $request->last_device ?? $request->ip();
             $data['status'] = 1;
             $data['last_login_date'] = now()->toDateTimeString();
+
+            $data['is_admin'] = 1;
+            $data['is_individual'] = 1;
             // Create the user
             $user = User::create($data);
             $user->assignRole('member');
             $success['token'] =  $user->createToken('authToken')->accessToken;
             $success['user'] =  $user;
-            if (isset($request->group_code) && $request->group_code != "") {
-                $group = Group::where('code', $request->group_code)->first();
-                if ($group) {
-                    // Create the group member
-                    GroupMember::create([
-                        'group_id' => $group->id,
-                        'organization_id' => $group->organization_id,
-                        'user_id' => $user->id,
-                        'status' => 0,
-                    ]);
+            // if (isset($request->group_code) && $request->group_code != "") {
+            //     $group = Group::where('code', $request->group_code)->first();
+            //     if ($group) {
+            //         // Create the group member
+            //         GroupMember::create([
+            //             'group_id' => $group->id,
+            //             'organization_id' => $group->organization_id,
+            //             'user_id' => $user->id,
+            //             'status' => 0,
+            //         ]);
 
-                    // Assign the organization to the user
-                    $user->organization_id = $group->organization_id;
-                    $user->save();
-                } else {
-                    // Rollback if the group code is invalid
-                    DB::rollBack();
-                    return response()->json(['errors' => "Invalid group code."], 404);
-                }
-            }
+            //         // Assign the organization to the user
+            //         $user->organization_id = $group->organization_id;
+            //         $user->save();
+            //     } else {
+            //         // Rollback if the group code is invalid
+            //         DB::rollBack();
+            //         return response()->json(['errors' => "Invalid group code."], 404);
+            //     }
+            // }
+
+            $dummy_organization = Organization::create([
+                'name' => $request->name. ' Organization',
+                'organization_type' => 1,
+                'contact_phone' => $request->phone,
+                'contact_email' => $request->email,
+                'admin_id' => $user->id,
+                'is_org_for_individual' => 1
+            ]);
+
+            $user->organization_id = $dummy_organization->id;
+            $user->save();
             DB::commit();
 
             $subject = 'Welcome to WorkAround! '.$user->name;
@@ -223,11 +239,11 @@ class AuthController extends Controller
          }
 
          // If it's a web login and web access is restricted
-         if (isset($request->is_web) && $request->is_web == 1 && auth()->user()->organization_id == null) {
-             return response()->json([
-                 'errors' => ["As an individual account holder, web access is currently unavailable. Please use our mobile application for all services."]
-             ], 422);
-         }
+        //  if (isset($request->is_web) && $request->is_web == 1 && auth()->user()->organization_id == null) {
+        //      return response()->json([
+        //          'errors' => ["As an individual account holder, web access is currently unavailable. Please use our mobile application for all services."]
+        //      ], 422);
+        //  }
           // If it's a web login and web access is restricted
           if (auth()->user()->status == 0) {
             return response()->json([

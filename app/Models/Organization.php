@@ -27,7 +27,8 @@ class Organization extends Model
         'expires_at',
         'banner',
         'logo',
-        'zipcode'
+        'zipcode',
+        'is_org_for_individual'
     ];
     public function users()
     {

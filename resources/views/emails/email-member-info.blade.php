@@ -40,7 +40,7 @@
         <h1>Welcom to Work Around!</h1>
         <hr>
         <p>Hey {{ $name }},</p>
-        <p>You are added in Work Around Organization: {{ $organization }}  </p>
+        <p>You are added in Work Around @if(isset($organization) && !empty($organization)) Organization: {{ $organization }} @endif </p>
         <table>
             <tr>
                 <th>Email</th>

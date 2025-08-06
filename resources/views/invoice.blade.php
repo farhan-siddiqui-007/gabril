@@ -108,7 +108,8 @@
                 <strong>Phone:</strong> {{ $user->phone }}
             </p>
         </div>
-        <div class="invoice-section org">
+        @isset($organization)
+             <div class="invoice-section org">
             <h3>Organization Information</h3>
             <p>
                 <strong>Organization:</strong> {{ $organization->name }}
@@ -120,6 +121,8 @@
                 <strong>Website:</strong> {{ $organization->website }}
             </p>
         </div>
+        @endisset
+
         <table class="invoice-table">
             <thead>
                 <tr>

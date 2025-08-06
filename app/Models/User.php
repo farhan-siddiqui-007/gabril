@@ -33,6 +33,8 @@ class User extends Authenticatable
         'device_token',
         'organization_id',
         'status',
+        'is_individual',
+        'individual_parent_id',
         'email_verified_at'
     ];
 

@@ -20,7 +20,7 @@ class MemberMail extends Mailable
      *
      * @return void
      */
-    public function __construct($name,$email, $password, $organization)
+    public function __construct($name,$email, $password, $organization = null)
     {
         $this->organization = $organization;
         $this->name = $name;
@@ -30,7 +30,13 @@ class MemberMail extends Mailable
 
     public function build()
     {
-        return $this->subject("Welcome to Work Around: " . $this->name. " to " . $this->organization)
-                    ->view('emails.email-member-info'); // You need to create this view
+        $subject = "Welcome to Work Around: " . $this->name;
+
+        if ($this->organization) {
+            $subject .= " to " . $this->organization;
+        }
+
+        return $this->subject($subject)
+                ->view('emails.email-member-info');
     }
 }

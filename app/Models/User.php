@@ -67,6 +67,10 @@ class User extends Authenticatable
         return $this->belongsTo(Organization::class);
     }
 
+    public function findIndidualMembers(){
+        return $this->hasMany(User::class, 'individual_parent_id');
+    }
+
     public function isAdmin()
     {
         return $this->is_admin == 1;

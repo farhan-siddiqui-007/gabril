@@ -4,6 +4,7 @@ namespace App\Http\Controllers\API;
 use App\Http\Controllers\API\BaseController as BaseController;
 use App\Mail\PurchasedMail;
 use App\Mail\PurchasedMailIndividual;
+use App\Models\Marker;
 use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Models\Organization;
@@ -81,16 +82,14 @@ class IndividualUserController extends BaseController
                 'total_amount' => $subscription->latest_invoice->amount_due / 100,
                 'payment_type' => 'stripe',
             ]);
-            // Create order details for each subscription item
-            foreach ($items as $item) {
-                OrderDetail::create([
-                    'order_id' => $order->id,
-                    'subscription_plan_id' => $item['price'],
-                    'quantity' => $item['quantity'],
-                    'amount' => $subscription->latest_invoice->amount_due / 100,
-                    'st_subscription_id' => $subscription->id,
-                ]);
-            }
+
+            $orderDetail = OrderDetail::create([
+                'order_id' => $order->id,
+                'subscription_plan_id' => $request->plan_id,
+                'quantity' => $memberCount,
+                'amount' => $subscription->latest_invoice->amount_due / 100,
+                'st_subscription_id' => $subscription->id,
+            ]);
 
             $expairy= Carbon::parse($subscription->current_period_end)->format('Y-m-d');
 
@@ -126,11 +125,37 @@ class IndividualUserController extends BaseController
             $response = [
                 'user' => $user,
                 'subscribed_plans' => $subscribedPlan,
+                'organization' => $organization,
+                'subscription' => $orderDetail
             ];
             return $this->sendResponse($response, 'User subscribed successfully.');
 
         } catch (\Exception $e) {
             return $this->sendError($e->getMessage(),[],400);
         }
+   }
+
+   public function markers(Request $request){
+        $user = $request->user();
+
+        if ($user->is_admin == 1) {
+            $userIds = $user->findIndidualMembers()->pluck('id')->toArray();
+        } else {
+            $userIds = [$user->id];
+        }
+        $markers = Marker::with([
+                'user',
+                'note',
+                'links',
+                'todo',
+                'comments',
+                'hazards',
+                'images'
+            ])
+            ->whereIn('user_id', $userIds)
+            ->get();
+
+        return $this->sendResponse($markers,'Markers retrieved successfully');
+
    }
 }

@@ -261,6 +261,9 @@ Route::middleware('auth:api')->group( function () {
             Route::patch('restore/{id}', [IndividualMemberController::class, 'restore']); // Restore member
             Route::delete('hard/delete/{id}', [IndividualMemberController::class, 'hard_destroy']); // Permanently delete
         });
+
+        Route::get('/markers',[IndividualUserController::class,'markers']);
+
     });
 });
 

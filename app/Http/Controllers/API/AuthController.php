@@ -16,6 +16,7 @@ use DB;
 use Auth;
 use App\Helpers\Helper;
 use App\Mail\WelcomeMail;
+use App\Models\OrderDetail;
 use App\Models\Organization;
 use Illuminate\Support\Facades\Mail;
 use Log;
@@ -271,6 +272,32 @@ class AuthController extends Controller
             }else{
                 $success['permissions']  = [];
             }
+
+            //get active subscrption for only individual admin
+            if(auth()->user()->is_individual == 1 && auth()->user()->is_admin == 1)
+            {
+                $stripe = new \Stripe\StripeClient(config('services.stripe.secret'));
+
+                $subscriptions = $stripe->subscriptions->all([
+                    'customer' => auth()->user()->organization->cid_stripe,
+                    'status' => 'active',
+                    'limit' => 1
+                ]);
+
+                $subscription = $subscriptions->first();
+
+                if (!$subscription) {
+                    $success['subscription']  = [];
+                }
+
+                // Find matching order details
+                $orderDetails = OrderDetail::where('st_subscription_id', $subscription->id)->first();
+                if ($orderDetails) {
+                    $success['subscription']  = $orderDetails;
+                }
+            }
+
+
         }
         //  dd($roleId, $success,$role);
         // Return success response

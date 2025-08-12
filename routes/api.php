@@ -248,6 +248,7 @@ Route::middleware('auth:api')->group( function () {
 
     Route::prefix('individual')->group(function () {
         Route::post('/subscribe-plan',[IndividualUserController::class,'subscribePlan']);
+        Route::post('/update-subscription',[IndividualUserController::class,'upgradeOrDowngradeSubscription']);
 
          // Individual Member routes
         Route::prefix('members')->group(function () {

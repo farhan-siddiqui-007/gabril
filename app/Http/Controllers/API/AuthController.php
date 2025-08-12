@@ -276,25 +276,19 @@ class AuthController extends Controller
             //get active subscrption for only individual admin
             if(auth()->user()->is_individual == 1 && auth()->user()->is_admin == 1)
             {
-                $stripe = new \Stripe\StripeClient(config('services.stripe.secret'));
+                $success['subscription']  = [];
+                $organization = auth()->user()->organization;
+                if ($organization && !empty($organization->cid_stripe)) {
+                    $latestOrderDetail = OrderDetail::whereHas('order', function ($q) use ($organization) {
+                        $q->where('organization_id', $organization->id);
+                    })->latest()->first();
 
-                $subscriptions = $stripe->subscriptions->all([
-                    'customer' => auth()->user()->organization->cid_stripe,
-                    'status' => 'active',
-                    'limit' => 1
-                ]);
+                    if ($latestOrderDetail) {
+                        $success['subscription']  = $latestOrderDetail;
+                    }
 
-                $subscription = $subscriptions->first();
-
-                if (!$subscription) {
-                    $success['subscription']  = [];
                 }
 
-                // Find matching order details
-                $orderDetails = OrderDetail::where('st_subscription_id', $subscription->id)->first();
-                if ($orderDetails) {
-                    $success['subscription']  = $orderDetails;
-                }
             }
 
 

@@ -154,6 +154,21 @@ class IndividualUserController extends BaseController
                 $q->where('organization_id', $organization->id);
             })->latest()->first();
 
+            if($request->member_count == $latestOrderDetail->quantity) //check if same member quantity
+            {
+                return $this->sendError('You are already subscribed with '.$request->member_count.' member plan', [], 403);
+
+            }
+            elseif($request->member_count < $latestOrderDetail->quantity) //check if downgrading
+            {
+                $allMembersCount = User::where('organization_id', $user->organization_id)->count();
+                // Check if member limit exceeded alreadt
+                if ($allMembersCount > $request->member_count) {
+                    $diff = $latestOrderDetail->quantity-$request->member_count;
+                    return $this->sendError('Member Limit Exceeded: Before donwgrading please remove any '.$diff.' member.', [], 403);
+                }
+            }
+
             if (!$latestOrderDetail || !$latestOrderDetail->st_subscription_id) {
                 return $this->sendError('No active subscription found.', 404);
             }

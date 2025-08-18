@@ -30,6 +30,7 @@ class IndividualUserController extends BaseController
     public function subscribePlan(Request $request){
         $validator = Validator::make($request->all(), [
             'name' => 'required',
+            'user_id' => 'required',
             'email' => 'required',
             'payment_method' => 'required',
             'plan_id' => 'required',

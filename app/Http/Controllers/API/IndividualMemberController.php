@@ -92,28 +92,36 @@ class IndividualMemberController extends BaseController
             return $this->sendError('Unauthorized. Only organization leaders can perform this action.', [], 403);
         }
 
-        $stripe = new \Stripe\StripeClient(config('services.stripe.secret'));
+        // $stripe = new \Stripe\StripeClient(config('services.stripe.secret'));
 
         try {
             // Get first active subscription
 
-            $subscriptions = $stripe->subscriptions->all([
-                'customer' => $authUser->organization->cid_stripe,
-                'status' => 'active',
-                'limit' => 1
-            ]);
+            // $subscriptions = $stripe->subscriptions->all([
+            //     'customer' => $authUser->organization->cid_stripe,
+            //     'status' => 'active',
+            //     'limit' => 1
+            // ]);
 
-            $subscription = $subscriptions->first();
-
-            if (!$subscription) {
-                return $this->sendError('No active Stripe subscription found.', [], 403);
+            $organization = $authUser->organization;
+            if (!$organization || empty($organization->cid_stripe)) {
+               return $this->sendError('No active subscription found.', [], 403);
             }
+            // $subscription = $subscriptions->first();
+
+            // if (!$subscription) {
+            //     return $this->sendError('No active Stripe subscription found.', [], 403);
+            // }
 
             // Find matching order details
-            $orderDetails = OrderDetail::where('st_subscription_id', $subscription->id)->first();
+            // $orderDetails = OrderDetail::where('st_subscription_id', $subscription->id)->first();
+
+            $orderDetails = OrderDetail::whereHas('order', function ($q) use ($organization) {
+                    $q->where('organization_id', $organization->id);
+                })->latest()->first();
 
             if (!$orderDetails) {
-                return $this->sendError('No matching order found in local database.', [], 404);
+                return $this->sendError('No matching subscription found in local database.', [], 404);
             }
 
             // Count members in the organization

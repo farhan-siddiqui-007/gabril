@@ -129,7 +129,7 @@ class IndividualMemberController extends BaseController
 
             // Check if member limit exceeded
             if ($allMembersCount >= $orderDetails->quantity) {
-                return $this->sendError('Member limit exceeded. You cannot create more members.', [], 403);
+                return $this->sendError('Member limit exceeded. You cannot create more members.', ['member_limit_exceeded' => true] , 403);
             }
 
         } catch (\Throwable $e) {
@@ -221,7 +221,8 @@ class IndividualMemberController extends BaseController
             return $this->sendError('Member not found', [], 404);
         }
 
-        $member->delete();
+        // $member->delete();
+        $member->forceDelete();
 
         return $this->sendResponse([], 'Member deleted successfully.');
     }

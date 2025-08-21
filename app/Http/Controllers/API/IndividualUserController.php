@@ -287,7 +287,8 @@ class IndividualUserController extends BaseController
                 'nextInvoiceAmount' => $nextInvoiceAmount,
                 'nextBillingDate' => $nextBillingDate,
             ]);
-            $pdfPath = $folder."{$updatedSubscription->latest_invoice->number}.pdf";
+            $pdfPath = $folder . time() . '-' . $updatedSubscription->latest_invoice->number . ".pdf";
+            // $pdfPath = $folder.time()."{$updatedSubscription->latest_invoice->number}.pdf";
             $pdf->save($pdfPath);
 
             $order->update(['invoice_url' => $pdfPath]);

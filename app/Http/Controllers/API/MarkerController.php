@@ -48,15 +48,24 @@ class MarkerController extends BaseController
             $input['icon'] = $imageUrl;
         }
         $marker = Marker::create($input);
-        if (isset($request->group_id) && $request->group_id != 0) {
-            $userIds = GroupMember::where('group_id', $request->group_id)->where('user_id',"!=",$request->user_id)->pluck('user_id')->toArray();
-            $user =User::with('organization')->where('id', $request->user_id)->first();
-            $group =Group::where('id', $request->group_id)->first();
-            $user->group =  $group;
+        $user =User::with('organization')->where('id', $request->user_id)->first();
+        if($user->is_individual && $user->is_admin == 0) //if user is individual member
+        {
             $userIds[] =$user->organization->admin_id;
-            $title = $user->name." has added a new marker ".$request->title." in ".$group->name. ' group';
+            $title = $user->name." has added a new marker ".$request->title;
             Helper::sendFcmNotification($userIds,  $title,  $request->description, "",$user);
         }
+        else{
+            if (isset($request->group_id) && $request->group_id != 0) {
+                $userIds = GroupMember::where('group_id', $request->group_id)->where('user_id',"!=",$request->user_id)->pluck('user_id')->toArray();
+                $group =Group::where('id', $request->group_id)->first();
+                $user->group =  $group;
+                $userIds[] =$user->organization->admin_id;
+                $title = $user->name." has added a new marker ".$request->title." in ".$group->name. ' group';
+                Helper::sendFcmNotification($userIds,  $title,  $request->description, "",$user);
+            }
+        }
+
         return $this->sendResponse($marker,'Marker Saved');
     }
     // Retrieve all markers

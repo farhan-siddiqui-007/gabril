@@ -34,6 +34,7 @@ class IndividualUserController extends BaseController
             'email' => 'required',
             'payment_method' => 'required',
             'plan_id' => 'required',
+            'member_count'   => 'required|integer|min:1|max:5'
         ]);
 
         if ($validator->fails()) {
@@ -139,7 +140,7 @@ class IndividualUserController extends BaseController
     public function upgradeOrDowngradeSubscription(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'member_count' => 'required|integer|min:1',
+            'member_count' => 'required|integer|min:1|max:5',
             // 'payment_method' => 'required|nullable',
         ]);
 

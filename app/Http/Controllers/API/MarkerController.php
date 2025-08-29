@@ -58,7 +58,10 @@ class MarkerController extends BaseController
         else{
             if (isset($request->group_id) && $request->group_id != 0) {
                 $userIds = GroupMember::where('group_id', $request->group_id)->where('user_id',"!=",$request->user_id)->pluck('user_id')->toArray();
-                $group =Group::where('id', $request->group_id)->first();
+                $group = Group::find($request->group_id);
+                if(!$group){
+                    return $this->sendError('Marker not found', [], 404);
+                }
                 $user->group =  $group;
                 $userIds[] =$user->organization->admin_id;
                 $title = $user->name." has added a new marker ".$request->title." in ".$group->name. ' group';

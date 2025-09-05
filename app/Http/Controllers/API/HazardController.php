@@ -48,7 +48,7 @@ class HazardController extends BaseController
         $input = $request->all();
         $validator = Validator::make($input,[
             'name' => 'required|string',
-            'icon' => 'required|image|mimes:jpeg,png,jpg,gif|max:2048', // Validate image file
+            'icon' => 'required|image|mimes:jpeg,png,jpg,gif|max:10240', // Validate image file
         ]);
         if($validator->fails()){
             return $this->sendError('Validation Error.', $validator->errors());

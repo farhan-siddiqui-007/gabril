@@ -33,7 +33,7 @@ class MarkerController extends BaseController
             'user_id'   => 'required|exists:users,id', // Ensure user_id exists in the users table
             'lat'       => 'required',
             'long'      => 'required',
-            'icon' => 'nullable|file|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'icon' => 'nullable|file|image|mimes:jpeg,png,jpg,gif|max:10240',
             'color'     => 'required|string',
             'group_id'     => 'nullable',
         ]);
@@ -697,7 +697,7 @@ class MarkerController extends BaseController
         // }
         // return response()->json($request->file('img'))->header('Access-Control-Allow-Origin', '*');
         $validator = Validator::make(request()->only('img'), [
-            // 'img.*' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048', // Validation for image upload
+            // 'img.*' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:10240', // Validation for image upload
             'img.*' => 'required', // Validation for image upload
         ]);
 		if ($validator->fails())

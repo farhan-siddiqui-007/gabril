@@ -55,8 +55,8 @@ class GroupController extends BaseController
 //            'description' => 'nullable|string',
 //            'status' => 'required|integer',
 //            'created_by' => 'required|exists:users,id', // Assuming 'created_by' references a user
-//            'banner' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048', // Validation for image upload
-//            'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048', // Validation for image upload
+//            'banner' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:10240', // Validation for image upload
+//            'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:10240', // Validation for image upload
 //        ]);
 
 
@@ -65,7 +65,7 @@ class GroupController extends BaseController
             'name' => [
                 'required',
                 'string',
-                Rule::unique('groups') 
+                Rule::unique('groups')
                     ->where(function ($query) use ($request) {
                         return $query->where('organization_id', $request->organization_id);
                     })
@@ -73,8 +73,8 @@ class GroupController extends BaseController
             'description' => 'nullable|string',
             'status' => 'required|integer',
             'created_by' => 'required|exists:users,id',
-            'banner' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-            'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'banner' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:10240',
+            'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:10240',
         ]);
 
         if ($validatedData->fails()) {
@@ -126,8 +126,8 @@ class GroupController extends BaseController
             'description' => 'nullable|string',
             'status' => 'required|integer',
             'created_by' => 'sometimes|required|exists:users,id', // Sometimes required for updates
-            'banner' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048', // Validation for image upload
-            'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048', // Validation for image upload
+            'banner' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:10240', // Validation for image upload
+            'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:10240', // Validation for image upload
         ]);
 
         if ($validatedData->fails()) {

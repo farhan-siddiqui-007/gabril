@@ -93,7 +93,7 @@ public function getMemberGroup(Request $request)
             'email' => 'required|email|unique:users',
             'status' => 'nullable|integer',
             'phone' => 'required|string',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:10240',
         ]);
 
         if ($validatedData->fails()) {
@@ -151,7 +151,7 @@ public function getMemberGroup(Request $request)
             'name' => 'sometimes|required|string|max:255',
             'status' => 'nullable|integer',
             'phone' => 'required|string',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:10240',
         ]);
 
         if ($validatedData->fails()) {

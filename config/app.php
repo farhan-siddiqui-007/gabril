@@ -230,4 +230,6 @@ return [
         'View' => Illuminate\Support\Facades\View::class,
     ],
 
+
+    'admin_email' => env('ADMIN_EMAIL'),
 ];

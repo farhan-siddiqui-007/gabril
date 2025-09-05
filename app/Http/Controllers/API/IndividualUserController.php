@@ -314,6 +314,7 @@ class IndividualUserController extends BaseController
 
         if ($user->is_admin == 1) {
             $userIds = $user->findIndidualMembers()->pluck('id')->toArray();
+            $userIds[] = $user->id;
         } else {
             $userIds = [$user->id];
         }

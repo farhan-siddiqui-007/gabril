@@ -29,7 +29,6 @@ class TicketController extends BaseController
             'priority' => 'nullable|string',
             'file' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf,doc,docx,txt,mp4,avi,mkv',
         ]);
-
         if ($validatedData->fails()) {
             return $this->sendError('Validation Error', $validatedData->errors(), 422);
         }
@@ -42,8 +41,11 @@ class TicketController extends BaseController
 
         // Create a new group using the validated data and file paths
         $ticket = Ticket::create($data);
-        Mail::to('couierin1@gmail.com')->send(new TicketMail($ticket->subject,$ticket->priority,$ticket->reason,$ticket->file,$ticket->user));
-
+        $admin_email = config('app.admin_email');
+        if($admin_email)
+        {
+            Mail::to($admin_email)->send(new TicketMail($ticket->subject,$ticket->priority,$ticket->reason,$ticket->file,$ticket->user));
+        }
         return $this->sendResponse(null, 'Your request has been submited successfully.', 200); // HTTP 201 for Created
     }
     public function storesalecontact(Request $request)
@@ -60,8 +62,11 @@ class TicketController extends BaseController
 
         ContactSales::create($validatedData->validated());
         $subject = $request->name." want to buy custom plan";
-        Mail::to('couierin1@gmail.com')->send(new SaleContactMail($subject,$request->name,$request->email,$request->message));
-
+        $admin_email = config('app.admin_email');
+        if($admin_email)
+        {
+            Mail::to($admin_email)->send(new SaleContactMail($subject,$request->name,$request->email,$request->message));
+        }
         return $this->sendResponse(null, 'User data has been saved successfully.', 200);
     }
 }

@@ -72,7 +72,7 @@ class OrganizationController extends BaseController
             'website' => 'nullable|string|max:255',
         ],
         [
-            'password.regex' => 'Password must contain at least one uppercase letter, one number and one special character.',
+            'password.regex' => 'Password needs 1 uppercase, 1 number & 1 special character.',
         ]);
 
         DB::beginTransaction();

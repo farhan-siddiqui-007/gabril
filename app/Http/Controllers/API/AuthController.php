@@ -106,7 +106,7 @@ class AuthController extends Controller
             ],
         ],
         [
-            'password.regex' => 'Password must contain at least one uppercase letter, one number and one special character.',
+            'password.regex' => 'Password needs 1 uppercase, 1 number & 1 special character.',
         ]);
 
         if ($validator->fails()) {

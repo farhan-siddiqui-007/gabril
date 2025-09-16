@@ -93,7 +93,20 @@ class AuthController extends Controller
         $validator = Validator::make($request->all(), [
             'name' => 'required',
             'email' => 'required|email|unique:users',
-            'password' => 'required|confirmed',
+            // 'password' => 'required|confirmed',
+             'password' => [
+                'required',
+                'string',
+                'min:8',               // minimum 8 characters
+                'confirmed',           // must match password_confirmation
+                'regex:/[A-Z]/',       // at least one uppercase letter
+                // 'regex:/[a-z]/',       // at least one lowercase letter
+                'regex:/[0-9]/',       // at least one number
+                'regex:/[@$!%*#?&]/',  // at least one special character
+            ],
+        ],
+        [
+            'password.regex' => 'Password must contain at least one uppercase letter, one number and one special character.',
         ]);
 
         if ($validator->fails()) {

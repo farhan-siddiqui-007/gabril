@@ -49,7 +49,17 @@ class OrganizationController extends BaseController
             'email' => 'required|string|email|max:255|unique:users',
             'phone' => 'required|string|max:255',
             'email_verified' => 'required|in:1,0',
-            'password' => 'required|string|min:6|confirmed',
+            // 'password' => 'required|string|min:6|confirmed',
+            'password' => [
+                'required',
+                'string',
+                'min:8',               // minimum 8 characters
+                'confirmed',           // must match password_confirmation
+                'regex:/[A-Z]/',       // at least one uppercase letter
+                // 'regex:/[a-z]/',       // at least one lowercase letter
+                'regex:/[0-9]/',       // at least one number
+                'regex:/[@$!%*#?&]/',  // at least one special character
+            ],
             'organization_name' => 'required|string|max:255',
             'organization_type' => 'required|integer',
             'address' => 'nullable|string|max:255',
@@ -60,6 +70,9 @@ class OrganizationController extends BaseController
             'country' => 'nullable|string|max:255',
             'zipcode' => 'nullable|string|max:255',
             'website' => 'nullable|string|max:255',
+        ],
+        [
+            'password.regex' => 'Password must contain at least one uppercase letter, one number and one special character.',
         ]);
 
         DB::beginTransaction();

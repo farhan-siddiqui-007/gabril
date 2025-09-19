@@ -162,6 +162,7 @@ private $stripe;
                     'currency' => $planData->currency,  // Directly using Currency (e.g., USD)
                     'interval' => $planData->interval,  // Billing interval (e.g., 'month')
                     'plan_for' => $productDetails->metadata->plan_for ?? null,
+                    'metadata' => $productDetails->metadata ?? null,
                 ]
             );
             $response[] = $plan;

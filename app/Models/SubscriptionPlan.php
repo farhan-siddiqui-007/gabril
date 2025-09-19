@@ -24,8 +24,13 @@ class SubscriptionPlan extends Model
         'amount',
         'currency',
         'interval_count',
-        'interval'
-    ];// Relationships
+        'interval',
+        'metadata'
+    ];
+
+    protected $casts = [
+        'metadata' => 'array', // or 'object'
+    ];
 
     // A subscription plan might have multiple orders
     public function orders()

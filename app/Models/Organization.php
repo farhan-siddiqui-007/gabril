@@ -49,4 +49,10 @@ class Organization extends Model
     {
         return $this->hasMany(Order::class);
     }
+
+    // An organization can have many orders
+    public function groups()
+    {
+        return $this->hasMany(Group::class, 'organization_id');
+    }
 }

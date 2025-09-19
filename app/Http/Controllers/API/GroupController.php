@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\Group;
 use App\Helpers\Helper;
+use App\Models\OrderDetail;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -76,6 +77,37 @@ class GroupController extends BaseController
             'banner' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:10240',
             'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:10240',
         ]);
+
+        $authUser = $request->user();
+        $organization = $authUser->organization;
+        if (!$organization || empty($organization->cid_stripe)) {
+            return $this->sendError('No active subscription found.', [], 403);
+        }
+
+        $orderDetails = OrderDetail::whereHas('order', function ($q) use ($organization) {
+                $q->where('organization_id', $organization->id);
+            })->latest()->first();
+
+        if (!$orderDetails) {
+            return $this->sendError('No matching subscription found in local database.', [], 404);
+        }
+
+        $activeSubsPlan = $orderDetails->subscriptionPlan;
+        $groupCount = $organization->groups()->count();
+        // return $this->sendError('dd', ['activeSubsPlan'=>$activeSubsPlan, 'groupCount'=>$groupCount], 404);
+
+        if (
+            ! empty($activeSubsPlan->metadata) &&
+            array_key_exists('max_groups', $activeSubsPlan->metadata) &&
+            $groupCount >= (int) $activeSubsPlan->metadata['max_groups']
+        ) {
+            return $this->sendError(
+                'Group limit exceeded. Your active subscription plan allows only ' .
+                $activeSubsPlan->metadata['max_groups'] . ' groups.',
+                ['group_limit_exceeded' => true],
+                403
+            );
+        }
 
         if ($validatedData->fails()) {
             return $this->sendError('Validation Error', $validatedData->errors(), 422);

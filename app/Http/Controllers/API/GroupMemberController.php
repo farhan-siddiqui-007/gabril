@@ -16,6 +16,7 @@ use App\Jobs\SendGroupCodeEmail;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\MemberGroupStatus;
 use App\Helpers\Helper;
+use App\Mail\GroupcodeMail;
 
 class GroupMemberController extends BaseController
 {
@@ -249,8 +250,10 @@ class GroupMemberController extends BaseController
             ];
             $jsonData = json_encode($data);
             $encodedData = base64_encode($jsonData);
-            $inviteLink = config('app.front_url') . "register/individual?query=" . $encodedData;
-            SendGroupInviteEmail::dispatch($email, $inviteLink, $group->name);
+            $inviteLink = config('app.front_url') . "register/organization-member?query=" . $encodedData;
+            Mail::to($email)->send(new GroupInviteMail($inviteLink, $group->name));
+
+            // SendGroupInviteEmail::dispatch($email, $inviteLink, $group->name);
 
         }
 
@@ -286,7 +289,9 @@ class GroupMemberController extends BaseController
         foreach ($emails as $email) {
             // Queue the email sending
             // Mail::to($email)->send(new GroupInviteMail($inviteLink, $group->name));
-            SendGroupCodeEmail::dispatch($email, $group->code, $group->name);
+            // SendGroupCodeEmail::dispatch($email, $group->code, $group->name);
+            Mail::to($email)->send(new GroupcodeMail($group->code, $group->name));
+
         }
         // Respond with the invite link
         return $this->sendResponse(['invite_link' => $group->code,'group_name'=> $group->name], 'Invite link generated and emails queued successfully.');

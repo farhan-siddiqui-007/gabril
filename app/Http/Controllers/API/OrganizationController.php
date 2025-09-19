@@ -135,6 +135,88 @@ class OrganizationController extends BaseController
             return $this->sendError('Registration failed, please try again later.', 500);
         }
     }
+
+    public function organization_member_register(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'name' => 'required',
+            'email' => 'required|email|unique:users',
+            'group_code' => 'required',
+             'password' => [
+                'required',
+                'string',
+                'min:8',               // minimum 8 characters
+                'confirmed',           // must match password_confirmation
+                'regex:/[A-Z]/',       // at least one uppercase letter
+                // 'regex:/[a-z]/',       // at least one lowercase letter
+                'regex:/[0-9]/',       // at least one number
+                'regex:/[@$!%*#?&]/',  // at least one special character
+            ],
+        ],
+        [
+            'password.regex' => 'Password needs 1 uppercase, 1 number & 1 special character.',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        DB::beginTransaction();  // Start the transaction
+
+        try {
+            $data = $request->all();
+            $data['password'] = Hash::make($data['password']);
+            $data['last_device'] = $request->last_device ?? $request->ip();
+            $data['status'] = 1;
+            $data['last_login_date'] = now()->toDateTimeString();
+
+            // Create the user
+            $user = User::create($data);
+            $user->assignRole('member');
+            $success['token'] =  $user->createToken('authToken')->accessToken;
+            $success['user'] =  $user;
+            if (isset($request->group_code) && $request->group_code != "") {
+                $group = Group::where('code', $request->group_code)->first();
+                if ($group) {
+                    // Create the group member
+                    GroupMember::create([
+                        'group_id' => $group->id,
+                        'organization_id' => $group->organization_id,
+                        'user_id' => $user->id,
+                        'status' => 0,
+                    ]);
+
+                    // Assign the organization to the user
+                    $user->organization_id = $group->organization_id;
+                    $user->save();
+
+                } else {
+                    // Rollback if the group code is invalid
+                    DB::rollBack();
+                    return response()->json(['errors' => "Invalid group code."], 404);
+                }
+            }
+
+            $subject = 'Welcome to WorkAround! '.$user->name;
+            Mail::to($user->email)->send(new WelcomeMail($subject,$user->name));
+
+            DB::commit();
+            return response()->json(['success' => $success]);
+
+        } catch (\Exception $e) {
+            // Rollback the transaction in case of an error
+            DB::rollBack();
+
+            if ($e instanceof \Illuminate\Validation\ValidationException) {
+                // Handle validation errors
+                return response()->json(['errors' => $e->errors()], 422);
+            }
+
+            // Handle other unexpected errors
+            return response()->json(['errors' => 'Something went wrong. Please try again later.'], 500);
+        }
+    }
+
     public function updateOrganization(Request $request, $id,Helper $helper)
     {
         $organization = Organization::find($id);

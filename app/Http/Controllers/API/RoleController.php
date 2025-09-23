@@ -13,6 +13,11 @@ class RoleController extends BaseController
     // List all roles
     public function index(Request $request)
     {
+        // Check if user has permission to manage roles
+        if (!auth()->user()->can('manage_roles')) {
+            return $this->sendError('Insufficient permissions. You need manage_roles permission.', [], 403);
+        }
+
         $roles = Role::where('organization_id',$request->organization_id)->orWhere('organization_id',null)->get();
         return $this->sendResponse($roles, 'Roles retrieved successfully.');
     }
@@ -20,6 +25,11 @@ class RoleController extends BaseController
     // Create a new role
     public function store(Request $request)
     {
+        // Check if user has permission to manage roles
+        if (!auth()->user()->can('manage_roles')) {
+            return $this->sendError('Insufficient permissions. You need manage_roles permission.', [], 403);
+        }
+
         $validatedData = Validator::make($request->all(), [
             'organization_id' => 'required|exists:organizations,id',
             'name' => 'required|string|unique:roles,name,NULL,id,organization_id,' . $request->organization_id,
@@ -36,6 +46,11 @@ class RoleController extends BaseController
     // Show a specific role
     public function show($id)
     {
+        // Check if user has permission to manage roles
+        if (!auth()->user()->can('manage_roles')) {
+            return $this->sendError('Insufficient permissions. You need manage_roles permission.', [], 403);
+        }
+
         $role = Role::find($id);
 
         if (!$role) {
@@ -48,6 +63,11 @@ class RoleController extends BaseController
     // Update a role
     public function update(Request $request, $id)
     {
+        // Check if user has permission to manage roles
+        if (!auth()->user()->can('manage_roles')) {
+            return $this->sendError('Insufficient permissions. You need manage_roles permission.', [], 403);
+        }
+
         $role = Role::find($id);
 
         if (!$role) {
@@ -70,6 +90,11 @@ class RoleController extends BaseController
     // Delete a role
     public function destroy($id)
     {
+        // Check if user has permission to manage roles
+        if (!auth()->user()->can('manage_roles')) {
+            return $this->sendError('Insufficient permissions. You need manage_roles permission.', [], 403);
+        }
+
         $role = Role::find($id);
 
         if (!$role) {

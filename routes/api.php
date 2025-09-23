@@ -84,15 +84,15 @@ Route::middleware('auth:api')->group( function () {
     Route::post('password/update', ChangePasswordController::class);
 
     // Roles
-    Route::resource('roles', RoleController::class);
+    Route::resource('roles', RoleController::class)->middleware('permission:manage_roles');
 
     // Permissions
-    Route::resource('permissions', PermissionController::class);
+    Route::resource('permissions', PermissionController::class)->middleware('permission:manage_permissions');
 
     // User roles and permissions
-    Route::post('user/assign-role', [UserRoleAssignmentController::class, 'assignRole']);
-    Route::post('user/update-role-permissions', [UserRoleAssignmentController::class, 'updateRolePermissions']);
-    Route::get('user/roles/{roleId}/permissions', [UserRoleAssignmentController::class, 'getRoleWithPermissions']);
+    Route::post('user/assign-role', [UserRoleAssignmentController::class, 'assignRole'])->middleware('permission:assign_roles');
+    Route::post('user/update-role-permissions', [UserRoleAssignmentController::class, 'updateRolePermissions'])->middleware('permission:manage_permissions');
+    Route::get('user/roles/{roleId}/permissions', [UserRoleAssignmentController::class, 'getRoleWithPermissions'])->middleware('permission:manage_roles');
 
     // Route::post('user/{userId}/assign-role', [UserRoleAssignmentController::class, 'assignRole']);
     // Route::post('user/{userId}/remove-role', [UserRoleAssignmentController::class, 'removeRole']);
@@ -188,46 +188,46 @@ Route::middleware('auth:api')->group( function () {
 
     // MemberController routes
     Route::prefix('members')->group(function () {
-        Route::post('/', [MemberController::class, 'index']);
-        Route::post('/status/update', [MemberController::class, 'updateUserStatus']);        // Fetch all members
-        Route::post('show/{id}', [MemberController::class, 'show']);      // Fetch a specific member by ID
-        Route::post('group/get', [MemberController::class, 'getMemberGroup']);
+        Route::post('/', [MemberController::class, 'index'])->middleware('permission:view_member');
+        Route::post('/status/update', [MemberController::class, 'updateUserStatus'])->middleware('permission:update_member_status');        // Fetch all members
+        Route::post('show/{id}', [MemberController::class, 'show'])->middleware('permission:view_member');      // Fetch a specific member by ID
+        Route::post('group/get', [MemberController::class, 'getMemberGroup'])->middleware('permission:view_member');
         // Route::post('store', [MemberController::class, 'store']);
-        Route::post('store', [MemberController::class, 'store']);
-        Route::post('update/{id}', [MemberController::class, 'update']);    // Update a member by ID
-        Route::post('delete/{id}', [MemberController::class, 'destroy']); // Delete a member by ID
-        Route::post('/deleted', [MemberController::class, 'deleted_index']);
-        Route::post('restore/{id}', [MemberController::class, 'restore']); // Delete a member by ID
-        Route::post('hard/delete/{id}', [MemberController::class, 'hard_destroy']); // Delete a member by ID
+        Route::post('store', [MemberController::class, 'store'])->middleware('permission:create_member');
+        Route::post('update/{id}', [MemberController::class, 'update'])->middleware('permission:edit_member');    // Update a member by ID
+        Route::post('delete/{id}', [MemberController::class, 'destroy'])->middleware('permission:delete_member'); // Delete a member by ID
+        Route::post('/deleted', [MemberController::class, 'deleted_index'])->middleware('permission:view_member');
+        Route::post('restore/{id}', [MemberController::class, 'restore'])->middleware('permission:edit_member'); // Delete a member by ID
+        Route::post('hard/delete/{id}', [MemberController::class, 'hard_destroy'])->middleware('permission:delete_member'); // Delete a member by ID
     });
 
     // GroupController routes
     Route::prefix('groups')->group(function () {
-        Route::post('/',  [GroupController::class, 'index']);         // Fetch all groups
-        Route::post('show/{id}',[GroupController::class, 'show']);       // Fetch a specific group by ID
-        Route::post('store', [GroupController::class, 'store']);        // Create a new group
-        Route::post('update/{id}',  [GroupController::class, 'update']);     // Update a group by ID
-        Route::post('delete/{id}', [GroupController::class, 'destroy']); // Delete a group by ID
-        Route::post('{id}/reset-code', [GroupController ::class, 'resetCode']);
-        Route::get('{groupId}/members', [GroupMemberController::class, 'index']);
+        Route::post('/',  [GroupController::class, 'index'])->middleware('permission:view_group');         // Fetch all groups
+        Route::post('show/{id}',[GroupController::class, 'show'])->middleware('permission:view_group');       // Fetch a specific group by ID
+        Route::post('store', [GroupController::class, 'store'])->middleware('permission:create_group');        // Create a new group
+        Route::post('update/{id}',  [GroupController::class, 'update'])->middleware('permission:edit_group');     // Update a group by ID
+        Route::post('delete/{id}', [GroupController::class, 'destroy'])->middleware('permission:delete_group'); // Delete a group by ID
+        Route::post('{id}/reset-code', [GroupController ::class, 'resetCode'])->middleware('permission:reset_group_code');
+        Route::get('{groupId}/members', [GroupMemberController::class, 'index'])->middleware('permission:view_group_members');
         Route::post('join/request', [GroupMemberController::class, 'requestToJoin']);
-        Route::post('{groupId}/members/{userId}/approve', [GroupMemberController::class, 'approveJoinRequest']);
-        Route::post('{groupId}/members/{userId}/deny', [GroupMemberController::class, 'denyJoinRequest']);
-        Route::post('{groupId}/members/add', [GroupMemberController::class, 'addMembers']);
-        Route::post('{groupId}/invite', [GroupMemberController::class, 'generateInviteLink']);
-        Route::post('code/{groupId}/send', [GroupMemberController::class, 'generateInviteCode']);
-        Route::post('members/make-admin', [GroupMemberController::class, 'makeAdmin']);
-        Route::post('members/remove-admin', [GroupMemberController::class, 'removeAdmin']);
-        Route::post('remove/members/', [GroupMemberController::class, 'removeMember']);
-        Route::post('leave/members', [GroupMemberController::class, 'removeMember']);
-        Route::post('organization/members', [GroupMemberController::class, 'GetAllGroupMembers']);
-        Route::post('members/update/status', [GroupMemberController::class, 'updateJoinRequests']);
+        Route::post('{groupId}/members/{userId}/approve', [GroupMemberController::class, 'approveJoinRequest'])->middleware('permission:update_group_join_requests');
+        Route::post('{groupId}/members/{userId}/deny', [GroupMemberController::class, 'denyJoinRequest'])->middleware('permission:update_group_join_requests');
+        Route::post('{groupId}/members/add', [GroupMemberController::class, 'addMembers'])->middleware('permission:add_members_to_group');
+        Route::post('{groupId}/invite', [GroupMemberController::class, 'generateInviteLink'])->middleware('permission:generate_group_invite_link');
+        Route::post('code/{groupId}/send', [GroupMemberController::class, 'generateInviteCode'])->middleware('permission:generate_group_invite_code');
+        Route::post('members/make-admin', [GroupMemberController::class, 'makeAdmin'])->middleware('permission:make_group_member_admin');
+        Route::post('members/remove-admin', [GroupMemberController::class, 'removeAdmin'])->middleware('permission:remove_group_member_admin');
+        Route::post('remove/members/', [GroupMemberController::class, 'removeMember'])->middleware('permission:remove_member_from_group');
+        Route::post('leave/members', [GroupMemberController::class, 'removeMember'])->middleware('permission:leave_group');
+        Route::post('organization/members', [GroupMemberController::class, 'GetAllGroupMembers'])->middleware('permission:view_group_members');
+        Route::post('members/update/status', [GroupMemberController::class, 'updateJoinRequests'])->middleware('permission:update_group_join_requests');
 
     });
 
-    Route::post('organization/update/{id}', [OrganizationController::class, 'updateOrganization']);
-    Route::post('organization/transaction/history', [OrganizationController::class, 'transaction_history']);
-    Route::post('organization/dashboard', [OrganizationController::class, 'dashboard']);
+    Route::post('organization/update/{id}', [OrganizationController::class, 'updateOrganization'])->middleware('permission:organization_profile_update');
+    Route::post('organization/transaction/history', [OrganizationController::class, 'transaction_history'])->middleware('permission:view_transaction');
+    Route::post('organization/dashboard', [OrganizationController::class, 'dashboard'])->middleware('permission:view_dashboard');
 
     //User List
     Route::get('users', [MarkerCommentController::class, 'users']);
@@ -254,15 +254,15 @@ Route::middleware('auth:api')->group( function () {
 
          // Individual Member routes
         Route::prefix('members')->group(function () {
-            Route::get('/', [IndividualMemberController::class, 'index']); // List all members
-            Route::post('/status/update', [IndividualMemberController::class, 'updateUserStatus']); // Update status
-            Route::get('show/{id}', [IndividualMemberController::class, 'show']); // Show member by ID
-            Route::post('store', [IndividualMemberController::class, 'store']); // Create member
-            Route::post('update/{id}', [IndividualMemberController::class, 'update']); // Update member
-            Route::delete('delete/{id}', [IndividualMemberController::class, 'destroy']); // Soft delete
-            Route::get('/deleted', [IndividualMemberController::class, 'deleted_index']); // List deleted members
-            Route::patch('restore/{id}', [IndividualMemberController::class, 'restore']); // Restore member
-            Route::delete('hard/delete/{id}', [IndividualMemberController::class, 'hard_destroy']); // Permanently delete
+            Route::get('/', [IndividualMemberController::class, 'index'])->middleware('permission:view_member'); // List all members
+            Route::post('/status/update', [IndividualMemberController::class, 'updateUserStatus'])->middleware('permission:update_member_status'); // Update status
+            Route::get('show/{id}', [IndividualMemberController::class, 'show'])->middleware('permission:view_member'); // Show member by ID
+            Route::post('store', [IndividualMemberController::class, 'store'])->middleware('permission:create_member'); // Create member
+            Route::post('update/{id}', [IndividualMemberController::class, 'update'])->middleware('permission:edit_member'); // Update member
+            Route::delete('delete/{id}', [IndividualMemberController::class, 'destroy'])->middleware('permission:delete_member'); // Soft delete
+            Route::get('/deleted', [IndividualMemberController::class, 'deleted_index'])->middleware('permission:view_member'); // List deleted members
+            Route::patch('restore/{id}', [IndividualMemberController::class, 'restore'])->middleware('permission:edit_member'); // Restore member
+            Route::delete('hard/delete/{id}', [IndividualMemberController::class, 'hard_destroy'])->middleware('permission:delete_member'); // Permanently delete
         });
 
         Route::get('/markers',[IndividualUserController::class,'markers']);

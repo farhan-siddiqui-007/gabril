@@ -14,6 +14,11 @@ class UserRoleAssignmentController extends BaseController
     // Assign role to a user
     public function assignRole(Request $request)
     {
+        // Check if user has permission to assign roles
+        if (!auth()->user()->can('assign_roles')) {
+            return $this->sendError('Insufficient permissions. You need assign_roles permission.', [], 403);
+        }
+
         $request->validate([
             'role_id' => 'required|integer',
             'user_id' => 'required|integer',
@@ -42,6 +47,11 @@ class UserRoleAssignmentController extends BaseController
     // Update role permissions
     public function updateRolePermissions(Request $request)
     {
+        // Check if user has permission to manage permissions
+        if (!auth()->user()->can('manage_permissions')) {
+            return $this->sendError('Insufficient permissions. You need manage_permissions permission.', [], 403);
+        }
+
         $request->validate([
             'permissions' => 'required|array', // Accept an array of permission IDs
             'permissions.*' => 'integer',
@@ -70,6 +80,11 @@ class UserRoleAssignmentController extends BaseController
     // Helper to fetch a role with its permissions
     public function getRoleWithPermissions($roleId)
     {
+        // Check if user has permission to manage roles
+        if (!auth()->user()->can('manage_roles')) {
+            return $this->sendError('Insufficient permissions. You need manage_roles permission.', [], 403);
+        }
+
         $role = Role::where('id', $roleId)->with('permissions')->first();
         if (!$role) {
             return $this->sendError('Role not found.');

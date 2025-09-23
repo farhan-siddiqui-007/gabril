@@ -18,6 +18,11 @@ class GroupController extends BaseController
      */
     public function index(Request $request)
     {
+        // Check if user has permission to view groups
+        if (!auth()->user()->can('view_group')) {
+            return $this->sendError('Insufficient permissions. You need view_group permission.', [], 403);
+        }
+
          // Retrieve all groups for the organization
     $groups = Group::where('organization_id', $request->organization_id)->get();
 
@@ -35,6 +40,11 @@ class GroupController extends BaseController
      */
     public function show($id)
     {
+        // Check if user has permission to view groups
+        if (!auth()->user()->can('view_group')) {
+            return $this->sendError('Insufficient permissions. You need view_group permission.', [], 403);
+        }
+
         $group = Group::find($id);
 
         if (!$group) {
@@ -49,6 +59,11 @@ class GroupController extends BaseController
      */
     public function store(Request $request, Helper $helper)
     {
+        // Check if user has permission to create groups
+        if (!auth()->user()->can('create_group')) {
+            return $this->sendError('Insufficient permissions. You need create_group permission.', [], 403);
+        }
+
         // Validate the request data
 //        $validatedData = Validator::make($request->all(), [
 //            'organization_id' => 'sometimes|required|exists:organizations,id',
@@ -145,6 +160,11 @@ class GroupController extends BaseController
      */
     public function update(Request $request, $id, Helper $helper)
     {
+        // Check if user has permission to edit groups
+        if (!auth()->user()->can('edit_group')) {
+            return $this->sendError('Insufficient permissions. You need edit_group permission.', [], 403);
+        }
+
         $group = Group::find($id);
 
         if (!$group) {
@@ -189,6 +209,11 @@ class GroupController extends BaseController
      */
     public function resetCode(Request $request, $id)
     {
+        // Check if user has permission to reset group code
+        if (!auth()->user()->can('reset_group_code')) {
+            return $this->sendError('Insufficient permissions. You need reset_group_code permission.', [], 403);
+        }
+
         $group = Group::find($id);
         if (!$group) {
             return $this->sendError('Group not found', [], 422);
@@ -204,6 +229,11 @@ class GroupController extends BaseController
      */
     public function destroy($id)
     {
+        // Check if user has permission to delete groups
+        if (!auth()->user()->can('delete_group')) {
+            return $this->sendError('Insufficient permissions. You need delete_group permission.', [], 403);
+        }
+
         $group = Group::find($id);
 
         if (!$group) {

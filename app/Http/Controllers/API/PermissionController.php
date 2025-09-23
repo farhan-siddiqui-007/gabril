@@ -12,6 +12,11 @@ class PermissionController extends BaseController
     // List all permissions
     public function index()
     {
+        // Check if user has permission to manage permissions
+        if (!auth()->user()->can('manage_permissions')) {
+            return $this->sendError('Insufficient permissions. You need manage_permissions permission.', [], 403);
+        }
+
         $permissions = Permission::all();
         return $this->sendResponse($permissions, 'Permissions retrieved successfully.');
     }
@@ -19,6 +24,11 @@ class PermissionController extends BaseController
     // Create a new permission
     public function store(Request $request)
     {
+        // Check if user has permission to manage permissions
+        if (!auth()->user()->can('manage_permissions')) {
+            return $this->sendError('Insufficient permissions. You need manage_permissions permission.', [], 403);
+        }
+
         $request->validate([
             'name' => 'required|string|unique:permissions,name',
         ]);
@@ -31,6 +41,11 @@ class PermissionController extends BaseController
     // Show a specific permission
     public function show($id)
     {
+        // Check if user has permission to manage permissions
+        if (!auth()->user()->can('manage_permissions')) {
+            return $this->sendError('Insufficient permissions. You need manage_permissions permission.', [], 403);
+        }
+
         $permission = Permission::find($id);
 
         if (!$permission) {
@@ -43,6 +58,11 @@ class PermissionController extends BaseController
     // Update a permission
     public function update(Request $request, $id)
     {
+        // Check if user has permission to manage permissions
+        if (!auth()->user()->can('manage_permissions')) {
+            return $this->sendError('Insufficient permissions. You need manage_permissions permission.', [], 403);
+        }
+
         $permission = Permission::find($id);
 
         if (!$permission) {
@@ -61,6 +81,11 @@ class PermissionController extends BaseController
     // Delete a permission
     public function destroy($id)
     {
+        // Check if user has permission to manage permissions
+        if (!auth()->user()->can('manage_permissions')) {
+            return $this->sendError('Insufficient permissions. You need manage_permissions permission.', [], 403);
+        }
+
         $permission = Permission::find($id);
 
         if (!$permission) {

@@ -87,7 +87,7 @@ Route::middleware('auth:api')->group( function () {
     Route::resource('roles', RoleController::class)->middleware('permission:manage_roles');
 
     // Permissions
-    Route::resource('permissions', PermissionController::class)->middleware('permission:manage_permissions');
+    Route::resource('permissions', PermissionController::class);
 
     // User roles and permissions
     Route::post('user/assign-role', [UserRoleAssignmentController::class, 'assignRole'])->middleware('permission:assign_roles');

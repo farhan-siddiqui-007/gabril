@@ -13,9 +13,9 @@ class PermissionController extends BaseController
     public function index()
     {
         // Check if user has permission to manage permissions
-        if (!auth()->user()->can('manage_permissions')) {
-            return $this->sendError('Insufficient permissions. You need manage_permissions permission.', [], 403);
-        }
+        // if (!auth()->user()->can('manage_permissions')) {
+        //     return $this->sendError('Insufficient permissions. You need manage_permissions permission.', [], 403);
+        // }
 
         $permissions = Permission::all();
         return $this->sendResponse($permissions, 'Permissions retrieved successfully.');
